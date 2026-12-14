@@ -14,7 +14,7 @@ import { Badge, ErrorState, Spinner } from '../../components/ui/Feedback'
 import { subscriptionApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
 import { useAuth } from '../../context/AuthContext'
-import { homeFor } from '../../lib/accounts'
+import { homeOf } from '../../lib/accounts'
 import { initials } from '../../lib/format'
 import { founder, type FeatureItem } from '../../content/siteContent'
 import styles from './Marketing.module.scss'
@@ -177,7 +177,7 @@ export function CtaBanner({
           <p>{subtitle}</p>
         </div>
         <div className={styles.ctaActions}>
-          <Button to={status === 'authenticated' ? homeFor(user?.accountType) : '/register'} size="lg" variant="premium">
+          <Button to={status === 'authenticated' ? homeOf(user) : '/register'} size="lg" variant="premium">
             {status === 'authenticated' ? 'Open Dashboard' : 'Get Started Now'}
           </Button>
           {secondary && (

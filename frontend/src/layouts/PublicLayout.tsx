@@ -4,7 +4,7 @@ import { ArrowRight, LayoutDashboard, Mail, MapPin, Menu, Phone, X } from 'lucid
 import { Logo } from '../components/ui/Logo'
 import { Button } from '../components/ui/Button'
 import { useAuth } from '../context/AuthContext'
-import { homeFor } from '../lib/accounts'
+import { homeOf } from '../lib/accounts'
 import { config } from '../config'
 import { company, footerLinks } from '../content/siteContent'
 import { socialLinks } from '../content/landingContent'
@@ -55,7 +55,7 @@ export default function PublicLayout() {
   const authenticated = status === 'authenticated'
 
   const actions = authenticated ? (
-    <Button to={homeFor(user?.accountType)} size="sm" icon={<LayoutDashboard />}>
+    <Button to={homeOf(user)} size="sm" icon={<LayoutDashboard />}>
       Dashboard
     </Button>
   ) : (
@@ -157,7 +157,7 @@ export default function PublicLayout() {
                 )
               })}
             </ul>
-            <Button to={authenticated ? homeFor(user?.accountType) : '/register'} size="sm" iconRight={<ArrowRight />}>
+            <Button to={authenticated ? homeOf(user) : '/register'} size="sm" iconRight={<ArrowRight />}>
               {authenticated ? 'Go to Dashboard' : 'Create your profile'}
             </Button>
           </div>

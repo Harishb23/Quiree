@@ -3,8 +3,8 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import RegisterPage from './RegisterPage'
-import { AccountArea } from '../../components/routing/RouteGuards'
-import { accountTypeFromQuery, homeFor, pathAllowed, redirectAfterLogin } from '../../lib/accounts'
+import { AccountArea, CustomerArea } from '../../components/routing/RouteGuards'
+import { accountTypeFromQuery, homeFor, homeOf, pathAllowed, redirectAfterLogin } from '../../lib/accounts'
 import type { CurrentUser, RegisterRequest } from '../../types/api'
 
 const register = vi.fn()
@@ -32,6 +32,52 @@ describe('account routing rules', () => {
     expect(redirectAfterLogin({ accountType: 'Business' }, '/dashboard/business/b1/enquiries')).toBe('/dashboard/business/b1/enquiries')
     expect(redirectAfterLogin({ accountType: 'Business' }, '/dashboard/modes')).toBe('/dashboard/business')
     expect(redirectAfterLogin({ accountType: 'Personal' }, undefined)).toBe('/dashboard')
+  })
+
+  it('sends admins only to the admin panel', () => {
+    expect(homeOf({ accountType: 'Business', role: 'Admin' })).toBe('/dashboard/admin')
+    expect(homeOf({ accountType: 'Personal', role: 'User' })).toBe('/dashboard')
+    expect(redirectAfterLogin({ accountType: 'Business', role: 'Admin' }, '/dashboard/business')).toBe('/dashboard/admin')
+    expect(redirectAfterLogin({ accountType: 'Personal', role: 'Admin' }, '/dashboard/admin/plans')).toBe('/dashboard/admin/plans')
+  })
+
+  it.each([
+    ['/dashboard/modes', 'Personal'],
+    ['/dashboard/business', 'Business'],
+  ] as const)('redirects an admin away from customer page %s', (path, type) => {
+    currentUser = { accountType: type, role: 'Admin' }
+    render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route element={<AccountArea type={type} />}>
+            <Route path={path} element={<p>customer page</p>} />
+          </Route>
+          <Route element={<CustomerArea />}>
+            <Route path="/dashboard/templates" element={<p>marketplace</p>} />
+          </Route>
+          <Route path="/dashboard/admin" element={<p>admin panel</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('admin panel')).toBeInTheDocument()
+    expect(screen.queryByText('customer page')).not.toBeInTheDocument()
+    currentUser = null
+  })
+
+  it('keeps admins out of the marketplace and billing pages', () => {
+    currentUser = { accountType: 'Business', role: 'Admin' }
+    render(
+      <MemoryRouter initialEntries={['/dashboard/templates']}>
+        <Routes>
+          <Route element={<CustomerArea />}>
+            <Route path="/dashboard/templates" element={<p>marketplace</p>} />
+          </Route>
+          <Route path="/dashboard/admin" element={<p>admin panel</p>} />
+        </Routes>
+      </MemoryRouter>,
+    )
+    expect(screen.getByText('admin panel')).toBeInTheDocument()
+    currentUser = null
   })
 
   it('reads ?type=business from marketing links', () => {

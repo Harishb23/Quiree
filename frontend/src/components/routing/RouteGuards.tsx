@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Navigate, Outlet, useLocation } from 'react-router-dom'
-import { homeFor } from '../../lib/accounts'
+import { ADMIN_AREA, homeOf } from '../../lib/accounts'
 import type { AccountType } from '../../types/api'
 import { useAuth } from '../../context/AuthContext'
 import { PageLoader } from '../ui/Feedback'
@@ -22,7 +22,7 @@ export function ProtectedRoute({ children, role }: { children: ReactNode; role?:
 export function GuestRoute({ children }: { children: ReactNode }) {
   const { status, user } = useAuth()
   if (status === 'loading') return <PageLoader />
-  if (status === 'authenticated') return <Navigate to={homeFor(user?.accountType)} replace />
+  if (status === 'authenticated') return <Navigate to={homeOf(user)} replace />
   return <>{children}</>
 }
 
@@ -32,6 +32,14 @@ export function GuestRoute({ children }: { children: ReactNode }) {
  */
 export function AccountArea({ type }: { type: AccountType }) {
   const { user } = useAuth()
-  if (user && user.accountType !== type) return <Navigate to={homeFor(user.accountType)} replace />
+  if (user?.role === 'Admin') return <Navigate to={ADMIN_AREA} replace />
+  if (user && user.accountType !== type) return <Navigate to={homeOf(user)} replace />
+  return <Outlet />
+}
+
+/** Customer-only pages shared by both account types (marketplace, billing). Admins are sent to the admin panel. */
+export function CustomerArea() {
+  const { user } = useAuth()
+  if (user?.role === 'Admin') return <Navigate to={ADMIN_AREA} replace />
   return <Outlet />
 }

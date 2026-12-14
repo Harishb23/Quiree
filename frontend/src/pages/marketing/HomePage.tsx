@@ -48,7 +48,7 @@ import {
 } from '../../content/landingContent'
 import { sampleModes, sampleOwner } from '../../content/sampleProfile'
 import { initials } from '../../lib/format'
-import { homeFor } from '../../lib/accounts'
+import { homeOf } from '../../lib/accounts'
 import { CtaBanner, DecorativeQr, FeatureIcon, PlanGrid, SectionHeading } from './shared'
 import { FaqList } from './FaqList'
 import styles from './Marketing.module.scss'
@@ -60,7 +60,7 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(' ')
 function useStartTarget() {
   const { status, user } = useAuth()
   const authed = status === 'authenticated'
-  const home = homeFor(user?.accountType)
+  const home = homeOf(user)
   return { authed, home, personal: authed ? home : '/register', business: authed ? home : '/register?type=business' }
 }
 

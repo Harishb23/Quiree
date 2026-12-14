@@ -20,7 +20,7 @@ import {
   PasswordField,
   validatePassword,
 } from "./PasswordField";
-import { accountTypeFromQuery, homeFor } from "../../lib/accounts";
+import { accountTypeFromQuery, homeFor, homeOf } from "../../lib/accounts";
 import type { AccountType } from "../../types/api";
 import styles from "./Auth.module.scss";
 
@@ -135,7 +135,7 @@ export default function RegisterPage() {
     try {
       // An existing Google account keeps its own type; a new one gets the type chosen here.
       const user = await loginWithGoogle(idToken, accountType);
-      navigate(homeFor(user.accountType), { replace: true });
+      navigate(homeOf(user), { replace: true });
     } catch (err) {
       setError(getErrorMessage(err, "Google sign-up failed."));
     }

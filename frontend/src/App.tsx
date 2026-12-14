@@ -3,7 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { ToastProvider } from './components/ui/Toast'
 import { PageLoader } from './components/ui/Feedback'
-import { AccountArea, GuestRoute, ProtectedRoute } from './components/routing/RouteGuards'
+import { AccountArea, CustomerArea, GuestRoute, ProtectedRoute } from './components/routing/RouteGuards'
 
 const PublicLayout = lazy(() => import('./layouts/PublicLayout'))
 const HomePage = lazy(() => import('./pages/marketing/HomePage'))
@@ -105,9 +105,11 @@ export default function App() {
                 </Route>
 
                 {/* Both account types: template marketplace, plans & billing, admin */}
-                <Route path="templates" element={<TemplatesPage />} />
-                <Route path="templates/:key" element={<TemplateDetailsPage />} />
-                <Route path="subscription" element={<SubscriptionPage />} />
+                <Route element={<CustomerArea />}>
+                  <Route path="templates" element={<TemplatesPage />} />
+                  <Route path="templates/:key" element={<TemplateDetailsPage />} />
+                  <Route path="subscription" element={<SubscriptionPage />} />
+                </Route>
                 <Route
                   path="admin/*"
                   element={

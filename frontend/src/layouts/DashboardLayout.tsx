@@ -16,11 +16,14 @@ import {
   Package,
   QrCode,
   Settings,
+  Receipt,
+  ScrollText,
   ShieldCheck,
   Star,
   Store,
   Tag,
   UserRound,
+  Users,
   Wrench,
   X,
   type LucideIcon,
@@ -30,7 +33,7 @@ import { Logo } from '../components/ui/Logo'
 import { Avatar } from '../components/ui/Avatar'
 import { businessApi } from '../api/businessApi'
 import { hasRole } from '../lib/business'
-import { homeFor } from '../lib/accounts'
+import { homeOf } from '../lib/accounts'
 import type { BusinessRole, BusinessSummary } from '../types/business'
 import styles from './DashboardLayout.module.scss'
 
@@ -74,7 +77,16 @@ const businessAccountNav: NavItem[] = [
   { to: '/dashboard/templates', label: 'Design Templates', icon: LayoutTemplate },
   { to: '/dashboard/subscription', label: 'Plan & Billing', icon: CreditCard },
 ]
-const adminNav: NavItem = { to: '/dashboard/admin', label: 'Admin', icon: ShieldCheck }
+/** Admins only ever see the admin panel — none of the customer dashboard. */
+const adminNav: NavItem[] = [
+  { to: '/dashboard/admin/overview', label: 'Analytics', icon: BarChart3 },
+  { to: '/dashboard/admin/templates', label: 'Templates', icon: LayoutTemplate },
+  { to: '/dashboard/admin/plans', label: 'Plans', icon: CreditCard },
+  { to: '/dashboard/admin/subscriptions', label: 'Subscriptions', icon: ShieldCheck },
+  { to: '/dashboard/admin/payments', label: 'Payments', icon: Receipt },
+  { to: '/dashboard/admin/users', label: 'Users', icon: Users },
+  { to: '/dashboard/admin/audit', label: 'Audit log', icon: ScrollText },
+]
 
 const COLLAPSE_KEY = 'quiree.sidebarCollapsed'
 
@@ -103,8 +115,9 @@ export default function DashboardLayout() {
 
   const businessMatch = useMatch('/dashboard/business/:businessId/*')
   const businessId = businessMatch?.params.businessId && businessMatch.params.businessId !== 'new' ? businessMatch.params.businessId : null
-  // Business accounts only ever see the business area; personal accounts only the personal one.
-  const inBusinessArea = user?.accountType === 'Business'
+  const isAdmin = user?.role === 'Admin'
+  // Business accounts only ever see the business area; personal accounts only the personal one. Admins see neither.
+  const inBusinessArea = !isAdmin && user?.accountType === 'Business'
 
   // The business list powers the switcher and tells us the user's role for nav filtering.
   const [businesses, setBusinesses] = useState<BusinessSummary[] | null>(null)
@@ -122,12 +135,11 @@ export default function DashboardLayout() {
   }, [inBusinessArea, businessId])
 
   const current = businesses?.find((b) => b.id === businessId) ?? null
-  const isAdmin = user?.role === 'Admin'
   const items = useMemo(() => {
-    const extra = isAdmin ? [adminNav] : []
-    if (!businessId) return inBusinessArea ? [...businessAccountNav, ...extra] : [...personalNav, ...extra]
+    if (isAdmin) return adminNav
+    if (!businessId) return inBusinessArea ? businessAccountNav : personalNav
     const role = current?.myRole
-    return [...businessNav(businessId).filter((n) => !n.minRole || !role || hasRole(role, n.minRole)), ...businessAccountNav, ...extra]
+    return [...businessNav(businessId).filter((n) => !n.minRole || !role || hasRole(role, n.minRole)), ...businessAccountNav]
   }, [businessId, current?.myRole, inBusinessArea, isAdmin])
 
   useEffect(() => setOpen(false), [location.pathname])
@@ -159,7 +171,7 @@ export default function DashboardLayout() {
       ? location.pathname.endsWith('/new')
         ? 'New Business'
         : 'My Businesses'
-      : sectionTitle(location.pathname, items, 'Dashboard')
+      : sectionTitle(location.pathname, items, isAdmin ? 'Admin' : 'Dashboard')
 
   const linkClass = ({ isActive }: { isActive: boolean }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ')
 
@@ -168,10 +180,10 @@ export default function DashboardLayout() {
       <aside className={[styles.sidebar, open && styles.sidebarOpen].filter(Boolean).join(' ')}>
         <div className={styles.sidebarHeader}>
           <span className={styles.logoFull}>
-            <Logo to={homeFor(user?.accountType)} />
+            <Logo to={homeOf(user)} />
           </span>
           <span className={styles.logoCompact}>
-            <Logo to={homeFor(user?.accountType)} compact />
+            <Logo to={homeOf(user)} compact />
           </span>
           <button type="button" className={[styles.iconButton, styles.closeButton].join(' ')} onClick={() => setOpen(false)} aria-label="Close menu">
             <X />
@@ -200,7 +212,7 @@ export default function DashboardLayout() {
           </div>
         )}
 
-        <nav className={styles.nav} aria-label={businessId ? 'Business' : 'Dashboard'}>
+        <nav className={styles.nav} aria-label={isAdmin ? 'Admin' : businessId ? 'Business' : 'Dashboard'}>
           {inBusinessArea && !businessId && (
             <NavLink to="/dashboard/business" end className={linkClass} title={collapsed ? 'My businesses' : undefined}>
               <Store />
@@ -224,6 +236,7 @@ export default function DashboardLayout() {
             </a>
           ) : (
             !inBusinessArea &&
+            !isAdmin &&
             user && (
               <a
                 href={`/p/${user.publicSlug}`}
