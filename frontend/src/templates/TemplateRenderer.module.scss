@@ -17,3 +17,16 @@
   left: 0;
   transform-origin: top left;
 }
+
+.loading {
+  min-height: 60vh;
+  background: linear-gradient(90deg, #f3eff9, #faf8fd, #f3eff9);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

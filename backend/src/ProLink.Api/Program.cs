@@ -183,7 +183,7 @@ builder.Services.AddRateLimiter(options =>
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0,
                 AutoReplenishment = true
-            }));
+            }));    
 
     options.AddPolicy("public", context =>
         RateLimitPartition.GetFixedWindowLimiter(

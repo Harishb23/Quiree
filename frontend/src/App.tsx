@@ -25,6 +25,8 @@ const MyProfilePage = lazy(() => import('./pages/dashboard/MyProfilePage'))
 const ModesPage = lazy(() => import('./pages/dashboard/ModesPage'))
 const ModeEditorPage = lazy(() => import('./pages/dashboard/ModeEditorPage'))
 const TemplatesPage = lazy(() => import('./pages/dashboard/TemplatesPage'))
+const TemplateDetailsPage = lazy(() => import('./pages/dashboard/TemplateDetailsPage'))
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 const QrCodePage = lazy(() => import('./pages/dashboard/QrCodePage'))
 const SubscriptionPage = lazy(() => import('./pages/dashboard/SubscriptionPage'))
 const SettingsPage = lazy(() => import('./pages/dashboard/SettingsPage'))
@@ -98,11 +100,22 @@ export default function App() {
                 <Route path="modes" element={<ModesPage />} />
                 <Route path="modes/new" element={<ModeEditorPage />} />
                 <Route path="modes/:modeId" element={<ModeEditorPage />} />
-                <Route path="templates" element={<TemplatesPage />} />
                 <Route path="qr" element={<QrCodePage />} />
-                <Route path="subscription" element={<SubscriptionPage />} />
                 <Route path="settings" element={<SettingsPage />} />
                 </Route>
+
+                {/* Both account types: template marketplace, plans & billing, admin */}
+                <Route path="templates" element={<TemplatesPage />} />
+                <Route path="templates/:key" element={<TemplateDetailsPage />} />
+                <Route path="subscription" element={<SubscriptionPage />} />
+                <Route
+                  path="admin/*"
+                  element={
+                    <ProtectedRoute role="Admin">
+                      <AdminPage />
+                    </ProtectedRoute>
+                  }
+                />
 
                 {/* Business accounts only */}
                 <Route element={<AccountArea type="Business" />}>

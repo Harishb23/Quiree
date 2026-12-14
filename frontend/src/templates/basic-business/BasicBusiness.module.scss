@@ -1,0 +1,212 @@
+@use '../kit/kit' as *;
+
+$teal: #0f766e;
+$deep: #042f2e;
+$mint: #ecfdf8;
+$ink: #12312f;
+
+.page {
+  @include page-base;
+  // The page has fixed docks/dialogs, so the query container is .main instead.
+  container-type: normal;
+  background: #f7faf9 var(--tp-bg-image, none) center / cover;
+  color: $ink;
+  font-family: var(--tp-font, 'Plus Jakarta Sans', 'Inter', sans-serif);
+  padding-bottom: 96px;
+}
+.hero {
+  background: var(--tp-primary, $deep);
+  background-size: cover;
+  background-position: center;
+  color: #fff;
+  text-align: center;
+  padding: 44px 20px 40px;
+  border-radius: 0 0 28px 28px;
+  h1 {
+    margin: 14px 0 6px;
+    font-size: clamp(26px, 7cqi, 36px);
+    line-height: 1.15;
+  }
+}
+.logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 18px;
+  display: inline-grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.industry {
+  margin: 0;
+  font-weight: 600;
+  color: #99f6e4;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.where {
+  margin: 6px 0 0;
+  opacity: 0.8;
+  font-size: 14px;
+}
+.main {
+  container-type: inline-size;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 18px;
+}
+.block {
+  margin-top: 26px;
+  h2 {
+    font-size: 19px;
+    margin: 0 0 12px;
+  }
+}
+.prose {
+  margin: 0;
+  line-height: 1.7;
+  color: #2f4b48;
+  white-space: pre-line;
+}
+.services {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+  li {
+    display: flex;
+    gap: 14px;
+    background: #fff;
+    border: 1px solid #dceee9;
+    border-radius: 16px;
+    padding: 16px;
+  }
+  h3 {
+    margin: 0 0 4px;
+    font-size: 16px;
+  }
+  p {
+    margin: 0;
+    font-size: 14px;
+    color: #4b6663;
+    line-height: 1.55;
+  }
+}
+.num {
+  font-weight: 800;
+  color: var(--tp-secondary, $teal);
+  font-size: 15px;
+  min-width: 26px;
+}
+.person {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: $mint;
+  border-radius: 18px;
+  padding: 16px;
+}
+.photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  @include portrait-fallback($teal, #fff);
+}
+.label {
+  margin: 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $teal;
+  font-weight: 700;
+}
+.small {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #4b6663;
+}
+.contactList {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  background: #fff;
+  border-radius: 16px;
+  border: 1px solid #dceee9;
+  li + li {
+    border-top: 1px solid #e8f2ef;
+  }
+  a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 16px;
+    color: $ink;
+    text-decoration: none;
+    font-weight: 600;
+    min-height: 48px;
+    svg {
+      color: $teal;
+    }
+  }
+}
+.social {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.socialItem {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  border: 1px solid #dceee9;
+  color: $deep;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 22px;
+}
+.dock {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  background: rgba(4, 47, 46, 0.92);
+  backdrop-filter: blur(10px);
+  padding: 8px;
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(4, 47, 46, 0.35);
+  z-index: 20;
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 11px 18px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+  }
+}
+.dockWa {
+  background: #25d366 !important;
+  color: #053b1d !important;
+}
+.compact {
+  padding-bottom: 24px;
+}

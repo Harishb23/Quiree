@@ -30,9 +30,9 @@ const fullMode = makeMode({
 })
 
 describe('profile card designs', () => {
-  it('defines 10 designs that match the 10 template keys', () => {
+  it('defines 10 card designs that match the 10 card-based (non full-page) template keys', () => {
     expect(cardThemes).toHaveLength(10)
-    expect(new Set(cardThemes.map((t) => t.key))).toEqual(new Set(templates.map((t) => t.key)))
+    expect(new Set(cardThemes.map((t) => t.key))).toEqual(new Set(templates.filter((t) => !t.fullPage).map((t) => t.key)))
     expect(getCardTheme('unknown').key).toBe('modern-glass')
   })
 

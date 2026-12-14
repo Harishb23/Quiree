@@ -1,0 +1,106 @@
+@use '../../styles/tokens' as *;
+
+.page {
+  display: grid;
+  gap: 22px;
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 28px;
+  border-radius: $radius-xl;
+  background:
+    radial-gradient(600px 240px at 100% 0%, rgba($gold-primary, 0.22), transparent 70%),
+    linear-gradient(135deg, $purple-deep, $purple-royal 60%, $purple-primary);
+  color: #fff;
+  h1 {
+    margin: 10px 0 6px;
+    font-size: clamp(26px, 4vw, 36px);
+    letter-spacing: -0.02em;
+  }
+  p {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.82);
+    max-width: 52ch;
+  }
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: $fw-bold;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $gold-light;
+  svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+.target {
+  min-width: 260px;
+  background: rgba(255, 255, 255, 0.96);
+  color: $text-primary;
+  padding: 12px 14px 10px;
+  border-radius: $radius-lg;
+  small {
+    display: block;
+    margin-top: 4px;
+    color: $text-muted;
+    font-size: 12px;
+  }
+}
+.toolbar {
+  display: grid;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 10px 0 2px;
+  background: linear-gradient(180deg, $bg-primary 80%, rgba(255, 255, 255, 0));
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: $control-lg;
+  padding: 0 16px;
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  box-shadow: $shadow-xs;
+  &:focus-within {
+    border-color: $purple-primary;
+    box-shadow: $shadow-focus;
+  }
+  svg {
+    color: $text-muted;
+    width: 18px;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    font: inherit;
+    font-size: $fs-md;
+    background: transparent;
+    color: $text-primary;
+  }
+}
+.grid {
+  display: grid;
+  gap: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr));
+}
+.skeletonCard {
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  overflow: hidden;
+}

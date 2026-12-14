@@ -1,0 +1,466 @@
+@use '../../styles/tokens' as *;
+
+// ---------- Plan cards (tinted per tier, inspired by the tinted plan rows of the reference)
+.plans {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  align-items: stretch;
+}
+.plan {
+  --tint: #f6f3fb;
+  --ink: #{$purple-royal};
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 24px 22px 22px;
+  border-radius: $radius-xl;
+  background: linear-gradient(180deg, var(--tint), #fff 55%);
+  border: 1px solid $border;
+  transition:
+    transform $dur $ease,
+    box-shadow $dur $ease;
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: $shadow-md;
+  }
+}
+.planFree {
+  --tint: #eef8f3;
+  --ink: #17734a;
+}
+.planPro {
+  --tint: #fbf3df;
+  --ink: #8a621a;
+}
+.planBusiness {
+  --tint: #ece6f8;
+  --ink: #{$purple-deep};
+}
+.planFeatured {
+  border: 2px solid $gold-primary;
+  box-shadow: 0 20px 44px -24px rgba($gold-dark, 0.55);
+}
+.planHighlighted {
+  outline: 3px solid rgba($purple-primary, 0.25);
+  outline-offset: 2px;
+}
+.ribbon {
+  position: absolute;
+  top: -12px;
+  right: 18px;
+  background: linear-gradient(135deg, $gold-primary, $gold-premium);
+  color: #fff;
+  font-size: 12px;
+  font-weight: $fw-bold;
+  padding: 4px 12px;
+  border-radius: $radius-pill;
+  box-shadow: $shadow-sm;
+}
+.planHead {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  h3 {
+    margin: 0;
+    font-size: 20px;
+    color: $text-primary;
+  }
+  p {
+    margin: 0;
+    font-size: $fs-sm;
+    color: $text-secondary;
+  }
+}
+.planIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: $shadow-xs;
+  svg {
+    width: 22px;
+    height: 22px;
+  }
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  strong {
+    font-size: 38px;
+    letter-spacing: -0.03em;
+    color: $text-primary;
+  }
+  span {
+    color: $text-secondary;
+    font-weight: $fw-semibold;
+  }
+}
+.priceNotes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  min-height: 20px;
+  font-size: $fs-sm;
+  color: $text-secondary;
+  margin-top: -6px;
+}
+.save {
+  background: #e8f7ef;
+  color: #17734a;
+  font-weight: $fw-bold;
+  padding: 1px 8px;
+  border-radius: $radius-pill;
+}
+.promo {
+  color: $danger;
+  font-weight: $fw-semibold;
+}
+.planDesc {
+  margin: 0;
+  font-size: $fs-sm;
+  color: $text-secondary;
+  line-height: 1.5;
+}
+.highlights {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  flex: 1;
+  align-content: start;
+  li {
+    display: flex;
+    gap: 8px;
+    font-size: $fs-base;
+    color: $text-primary;
+    line-height: 1.4;
+    svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      color: var(--ink);
+      margin-top: 1px;
+    }
+  }
+}
+
+// ---------- Billing toggle
+.toggle {
+  justify-self: center;
+  display: inline-flex;
+  padding: 4px;
+  border-radius: $radius-pill;
+  background: $bg-soft;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 9px 20px;
+    border-radius: $radius-pill;
+    font: inherit;
+    font-weight: $fw-semibold;
+    color: $text-secondary;
+    cursor: pointer;
+  }
+}
+.toggleOn {
+  background: #fff !important;
+  color: $purple-royal !important;
+  box-shadow: $shadow-sm;
+}
+.toggleSave {
+  font-size: 11px;
+  background: $gold-light;
+  color: $gold-dark;
+  padding: 1px 6px;
+  border-radius: $radius-pill;
+}
+
+// ---------- Comparison
+.compareWrap {
+  overflow-x: auto;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  background: #fff;
+}
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 560px;
+  font-size: $fs-base;
+  th,
+  td {
+    padding: 12px 16px;
+    border-bottom: 1px solid $border;
+    text-align: center;
+  }
+  th[scope='row'],
+  thead th:first-child {
+    text-align: left;
+    font-weight: $fw-medium;
+    color: $text-primary;
+  }
+  thead th {
+    background: $bg-secondary;
+    font-size: $fs-sm;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: $text-secondary;
+  }
+  tr:last-child td,
+  tr:last-child th {
+    border-bottom: 0;
+  }
+}
+.yes {
+  color: $success;
+  width: 18px;
+}
+.no {
+  color: $text-muted;
+  width: 18px;
+}
+
+// ---------- Status card
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-start;
+  padding: 22px;
+  border-radius: $radius-xl;
+  border: 1px solid $border;
+  background: #fff;
+  box-shadow: $shadow-sm;
+}
+.statusPro {
+  background: linear-gradient(135deg, #fffaf0, #fff);
+  border-color: #efdcae;
+}
+.statusBusiness {
+  background: linear-gradient(135deg, #f4effc, #fff);
+  border-color: $border-strong;
+}
+.statusIcon {
+  width: 52px;
+  height: 52px;
+  border-radius: 16px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, $purple-primary, $gold-primary);
+  color: #fff;
+  flex: none;
+}
+.statusMain {
+  flex: 1;
+  min-width: 220px;
+  h2 {
+    margin: 2px 0 4px;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $fs-sm;
+  }
+}
+.statusLabel {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $text-muted;
+  font-weight: $fw-semibold;
+}
+.warn,
+.note {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin-top: 10px !important;
+  padding: 10px 12px;
+  border-radius: $radius-md;
+  font-size: $fs-sm;
+  svg {
+    width: 16px;
+    flex: none;
+  }
+}
+.warn {
+  background: $warning-bg;
+  color: $warning !important;
+}
+.note {
+  background: $bg-secondary;
+  color: $text-primary !important;
+}
+.statusSide {
+  display: grid;
+  gap: 10px;
+  min-width: 180px;
+  > div {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    svg {
+      color: $purple-primary;
+      width: 20px;
+    }
+    span {
+      display: grid;
+      font-size: $fs-xs;
+      color: $text-muted;
+      strong {
+        font-size: $fs-md;
+        color: $text-primary;
+      }
+    }
+  }
+}
+
+// ---------- Payments
+.payments {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  li {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    align-items: center;
+    padding: 14px 0;
+    border-bottom: 1px solid $border;
+    @media (min-width: 640px) {
+      grid-template-columns: 1fr auto auto 110px;
+    }
+  }
+}
+.payMain {
+  display: grid;
+  gap: 2px;
+  strong {
+    color: $text-primary;
+  }
+  span {
+    font-size: $fs-sm;
+    color: $text-secondary;
+  }
+}
+.failReason {
+  color: $danger !important;
+}
+.payAmount {
+  font-weight: $fw-bold;
+  color: $text-primary;
+}
+.receipt {
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 10px 18px;
+    margin: 16px 0 0;
+    font-size: $fs-base;
+  }
+  dt {
+    color: $text-muted;
+  }
+  dd {
+    margin: 0;
+    color: $text-primary;
+    overflow-wrap: anywhere;
+  }
+}
+.receiptHead {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  border-bottom: 2px solid $purple-primary;
+  strong {
+    color: $purple-royal;
+    font-size: 18px;
+  }
+  span {
+    color: $text-secondary;
+  }
+}
+.receiptNote {
+  margin: 18px 0 0;
+  font-size: $fs-xs;
+  color: $text-muted;
+}
+.mono {
+  font-family: $font-mono;
+  font-size: 12px;
+}
+
+// ---------- Checkout
+.quote {
+  display: grid;
+  gap: 12px;
+}
+.quoteAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 16px;
+  border-radius: $radius-md;
+  background: $bg-secondary;
+  strong {
+    font-size: 26px;
+    color: $text-primary;
+  }
+}
+.quoteRows {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: $fs-sm;
+  dt {
+    color: $text-muted;
+  }
+  dd {
+    margin: 0;
+    color: $text-primary;
+    font-weight: $fw-medium;
+  }
+}
+.secure {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: $fs-xs;
+  color: $text-muted;
+  margin: 0;
+  svg {
+    width: 14px;
+  }
+}
+
+@media print {
+  :global(body *) {
+    visibility: hidden;
+  }
+  :global(#printable-receipt),
+  :global(#printable-receipt *) {
+    visibility: visible;
+  }
+  :global(#printable-receipt) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+}

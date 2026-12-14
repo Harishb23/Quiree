@@ -58,6 +58,48 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.ToTable("Achievements", (string)null);
                 });
 
+            modelBuilder.Entity("ProLink.Domain.Entities.AdminAuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<Guid>("AdminUserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("EntityId")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("EntityType")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("EntityType", "EntityId");
+
+                    b.ToTable("AdminAuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("ProLink.Domain.Entities.Business", b =>
                 {
                     b.Property<Guid>("Id")
@@ -185,6 +227,10 @@ namespace ProLink.Infrastructure.Data.Migrations
 
                     b.Property<int?>("SubcategoryId")
                         .HasColumnType("int");
+
+                    b.Property<string>("TemplateKey")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<string>("Theme")
                         .IsRequired()
@@ -2583,6 +2629,13 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("new");
+
                     b.Property<string>("RazorpayOrderId")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -2595,6 +2648,10 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<string>("RazorpaySignature")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ReceiptNumber")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
@@ -2621,15 +2678,114 @@ namespace ProLink.Infrastructure.Data.Migrations
 
                     b.HasIndex("SubscriptionId");
 
+                    b.HasIndex("Status", "CreatedAt");
+
                     b.HasIndex("UserId", "CreatedAt");
 
                     b.ToTable("Payments", (string)null);
+                });
+
+            modelBuilder.Entity("ProLink.Domain.Entities.PaymentWebhookEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EventId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("EventType")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PayloadHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<DateTime?>("ProcessedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RazorpayOrderId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("RazorpayPaymentId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("EventId")
+                        .IsUnique();
+
+                    b.ToTable("PaymentWebhookEvents", (string)null);
+                });
+
+            modelBuilder.Entity("ProLink.Domain.Entities.ProfileAnalyticsEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Detail")
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)");
+
+                    b.Property<int>("EventType")
+                        .HasColumnType("int");
+
+                    b.Property<Guid?>("ModeId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("VisitorHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "OccurredAt");
+
+                    b.HasIndex("UserId", "EventType", "OccurredAt");
+
+                    b.ToTable("ProfileAnalyticsEvents", (string)null);
                 });
 
             modelBuilder.Entity("ProLink.Domain.Entities.ProfileMode", b =>
                 {
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AppearanceJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
 
                     b.Property<string>("BusinessDescription")
                         .HasMaxLength(3000)
@@ -2759,10 +2915,34 @@ namespace ProLink.Infrastructure.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Audience")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)")
+                        .HasDefaultValue("Personal");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(40)
+                        .HasColumnType("nvarchar(40)")
+                        .HasDefaultValue("personal");
+
                     b.Property<string>("Description")
                         .IsRequired()
                         .HasMaxLength(300)
                         .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("Features")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasDefaultValue("");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
@@ -2780,6 +2960,13 @@ namespace ProLink.Infrastructure.Data.Migrations
                         .HasMaxLength(80)
                         .HasColumnType("nvarchar(80)");
 
+                    b.Property<string>("PreviewImageUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("RequiredTier")
+                        .HasColumnType("int");
+
                     b.Property<int>("SortOrder")
                         .HasColumnType("int");
 
@@ -2788,108 +2975,332 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
+                    b.HasIndex("IsActive", "Audience", "SortOrder");
+
                     b.ToTable("ProfileTemplates", (string)null);
 
                     b.HasData(
                         new
                         {
-                            Id = 10,
-                            Description = "Square portrait with a clean blue name card and contact tiles.",
+                            Id = 11,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "A calm, typographic profile that puts your name and story first.",
+                            Features = "Profile photo & cover\nContact buttons\nSocial links\nSave contact (vCard)",
                             IsActive = true,
-                            IsPremium = true,
-                            Key = "personal-branding",
-                            Name = "Classic Professional",
+                            IsPremium = false,
+                            Key = "minimal-personal",
+                            Name = "Minimal Personal",
+                            RequiredTier = 0,
                             SortOrder = 1
                         },
                         new
                         {
-                            Id = 1,
-                            Description = "Violet-blue frosted glass with icon skill tiles.",
+                            Id = 12,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Clean two-tone header with experience and skills at a glance.",
+                            Features = "Experience timeline\nSkills\nContact buttons\nSave contact (vCard)",
                             IsActive = true,
                             IsPremium = false,
-                            Key = "modern-glass",
-                            Name = "Modern Glass",
+                            Key = "professional-profile",
+                            Name = "Professional Profile",
+                            RequiredTier = 0,
                             SortOrder = 2
                         },
                         new
                         {
-                            Id = 3,
-                            Description = "Crisp white, outline icons and simple skill chips.",
+                            Id = 13,
+                            Audience = "Personal",
+                            Category = "business",
+                            Description = "Introduce your business, services and how to reach you.",
+                            Features = "Business introduction\nServices list\nWhatsApp & call buttons\nSave contact (vCard)",
                             IsActive = true,
                             IsPremium = false,
-                            Key = "minimal",
-                            Name = "Minimal White",
+                            Key = "basic-business",
+                            Name = "Basic Business Profile",
+                            RequiredTier = 0,
                             SortOrder = 3
                         },
                         new
                         {
-                            Id = 2,
-                            Description = "Black and gold luxury card with a glowing portrait ring.",
+                            Id = 14,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Link-in-bio style stack of large, tappable social buttons.",
+                            Features = "Big social buttons\nShort bio\nContact buttons\nSave contact (vCard)",
                             IsActive = true,
-                            IsPremium = true,
-                            Key = "premium-dark",
-                            Name = "Premium Dark",
+                            IsPremium = false,
+                            Key = "social-profile",
+                            Name = "Social Media Profile",
+                            RequiredTier = 0,
                             SortOrder = 4
                         },
                         new
                         {
-                            Id = 5,
-                            Description = "Vibrant magenta-purple gradient with service tiles.",
+                            Id = 15,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "A tidy grid of your projects with a short introduction.",
+                            Features = "Project grid\nSkills\nContact buttons\nSave contact (vCard)",
                             IsActive = true,
-                            IsPremium = true,
-                            Key = "gradient-glass",
-                            Name = "Gradient Pro",
+                            IsPremium = false,
+                            Key = "simple-portfolio",
+                            Name = "Simple Portfolio",
+                            RequiredTier = 0,
                             SortOrder = 5
                         },
                         new
                         {
-                            Id = 6,
-                            Description = "Artistic cover with a portfolio grid for creatives.",
+                            Id = 16,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "A classic business card that flips straight into your contact details.",
+                            Features = "Business-card layout\nOne-tap contact actions\nSocial links\nSave contact (vCard)",
                             IsActive = true,
-                            IsPremium = true,
-                            Key = "creative-portfolio",
-                            Name = "Creative Portfolio",
+                            IsPremium = false,
+                            Key = "contact-card",
+                            Name = "Personal Contact Card",
+                            RequiredTier = 0,
                             SortOrder = 6
                         },
                         new
                         {
-                            Id = 4,
-                            Description = "Skyline cover, navy accents and an experience focus.",
+                            Id = 17,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Black, charcoal and gold presentation for leaders and consultants.",
+                            Features = "Animated introduction\nAchievements & experience\nProject portfolio\nPremium cover\nCustom colours & fonts",
                             IsActive = true,
-                            IsPremium = false,
-                            Key = "corporate",
-                            Name = "Corporate Executive",
+                            IsPremium = true,
+                            Key = "executive-elite",
+                            Name = "Executive Elite",
+                            RequiredTier = 1,
                             SortOrder = 7
                         },
                         new
                         {
-                            Id = 8,
-                            Description = "Large photo beside a navy panel with contact details.",
+                            Id = 18,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Colourful creator hub with video intro, latest work and collaborations.",
+                            Features = "Video introduction\nMedia showcase\nCollaborations\nSocial hub\nCustom colours & fonts",
                             IsActive = true,
                             IsPremium = true,
-                            Key = "split-layout",
-                            Name = "Modern Split",
+                            Key = "creator-studio",
+                            Name = "Creator Studio",
+                            RequiredTier = 1,
                             SortOrder = 8
                         },
                         new
                         {
-                            Id = 9,
-                            Description = "Cyber neon glow with stats and a featured project.",
+                            Id = 19,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "Editorial portfolio with featured work, skills and testimonials.",
+                            Features = "Featured projects\nProject gallery\nSkills & achievements\nTestimonials\nCustom colours & fonts",
                             IsActive = true,
                             IsPremium = true,
-                            Key = "neon-tech",
-                            Name = "Neon Tech",
+                            Key = "portfolio-pro",
+                            Name = "Creative Portfolio Pro",
+                            RequiredTier = 1,
                             SortOrder = 9
                         },
                         new
                         {
+                            Id = 20,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "Cinematic cover and refined serif typography for personal brands.",
+                            Features = "Cinematic cover\nLuxury typography\nAnimated sections\nPremium colour themes",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "luxury-personal",
+                            Name = "Luxury Personal",
+                            RequiredTier = 1,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 21,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "Corporate storefront with services, products, gallery and map.",
+                            Features = "Logo & cover\nServices & products\nBusiness gallery\nGoogle Maps location\nWhatsApp & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "business-signature",
+                            Name = "Business Signature",
+                            RequiredTier = 2,
+                            SortOrder = 11
+                        },
+                        new
+                        {
+                            Id = 22,
+                            Audience = "Business",
+                            Category = "restaurant",
+                            Description = "Full-bleed food photography, menu categories, offers and reservations.",
+                            Features = "Menu categories & prices\nSpecial offers\nWhatsApp ordering\nTable reservation enquiry\nOpening hours & map",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "restaurant-pro",
+                            Name = "Restaurant Pro",
+                            RequiredTier = 2,
+                            SortOrder = 12
+                        },
+                        new
+                        {
+                            Id = 23,
+                            Audience = "Business",
+                            Category = "corporate",
+                            Description = "Organisation page with company story, departments and contacts.",
+                            Features = "Company information\nDepartments (service groups)\nContact directory\nOrganisation branding",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "corporate-enterprise",
+                            Name = "Corporate Enterprise",
+                            RequiredTier = 2,
+                            SortOrder = 13
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Square portrait with a clean blue name card and contact tiles.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "personal-branding",
+                            Name = "Classic Professional",
+                            RequiredTier = 1,
+                            SortOrder = 14
+                        },
+                        new
+                        {
+                            Id = 1,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "Violet-blue frosted glass with icon skill tiles.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = false,
+                            Key = "modern-glass",
+                            Name = "Modern Glass",
+                            RequiredTier = 0,
+                            SortOrder = 15
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "Crisp white, outline icons and simple skill chips.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = false,
+                            Key = "minimal",
+                            Name = "Minimal White",
+                            RequiredTier = 0,
+                            SortOrder = 16
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Black and gold luxury card with a glowing portrait ring.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "premium-dark",
+                            Name = "Premium Dark",
+                            RequiredTier = 1,
+                            SortOrder = 17
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Vibrant magenta-purple gradient with service tiles.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "gradient-glass",
+                            Name = "Gradient Pro",
+                            RequiredTier = 1,
+                            SortOrder = 18
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "Artistic cover with a portfolio grid for creatives.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "creative-portfolio",
+                            Name = "Creative Portfolio",
+                            RequiredTier = 1,
+                            SortOrder = 19
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Audience = "Personal",
+                            Category = "corporate",
+                            Description = "Skyline cover, navy accents and an experience focus.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = false,
+                            Key = "corporate",
+                            Name = "Corporate Executive",
+                            RequiredTier = 0,
+                            SortOrder = 20
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Large photo beside a navy panel with contact details.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "split-layout",
+                            Name = "Modern Split",
+                            RequiredTier = 1,
+                            SortOrder = 21
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "Cyber neon glow with stats and a featured project.",
+                            Features = "",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "neon-tech",
+                            Name = "Neon Tech",
+                            RequiredTier = 1,
+                            SortOrder = 22
+                        },
+                        new
+                        {
                             Id = 7,
+                            Audience = "Personal",
+                            Category = "personal",
                             Description = "Warm cream and bronze with service tiles and client impact.",
+                            Features = "",
                             IsActive = true,
                             IsPremium = false,
                             Key = "elegant-white",
                             Name = "Elegant Personal",
-                            SortOrder = 10
+                            RequiredTier = 0,
+                            SortOrder = 23
                         });
                 });
 
@@ -3035,6 +3446,13 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uniqueidentifier");
 
+                    b.Property<string>("CancelReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime2");
 
@@ -3044,11 +3462,24 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<int>("PlanId")
                         .HasColumnType("int");
 
+                    b.Property<DateTime?>("ReminderSentAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<Guid?>("ReplacesSubscriptionId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<DateTime?>("StartsAt")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("Status")
                         .HasColumnType("int");
+
+                    b.Property<DateTime?>("SuspendedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("SuspendedReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<DateTime>("UpdatedAt")
                         .HasColumnType("datetime2");
@@ -3059,6 +3490,8 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("PlanId");
+
+                    b.HasIndex("Status", "ExpiresAt");
 
                     b.HasIndex("UserId", "Status", "ExpiresAt");
 
@@ -3075,6 +3508,9 @@ namespace ProLink.Infrastructure.Data.Migrations
 
                     b.Property<bool>("AllowsPremiumTemplates")
                         .HasColumnType("bit");
+
+                    b.Property<int>("BillingInterval")
+                        .HasColumnType("int");
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -3094,8 +3530,30 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<int>("DurationDays")
                         .HasColumnType("int");
 
+                    b.Property<string>("FeatureKeys")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)")
+                        .HasDefaultValue("");
+
+                    b.Property<string>("Highlights")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)")
+                        .HasDefaultValue("");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("bit");
+
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MaxBusinesses")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasDefaultValue(1);
 
                     b.Property<int>("MaxModes")
                         .HasColumnType("int");
@@ -3108,7 +3566,17 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Property<long>("PriceInPaise")
                         .HasColumnType("bigint");
 
+                    b.Property<string>("PromoLabel")
+                        .HasMaxLength(60)
+                        .HasColumnType("nvarchar(60)");
+
+                    b.Property<long?>("PromoPriceInPaise")
+                        .HasColumnType("bigint");
+
                     b.Property<int>("SortOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Tier")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -3123,43 +3591,101 @@ namespace ProLink.Infrastructure.Data.Migrations
                         {
                             Id = 1,
                             AllowsPremiumTemplates = false,
+                            BillingInterval = 0,
                             Code = "free",
                             Currency = "INR",
-                            Description = "Get started with 2 profile modes and essential templates.",
+                            Description = "Get started with 2 profile modes and the free template collection.",
                             DurationDays = 0,
+                            FeatureKeys = "basic_customization,basic_qr,vcard",
+                            Highlights = "Free templates\nBasic profile customization\nBasic QR code\nContact sharing & vCard\nBasic social links",
                             IsActive = true,
+                            IsFeatured = false,
+                            MaxBusinesses = 1,
                             MaxModes = 2,
                             Name = "Free",
                             PriceInPaise = 0L,
-                            SortOrder = 1
+                            SortOrder = 1,
+                            Tier = 0
                         },
                         new
                         {
                             Id = 2,
                             AllowsPremiumTemplates = true,
+                            BillingInterval = 1,
                             Code = "pro-monthly",
                             Currency = "INR",
-                            Description = "Up to 10 profile modes and all 10 premium templates.",
+                            Description = "Premium personal templates, advanced customization and analytics.",
                             DurationDays = 30,
+                            FeatureKeys = "basic_customization,basic_qr,vcard,advanced_customization,video_profile,premium_qr,profile_analytics,premium_themes",
+                            Highlights = "Everything in Free\nAll premium personal templates\nCustom colours, fonts & buttons\nVideo profile\nPremium QR design\nProfile analytics\nUp to 10 profile modes",
                             IsActive = true,
+                            IsFeatured = true,
+                            MaxBusinesses = 1,
                             MaxModes = 10,
                             Name = "Pro Monthly",
                             PriceInPaise = 19900L,
-                            SortOrder = 2
+                            SortOrder = 2,
+                            Tier = 1
                         },
                         new
                         {
                             Id = 3,
                             AllowsPremiumTemplates = true,
+                            BillingInterval = 2,
                             Code = "pro-yearly",
                             Currency = "INR",
                             Description = "Everything in Pro, billed yearly (2 months free).",
                             DurationDays = 365,
+                            FeatureKeys = "basic_customization,basic_qr,vcard,advanced_customization,video_profile,premium_qr,profile_analytics,premium_themes",
+                            Highlights = "Everything in Free\nAll premium personal templates\nCustom colours, fonts & buttons\nVideo profile\nPremium QR design\nProfile analytics\nUp to 10 profile modes",
                             IsActive = true,
+                            IsFeatured = false,
+                            MaxBusinesses = 1,
                             MaxModes = 10,
                             Name = "Pro Yearly",
                             PriceInPaise = 199000L,
-                            SortOrder = 3
+                            SortOrder = 3,
+                            Tier = 1
+                        },
+                        new
+                        {
+                            Id = 4,
+                            AllowsPremiumTemplates = true,
+                            BillingInterval = 1,
+                            Code = "business-monthly",
+                            Currency = "INR",
+                            Description = "Business templates, showcase, analytics and multiple business profiles.",
+                            DurationDays = 30,
+                            FeatureKeys = "basic_customization,basic_qr,vcard,advanced_customization,video_profile,premium_qr,profile_analytics,premium_themes,business_templates,business_showcase,business_analytics,multiple_businesses,team_profiles",
+                            Highlights = "Everything in Pro\nBusiness, restaurant & corporate templates\nProducts & services showcase\nBusiness gallery & enquiries\nBusiness analytics\nUp to 5 business profiles",
+                            IsActive = true,
+                            IsFeatured = false,
+                            MaxBusinesses = 5,
+                            MaxModes = 20,
+                            Name = "Business Monthly",
+                            PriceInPaise = 59900L,
+                            SortOrder = 4,
+                            Tier = 2
+                        },
+                        new
+                        {
+                            Id = 5,
+                            AllowsPremiumTemplates = true,
+                            BillingInterval = 2,
+                            Code = "business-yearly",
+                            Currency = "INR",
+                            Description = "Everything in Business, billed yearly (2 months free).",
+                            DurationDays = 365,
+                            FeatureKeys = "basic_customization,basic_qr,vcard,advanced_customization,video_profile,premium_qr,profile_analytics,premium_themes,business_templates,business_showcase,business_analytics,multiple_businesses,team_profiles",
+                            Highlights = "Everything in Pro\nBusiness, restaurant & corporate templates\nProducts & services showcase\nBusiness gallery & enquiries\nBusiness analytics\nUp to 5 business profiles",
+                            IsActive = true,
+                            IsFeatured = false,
+                            MaxBusinesses = 5,
+                            MaxModes = 20,
+                            Name = "Business Yearly",
+                            PriceInPaise = 599000L,
+                            SortOrder = 5,
+                            Tier = 2
                         });
                 });
 
@@ -3662,6 +4188,15 @@ namespace ProLink.Infrastructure.Data.Migrations
                     b.Navigation("Subscription");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ProLink.Domain.Entities.ProfileAnalyticsEvent", b =>
+                {
+                    b.HasOne("ProLink.Domain.Entities.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ProLink.Domain.Entities.ProfileMode", b =>

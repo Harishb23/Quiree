@@ -12,7 +12,11 @@ export type SocialPlatform =
   | 'YouTube'
   | 'Website'
 
-export type SubscriptionStatus = 'Pending' | 'Active' | 'Expired' | 'Cancelled'
+export type SubscriptionStatus = 'Pending' | 'Active' | 'Expired' | 'Cancelled' | 'PaymentFailed' | 'Suspended'
+/** What the UI shows; 'Free' means no paid plan. */
+export type DisplayStatus = 'Free' | SubscriptionStatus
+export type PlanTier = 'Free' | 'Pro' | 'Business'
+export type BillingInterval = 'None' | 'Monthly' | 'Yearly'
 export type PaymentStatus = 'Created' | 'Captured' | 'Failed'
 
 // ---------- Auth ----------
@@ -190,6 +194,26 @@ export interface ModeDetail extends ModeFields, ModeSections {
   templateId: number | null
   templateKey: string | null
   updatedAt: string
+  appearance?: ModeAppearance | null
+}
+
+// ---------- Appearance (shared by every template) ----------
+
+export type FontKey = 'inter' | 'jakarta' | 'playfair' | 'cormorant' | 'space-grotesk' | 'mono'
+export type ButtonStyleKey = 'rounded' | 'pill' | 'square' | 'outline'
+export type SectionVisibilityKey =
+  | 'about' | 'contact' | 'social' | 'skills' | 'experience' | 'education' | 'projects'
+  | 'achievements' | 'certifications' | 'services' | 'custom' | 'video' | 'qr'
+
+export interface ModeAppearance {
+  coverImageUrl?: string | null
+  hiddenSections?: SectionVisibilityKey[]
+  primaryColor?: string | null
+  secondaryColor?: string | null
+  fontFamily?: FontKey | null
+  buttonStyle?: ButtonStyleKey | null
+  backgroundImageUrl?: string | null
+  videoUrl?: string | null
 }
 
 // ---------- Public profile ----------
@@ -215,6 +239,7 @@ export interface PublicMode extends ModeSections {
   gitHubUrl: string | null
   templateKey: string
   contact: PublicContact
+  appearance?: ModeAppearance | null
 }
 
 export interface PublicProfile {
@@ -237,6 +262,8 @@ export interface QrCodeInfo {
 
 // ---------- Templates ----------
 
+export type TemplateCategory = 'personal' | 'professional' | 'business' | 'portfolio' | 'restaurant' | 'creator' | 'corporate'
+
 export interface TemplateInfo {
   id: number
   key: string
@@ -244,6 +271,12 @@ export interface TemplateInfo {
   description: string
   isPremium: boolean
   isLocked: boolean
+  requiredTier?: PlanTier
+  category?: TemplateCategory
+  audience?: 'Personal' | 'Business'
+  features?: string[]
+  previewImageUrl?: string | null
+  sortOrder?: number
 }
 
 // ---------- Subscription ----------
@@ -258,6 +291,16 @@ export interface Plan {
   durationDays: number
   maxModes: number
   allowsPremiumTemplates: boolean
+  tier?: PlanTier
+  billingInterval?: BillingInterval
+  maxBusinesses?: number
+  features?: string[]
+  highlights?: string[]
+  promoPriceInPaise?: number | null
+  promoLabel?: string | null
+  isFeatured?: boolean
+  /** What the customer is charged (promo price when configured). */
+  chargeInPaise?: number
 }
 
 export interface Entitlements {
@@ -269,6 +312,10 @@ export interface Entitlements {
   expiresAt: string | null
   /** Promotional switch on the server: every feature and template is free and purchases are paused. */
   allFeaturesUnlocked?: boolean
+  tier?: PlanTier
+  maxBusinesses?: number
+  features?: string[]
+  inGracePeriod?: boolean
 }
 
 export interface SubscriptionStatusInfo {
@@ -278,6 +325,26 @@ export interface SubscriptionStatusInfo {
   startsAt: string | null
   expiresAt: string | null
   daysRemaining: number | null
+  displayStatus?: DisplayStatus
+  cancelledAt?: string | null
+  renewalDate?: string | null
+  graceEndsAt?: string | null
+  upcomingPlanName?: string | null
+  upcomingStartsAt?: string | null
+}
+
+export type PaymentPurpose = 'new' | 'renewal' | 'upgrade' | 'downgrade'
+
+export interface CheckoutQuote {
+  planId: number
+  planName: string
+  amountInPaise: number
+  currency: string
+  purpose: PaymentPurpose
+  startsAt: string
+  expiresAt: string
+  bonusDays: number
+  message: string
 }
 
 export interface CreateOrderResponse {
@@ -306,6 +373,11 @@ export interface PaymentRecord {
   razorpayPaymentId: string | null
   createdAt: string
   paidAt: string | null
+  purpose?: PaymentPurpose
+  receiptNumber?: string | null
+  failureReason?: string | null
+  periodStart?: string | null
+  periodEnd?: string | null
 }
 
 // ---------- Misc ----------
@@ -321,6 +393,33 @@ export interface DashboardOverview {
   isPublic: boolean
   subscription: Entitlements
   profileCompletion: number
+  selectedTemplateKey?: string | null
+  subscriptionStatus?: SubscriptionStatusInfo | null
+}
+
+// ---------- Profile analytics ----------
+
+export type ProfileEventType = 'ProfileView' | 'DirectOpen' | 'ContactClick' | 'VCardDownload' | 'Share' | 'SocialClick'
+
+export interface AnalyticsPoint {
+  day: string
+  views: number
+  directOpens: number
+  contactClicks: number
+  saves: number
+}
+
+export interface ProfileAnalytics {
+  enabled: boolean
+  days: number
+  views: number
+  directOpens: number
+  contactClicks: number
+  contactSaves: number
+  shares: number
+  totalViewsAllTime: number
+  series: AnalyticsPoint[]
+  topChannels: { key: string; value: number }[]
 }
 
 export interface PublicSettings {

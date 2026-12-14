@@ -84,6 +84,7 @@ public sealed class ProfileModeConfiguration : IEntityTypeConfiguration<ProfileM
         b.Property(x => x.BusinessDescription).HasMaxLength(3000);
         b.Property(x => x.CompanyWebsite).HasMaxLength(300);
         b.Property(x => x.GitHubUrl).HasMaxLength(300);
+        b.Property(x => x.AppearanceJson).HasMaxLength(4000);
 
         b.HasIndex(x => new { x.UserId, x.ModeName }).IsUnique();
         b.HasIndex(x => new { x.UserId, x.IsPublished, x.SortOrder });
@@ -222,7 +223,12 @@ public sealed class ProfileTemplateConfiguration : IEntityTypeConfiguration<Prof
         b.Property(x => x.Key).HasMaxLength(50).IsRequired();
         b.Property(x => x.Name).HasMaxLength(80).IsRequired();
         b.Property(x => x.Description).HasMaxLength(300);
+        b.Property(x => x.Category).HasMaxLength(40).IsRequired().HasDefaultValue("personal");
+        b.Property(x => x.Audience).HasMaxLength(20).IsRequired().HasDefaultValue("Personal");
+        b.Property(x => x.Features).HasMaxLength(2000).IsRequired().HasDefaultValue("");
+        b.Property(x => x.PreviewImageUrl).HasMaxLength(500);
         b.HasIndex(x => x.Key).IsUnique();
+        b.HasIndex(x => new { x.IsActive, x.Audience, x.SortOrder });
     }
 }
 
@@ -245,6 +251,11 @@ public sealed class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Sub
         b.Property(x => x.Name).HasMaxLength(80).IsRequired();
         b.Property(x => x.Description).HasMaxLength(300);
         b.Property(x => x.Currency).HasMaxLength(3).IsRequired();
+        b.Property(x => x.FeatureKeys).HasMaxLength(1000).IsRequired().HasDefaultValue("");
+        b.Property(x => x.Highlights).HasMaxLength(2000).IsRequired().HasDefaultValue("");
+        b.Property(x => x.PromoLabel).HasMaxLength(60);
+        b.Property(x => x.MaxBusinesses).HasDefaultValue(1);
+        b.Ignore(x => x.ChargeInPaise);
         b.HasIndex(x => x.Code).IsUnique();
     }
 }
@@ -255,6 +266,9 @@ public sealed class SubscriptionConfiguration : IEntityTypeConfiguration<Subscri
     {
         b.ToTable("Subscriptions");
         b.HasIndex(x => new { x.UserId, x.Status, x.ExpiresAt });
+        b.HasIndex(x => new { x.Status, x.ExpiresAt });
+        b.Property(x => x.CancelReason).HasMaxLength(500);
+        b.Property(x => x.SuspendedReason).HasMaxLength(500);
         b.HasOne(x => x.Plan).WithMany().HasForeignKey(x => x.PlanId).OnDelete(DeleteBehavior.Restrict);
     }
 }
@@ -269,7 +283,10 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         b.Property(x => x.RazorpaySignature).HasMaxLength(200);
         b.Property(x => x.Currency).HasMaxLength(3).IsRequired();
         b.Property(x => x.FailureReason).HasMaxLength(500);
+        b.Property(x => x.Purpose).HasMaxLength(20).IsRequired().HasDefaultValue("new");
+        b.Property(x => x.ReceiptNumber).HasMaxLength(40);
         b.HasIndex(x => x.RazorpayOrderId).IsUnique();
+        b.HasIndex(x => new { x.Status, x.CreatedAt });
         b.HasIndex(x => x.RazorpayPaymentId).IsUnique().HasFilter("[RazorpayPaymentId] IS NOT NULL");
         b.HasIndex(x => new { x.UserId, x.CreatedAt });
         b.HasOne(x => x.Plan).WithMany().HasForeignKey(x => x.PlanId).OnDelete(DeleteBehavior.Restrict);
@@ -288,5 +305,49 @@ public sealed class EnquiryConfiguration : IEntityTypeConfiguration<Enquiry>
         b.Property(x => x.Subject).HasMaxLength(150).IsRequired();
         b.Property(x => x.Message).HasMaxLength(3000).IsRequired();
         b.HasIndex(x => x.CreatedAt);
+    }
+}
+
+public sealed class PaymentWebhookEventConfiguration : IEntityTypeConfiguration<PaymentWebhookEvent>
+{
+    public void Configure(EntityTypeBuilder<PaymentWebhookEvent> b)
+    {
+        b.ToTable("PaymentWebhookEvents");
+        b.Property(x => x.EventId).HasMaxLength(100).IsRequired();
+        b.Property(x => x.EventType).HasMaxLength(60).IsRequired();
+        b.Property(x => x.RazorpayOrderId).HasMaxLength(100);
+        b.Property(x => x.RazorpayPaymentId).HasMaxLength(100);
+        b.Property(x => x.PayloadHash).HasMaxLength(64).IsRequired();
+        b.Property(x => x.Outcome).HasMaxLength(200).IsRequired();
+        // The unique index is what makes webhook processing idempotent under concurrent retries.
+        b.HasIndex(x => x.EventId).IsUnique();
+        b.HasIndex(x => x.CreatedAt);
+    }
+}
+
+public sealed class AdminAuditLogConfiguration : IEntityTypeConfiguration<AdminAuditLog>
+{
+    public void Configure(EntityTypeBuilder<AdminAuditLog> b)
+    {
+        b.ToTable("AdminAuditLogs");
+        b.Property(x => x.Action).HasMaxLength(60).IsRequired();
+        b.Property(x => x.EntityType).HasMaxLength(60).IsRequired();
+        b.Property(x => x.EntityId).HasMaxLength(60).IsRequired();
+        b.Property(x => x.Details).HasMaxLength(2000);
+        b.HasIndex(x => x.CreatedAt);
+        b.HasIndex(x => new { x.EntityType, x.EntityId });
+    }
+}
+
+public sealed class ProfileAnalyticsEventConfiguration : IEntityTypeConfiguration<ProfileAnalyticsEvent>
+{
+    public void Configure(EntityTypeBuilder<ProfileAnalyticsEvent> b)
+    {
+        b.ToTable("ProfileAnalyticsEvents");
+        b.Property(x => x.Detail).HasMaxLength(40);
+        b.Property(x => x.VisitorHash).HasMaxLength(64).IsRequired();
+        b.HasIndex(x => new { x.UserId, x.OccurredAt });
+        b.HasIndex(x => new { x.UserId, x.EventType, x.OccurredAt });
+        b.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }

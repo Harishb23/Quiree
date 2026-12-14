@@ -1,4 +1,5 @@
 using ProLink.Domain.Common;
+using ProLink.Domain.Enums;
 
 namespace ProLink.Domain.Entities;
 
@@ -9,9 +10,23 @@ public class ProfileTemplate
     public string Key { get; set; } = string.Empty;
     public string Name { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
+    /// <summary>Kept in sync with RequiredTier (true when RequiredTier is above Free) for older clients.</summary>
     public bool IsPremium { get; set; }
     public bool IsActive { get; set; } = true;
     public int SortOrder { get; set; }
+
+    /// <summary>Minimum plan tier needed to apply the template. Everyone can preview every template.</summary>
+    public PlanTier RequiredTier { get; set; } = PlanTier.Free;
+    /// <summary>personal | professional | business | portfolio | restaurant | creator | corporate</summary>
+    public string Category { get; set; } = "personal";
+    /// <summary>Personal templates style profile modes; Business templates style business storefronts.</summary>
+    public string Audience { get; set; } = "Personal";
+    /// <summary>Newline-separated list of what the template includes (shown on the details page).</summary>
+    public string Features { get; set; } = string.Empty;
+    /// <summary>Optional uploaded preview image; when empty the frontend renders a live preview.</summary>
+    public string? PreviewImageUrl { get; set; }
+    /// <summary>Archived templates are hidden from the marketplace; profiles already using them keep working.</summary>
+    public DateTime? ArchivedAt { get; set; }
 }
 
 public class ModeTemplateMapping : BaseEntity

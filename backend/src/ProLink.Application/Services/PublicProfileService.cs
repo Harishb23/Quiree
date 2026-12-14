@@ -8,18 +8,23 @@ using ProLink.Domain.Entities;
 
 namespace ProLink.Application.Services;
 
-public sealed class PublicProfileService(IProfileRepository profiles, IOptions<AppOptions> appOptions)
-    : IPublicProfileService
+public sealed class PublicProfileService(
+    IProfileRepository profiles,
+    ISubscriptionService subscriptions,
+    IOptions<AppOptions> appOptions) : IPublicProfileService
 {
     public async Task<PublicProfileDto> GetAsync(string slug, CancellationToken ct = default)
     {
         var user = await LoadAsync(slug, ct);
-        return Build(user);
+        // Templates/customisation are shown only while the owner's plan (or grace period) covers them.
+        var entitlements = await subscriptions.GetEntitlementsAsync(user.Id, ct);
+        return Build(user, entitlements);
     }
 
     public async Task<VCardFile> GetVCardAsync(string slug, Guid? modeId, CancellationToken ct = default)
     {
-        var profile = Build(await LoadAsync(slug, ct));
+        var user = await LoadAsync(slug, ct);
+        var profile = Build(user, await subscriptions.GetEntitlementsAsync(user.Id, ct));
         var mode = (modeId is { } id ? profile.Modes.FirstOrDefault(m => m.Id == id) : null)
                    ?? profile.Modes.FirstOrDefault(m => m.Id == profile.DefaultModeId)
                    ?? throw new NotFoundException("This profile has no published modes yet.");
@@ -76,7 +81,7 @@ public sealed class PublicProfileService(IProfileRepository profiles, IOptions<A
     }
 
     /// <summary>Only published modes are exposed. Account email, password and billing data are never included.</summary>
-    private static PublicProfileDto Build(User user)
+    private static PublicProfileDto Build(User user, EntitlementsDto entitlements)
     {
         var published = user.Modes.Where(m => m.IsPublished).OrderBy(m => m.SortOrder).ToList();
         var defaultMode = published.FirstOrDefault(m => m.IsDefault) ?? published.FirstOrDefault();
@@ -87,6 +92,6 @@ public sealed class PublicProfileService(IProfileRepository profiles, IOptions<A
             user.Profile?.PhotoUrl,
             user.PublicSettings.AllowViewerModeSelection,
             defaultMode?.Id,
-            published.Select(m => ModeMapper.ToPublic(m, user.Profile)).ToList());
+            published.Select(m => ModeMapper.ToPublic(m, user.Profile, entitlements)).ToList());
     }
 }

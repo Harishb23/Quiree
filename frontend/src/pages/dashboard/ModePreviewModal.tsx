@@ -5,7 +5,7 @@ import { ProfileCard } from '../../cards/ProfileCard'
 import { useAsync } from '../../hooks/useAsync'
 import { ErrorState, PageLoader } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Surface'
-import { TemplateRenderer } from '../../templates'
+import { TemplateRenderer, isFullPageTemplate } from '../../templates'
 import type { PublicMode, PublicProfile } from '../../types/api'
 import styles from './Dashboard.module.scss'
 
@@ -36,6 +36,13 @@ export function ProfilePreview({
 }) {
   const [view, setView] = useState<'card' | 'resume'>('card')
   const key = templateKey ?? mode.templateKey
+  // Full-page templates are the whole public page — there is no separate card/résumé view.
+  if (isFullPageTemplate(key))
+    return (
+      <div className={styles.previewFrame}>
+        <TemplateRenderer templateKey={key} fullName={profile.fullName} photoUrl={profile.photoUrl} permanentUrl={profile.permanentUrl} mode={{ ...mode, templateKey: key }} />
+      </div>
+    )
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       <div style={{ display: 'flex', gap: 8, justifyContent: 'center' }}>

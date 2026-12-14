@@ -21,4 +21,9 @@ export interface TemplateDefinition {
   key: string
   name: string
   component: ComponentType<TemplateProps>
+  /**
+   * Full-page templates are the whole public profile (mobile-first landing page). Older templates are résumé
+   * layouts shown behind the mobile profile card.
+   */
+  fullPage?: boolean
 }

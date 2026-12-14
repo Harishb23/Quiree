@@ -205,7 +205,8 @@ public sealed record BusinessDetailDto(
     BusinessRole MyRole,
     ProfileCompletionDto Completion,
     DateTime CreatedAt,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    string? TemplateKey = null);
 
 // ===========================================================================
 // Team
@@ -655,7 +656,8 @@ public sealed record PublicBusinessDto(
     IReadOnlyList<PublicReviewDto> Reviews,
     RatingSummaryDto Rating,
     string PublicUrl,
-    bool IsPreview);
+    bool IsPreview,
+    string? TemplateKey = null);
 
 public sealed class ReorderImagesRequest
 {

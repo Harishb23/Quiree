@@ -1,0 +1,16 @@
+import{b as d,p as f,r as o,J as j,K as k,j as e,C,B as _,M as Q,f as R}from"./index-m-An0ugq.js";import{G as v,C as H}from"./Surface-B6XWU2-X.js";/**
+ * @license lucide-react v1.66.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const u={name:"file-code-corner",size:24,node:[["path",{d:"M4 12.15V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.706.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2h-3.35",key:"1wthlu"}],["path",{d:"M14 2v5a1 1 0 0 0 1 1h5",key:"wfsgrz"}],["path",{d:"m5 16-3 3 3 3",key:"331omg"}],["path",{d:"m9 22 3-3-3-3",key:"lsp7cz"}]],aliases:["file-code-2"]};u.node;const D=d(u);/**
+ * @license lucide-react v1.66.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const p={name:"layout-grid",size:24,node:[["rect",{width:"7",height:"7",x:"3",y:"3",rx:"1",key:"1g98yp"}],["rect",{width:"7",height:"7",x:"14",y:"3",rx:"1",key:"6d4xhi"}],["rect",{width:"7",height:"7",x:"14",y:"14",rx:"1",key:"nxv5o0"}],["rect",{width:"7",height:"7",x:"3",y:"14",rx:"1",key:"1bb6yr"}]]};p.node;const M=d(p);/**
+ * @license lucide-react v1.66.0 - ISC
+ *
+ * This source code is licensed under the ISC license.
+ * See the LICENSE file in the root directory of this source tree.
+ */const g={name:"printer",size:24,node:[["path",{d:"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2",key:"143wyd"}],["path",{d:"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6",key:"1itne7"}],["rect",{x:"6",y:"14",width:"12",height:"8",rx:"1",key:"1ue0tg"}]]};g.node;const E=d(g),S="_done_mx5rh_1",b="_steps_mx5rh_15",l={done:S,steps:b};function A({qr:a}){const r=f(),[t,c]=o.useState(null),[y,h]=o.useState(!1),[x,w]=o.useState(!1);if(o.useEffect(()=>{let s=!1;return j().then(n=>!s&&n&&c({showing:n.url===a.url,placed:n.placedWidgets})).catch(()=>{}),()=>{s=!0}},[a.url]),!k())return null;async function m(){h(!0);try{const s=await Q(a);c(n=>({showing:!0,placed:(n==null?void 0:n.placed)??0})),s==="updated"?r.success("Your home-screen widget now shows this QR code."):s==="pin-requested"?r.info("Confirm “Add” to place the QR widget on your home screen."):w(!0)}catch(s){r.error(R(s,"Could not update the widget."))}finally{h(!1)}}const i=(t==null?void 0:t.showing)&&(t.placed??0)>0;return e.jsxs(v,{children:[e.jsx(H,{title:"Home-screen widget",subtitle:"Keep this QR on your phone’s home screen, ready to scan — it works even offline."}),i?e.jsxs("p",{className:l.done,children:[e.jsx(C,{"aria-hidden":!0})," Your widget is showing this QR code."]}):null,e.jsx(_,{icon:e.jsx(M,{}),loading:y,onClick:m,variant:i?"secondary":"primary",children:i?"Update widget":t!=null&&t.placed?"Show this QR on my widget":"Add QR widget to home screen"}),x&&e.jsxs("ol",{className:l.steps,children:[e.jsx("li",{children:"Long-press an empty spot on your home screen."}),e.jsxs("li",{children:["Tap ",e.jsx("strong",{children:"Widgets"})," and find ",e.jsx("strong",{children:"Quiree"}),"."]}),e.jsxs("li",{children:["Drag the ",e.jsx("strong",{children:"Quiree QR"})," widget onto your home screen — it shows this QR code."]})]})]})}export{D as F,A as H,E as P};

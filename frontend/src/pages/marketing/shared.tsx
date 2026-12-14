@@ -1,12 +1,9 @@
-import type { ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import {
   BrainCircuit,
-  Check,
   Contact,
-  Crown,
   Layers,
   Lock,
-  Minus,
   Palette,
   QrCode,
   ShieldCheck,
@@ -18,10 +15,14 @@ import { subscriptionApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
 import { useAuth } from '../../context/AuthContext'
 import { homeFor } from '../../lib/accounts'
-import { formatMoney, initials } from '../../lib/format'
+import { initials } from '../../lib/format'
 import { founder, type FeatureItem } from '../../content/siteContent'
-import type { Plan } from '../../types/api'
 import styles from './Marketing.module.scss'
+import planStyles from '../../components/subscription/Subscription.module.scss'
+import { BillingToggle } from '../../components/subscription/BillingToggle'
+import { SubscriptionComparison } from '../../components/subscription/SubscriptionComparison'
+import { SubscriptionPlanCard } from '../../components/subscription/SubscriptionPlanCard'
+import { groupPlans, planFor, yearlySaving } from '../../components/subscription/plans'
 
 const featureIcons: Record<FeatureItem['icon'], ReactNode> = {
   layers: <Layers />,
@@ -60,111 +61,11 @@ export function SectionHeading({
   )
 }
 
-function durationLabel(days: number) {
-  if (days <= 0) return 'forever'
-  if (days === 30 || days === 31) return 'month'
-  if (days === 365) return 'year'
-  return `${days} days`
-}
-
-function PlanCard({ plan, highlighted }: { plan: Plan; highlighted: boolean }) {
-  const { status, user } = useAuth()
-  const isFree = plan.priceInPaise <= 0
-  // Plans apply to personal accounts; business accounts are sent to their own dashboard.
-  const target = status === 'authenticated' ? (user?.accountType === 'Business' ? homeFor('Business') : '/dashboard/subscription') : '/register'
-  const perks = [
-    `Up to ${plan.maxModes} professional modes`,
-    plan.allowsPremiumTemplates ? 'All 10 premium templates' : 'Essential glass templates',
-    'One permanent QR code',
-    'Save Contact (vCard) & Add to Home Screen',
-    'Viewer mode memory',
-  ]
-  return (
-    <article className={[styles.planCard, highlighted && styles.planHighlighted].filter(Boolean).join(' ')}>
-      {highlighted && (
-        <span className={styles.planRibbon}>
-          <Crown size={13} /> Most popular
-        </span>
-      )}
-      <h3>{plan.name}</h3>
-      <p className={styles.planDesc}>{plan.description}</p>
-      <div className={styles.planPrice}>
-        <strong>{isFree ? 'Free' : formatMoney(plan.priceInPaise, plan.currency)}</strong>
-        <span>/ {durationLabel(plan.durationDays)}</span>
-      </div>
-      <ul className={styles.checkList}>
-        {perks.map((p) => (
-          <li key={p}>
-            <Check size={16} /> {p}
-          </li>
-        ))}
-      </ul>
-      <Button to={target} variant={highlighted ? 'primary' : 'outline'} fullWidth>
-        {isFree ? 'Start for free' : `Choose ${plan.name}`}
-      </Button>
-    </article>
-  )
-}
-
-/** Feature comparison built only from configured plan data — nothing here is hard-coded per plan. */
-function PlanComparison({ plans }: { plans: Plan[] }) {
-  const yes = (
-    <span className={styles.compareYes}>
-      <Check size={16} aria-hidden />
-      <span className="sr-only">Included</span>
-    </span>
-  )
-  const no = (
-    <span className={styles.compareNo}>
-      <Minus size={16} aria-hidden />
-      <span className="sr-only">Not included</span>
-    </span>
-  )
-  const rows: { label: string; value: (p: Plan) => ReactNode }[] = [
-    {
-      label: 'Price',
-      value: (p) =>
-        p.priceInPaise <= 0 ? 'Free' : `${formatMoney(p.priceInPaise, p.currency)} / ${durationLabel(p.durationDays)}`,
-    },
-    { label: 'Profile modes', value: (p) => `Up to ${p.maxModes}` },
-    { label: 'Premium templates', value: (p) => (p.allowsPremiumTemplates ? yes : no) },
-    { label: 'One permanent QR code', value: () => yes },
-    { label: 'Save Contact (vCard)', value: () => yes },
-    { label: 'Add to Home Screen', value: () => yes },
-    { label: 'Privacy controls', value: () => yes },
-  ]
-  return (
-    <div className={styles.compareWrap} tabIndex={0} role="region" aria-label="Plan comparison">
-      <table className={styles.compare}>
-        <caption className="sr-only">Feature comparison across plans</caption>
-        <thead>
-          <tr>
-            <th scope="col">Feature</th>
-            {plans.map((p) => (
-              <th key={p.id} scope="col">
-                {p.name}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.label}>
-              <th scope="row">{row.label}</th>
-              {plans.map((p) => (
-                <td key={p.id}>{row.value(p)}</td>
-              ))}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}
-
-/** Plan cards loaded from the API (shared by the home page preview and the pricing page). */
+/** Plan cards loaded from the API (shared by the home page preview and the pricing page). Prices are never hard-coded. */
 export function PlanGrid({ comparison = false }: { comparison?: boolean }) {
   const { data: plans, loading, error, reload } = useAsync(() => subscriptionApi.plans(), [])
+  const [interval, setBilling] = useState<'Monthly' | 'Yearly'>('Monthly')
+  const groups = useMemo(() => groupPlans(plans ?? []), [plans])
 
   if (loading)
     return (
@@ -174,19 +75,28 @@ export function PlanGrid({ comparison = false }: { comparison?: boolean }) {
     )
   if (error) return <ErrorState message={error} onRetry={() => void reload()} />
   if (!plans?.length) return <p className={styles.centered}>Plans will be announced soon.</p>
-
-  const paid = plans.filter((p) => p.priceInPaise > 0)
-  const highlightId = paid.length ? paid.reduce((a, b) => (a.priceInPaise <= b.priceInPaise ? a : b)).id : -1
+  const saving = Math.max(0, ...groups.map(yearlySaving))
 
   return (
-    <>
-      <div className={styles.planGrid}>
-        {plans.map((plan) => (
-          <PlanCard key={plan.id} plan={plan} highlighted={plan.id === highlightId} />
-        ))}
+    <div style={{ display: 'grid', gap: 24 }}>
+      <BillingToggle value={interval} onChange={setBilling} saving={saving} />
+      <div className={planStyles.plans}>
+        {groups.map((g) => {
+          const plan = planFor(g, interval)
+          return plan ? (
+            <SubscriptionPlanCard
+              key={g.tier}
+              tier={g.tier}
+              plan={plan}
+              featured={g.featured}
+              saving={interval === 'Yearly' ? yearlySaving(g) : 0}
+              cta={{ label: g.tier === 'Free' ? 'Start free' : `Get ${g.tier}`, to: '/register', variant: g.tier === 'Free' ? 'secondary' : 'premium' }}
+            />
+          ) : null
+        })}
       </div>
-      {comparison && plans.length > 1 && <PlanComparison plans={plans} />}
-    </>
+      {comparison && groups.length > 1 && <SubscriptionComparison groups={groups} />}
+    </div>
   )
 }
 

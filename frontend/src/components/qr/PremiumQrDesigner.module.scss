@@ -1,0 +1,66 @@
+@use '../../styles/tokens' as *;
+
+.title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  svg {
+    width: 16px;
+    color: $gold-premium;
+  }
+}
+.layout {
+  display: grid;
+  gap: 16px;
+  @media (min-width: $bp-sm) {
+    grid-template-columns: 180px 1fr;
+    align-items: start;
+  }
+}
+.preview svg {
+  width: 100%;
+  height: auto;
+  border-radius: $radius-md;
+  box-shadow: $shadow-sm;
+}
+.blur {
+  filter: saturate(0.6);
+  opacity: 0.85;
+}
+.controls {
+  display: grid;
+  gap: 12px;
+}
+.presets {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  button {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 1px $border-strong;
+    cursor: pointer;
+    &[aria-pressed='true'] {
+      box-shadow: 0 0 0 2px $purple-primary;
+    }
+    &:disabled {
+      cursor: not-allowed;
+    }
+  }
+  input {
+    width: 40px;
+    height: 32px;
+    border: 1px solid $border;
+    border-radius: 8px;
+    padding: 2px;
+  }
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: $fs-sm;
+}

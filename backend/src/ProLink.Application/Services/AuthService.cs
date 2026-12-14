@@ -68,6 +68,7 @@ public sealed class AuthService(
         if (result == PasswordVerificationResult.SuccessRehashNeeded)
             user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
 
+        PromoteConfiguredAdmin(user);
         user.LastLoginAt = clock.GetUtcNow().UtcDateTime;
         await uow.SaveChangesAsync(ct);
 
@@ -104,6 +105,7 @@ public sealed class AuthService(
             }
         }
 
+        PromoteConfiguredAdmin(user);
         user.LastLoginAt = clock.GetUtcNow().UtcDateTime;
         await uow.SaveChangesAsync(ct);
 
@@ -183,6 +185,18 @@ public sealed class AuthService(
         return await users.SlugExistsAsync(slug, ct)
             ? new(slug, false, "This username is already taken.")
             : new(slug, true, null);
+    }
+
+    /// <summary>
+    /// Accounts listed in App:AdminEmails become Admin when they sign in, so an existing account can be promoted
+    /// through configuration. Never demotes: admins granted directly in the database keep their role.
+    /// </summary>
+    private void PromoteConfiguredAdmin(User user)
+    {
+        if (user.Role == UserRole.Admin) return;
+        if (!_app.AdminEmails.Any(a => Normalize(a) == user.NormalizedEmail)) return;
+        user.Role = UserRole.Admin;
+        logger.LogInformation("User {UserId} promoted to Admin from App:AdminEmails.", user.Id);
     }
 
     private User CreateUser(string email, string normalizedEmail, string slug, string fullName, AccountType accountType)

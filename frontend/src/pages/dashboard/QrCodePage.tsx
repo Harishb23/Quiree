@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { CheckCircle2, Copy, Download, ExternalLink, FileCode2, Printer, Share2, ShieldCheck, Smartphone } from 'lucide-react'
+import { CheckCircle2, Copy, Download, ExternalLink, FileCode2, MessageCircle, Printer, Share2, ShieldCheck, Smartphone } from 'lucide-react'
 import { qrApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
@@ -8,6 +8,8 @@ import { copyToClipboard, downloadBlob, shareLink } from '../../lib/share'
 import { svgToPng } from '../../lib/qrCard'
 import { config } from '../../config'
 import { BrandedQr, BrandedQrTile } from '../../components/qr/BrandedQr'
+import { PremiumQrDesigner } from '../../components/qr/PremiumQrDesigner'
+import { useSubscription } from '../../hooks/useSubscription'
 import { HomeWidgetCard } from '../../components/qr/HomeWidgetCard'
 import { useAuth } from '../../context/AuthContext'
 import { Button } from '../../components/ui/Button'
@@ -27,6 +29,7 @@ const NEVER_CHANGES = [
 export default function QrCodePage() {
   const toast = useToast()
   const { user } = useAuth()
+  const { entitlements } = useSubscription()
   const info = useAsync(() => qrApi.info())
   const brandedRef = useRef<SVGSVGElement>(null)
   const tileRef = useRef<SVGSVGElement>(null)
@@ -105,6 +108,14 @@ export default function QrCodePage() {
             >
               Share
             </Button>
+            <Button
+              variant="secondary"
+              icon={<MessageCircle />}
+              href={`https://wa.me/?text=${encodeURIComponent(`My digital profile: ${q.permanentUrl}`)}`}
+              target="_blank"
+            >
+              WhatsApp
+            </Button>
             <Button variant="ghost" icon={<Printer />} onClick={() => window.print()}>
               Print
             </Button>
@@ -112,6 +123,7 @@ export default function QrCodePage() {
         </GlassCard>
 
         <div className={styles.stack}>
+          <PremiumQrDesigner url={q.permanentUrl} photoUrl={user?.photoUrl ?? null} slug={q.publicSlug} entitlements={entitlements} />
           <HomeWidgetCard qr={{ url: q.permanentUrl, title: user?.fullName ?? q.publicSlug, openPath: `/q/${q.publicSlug}` }} />
           <GlassCard>
             <CardHeader title="Put your QR on your phone’s home screen" />

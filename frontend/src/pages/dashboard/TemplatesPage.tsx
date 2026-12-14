@@ -1,184 +1,143 @@
-import { useEffect, useState } from 'react'
-import { Check, Crown, Eye, Layers, Lock, Plus } from 'lucide-react'
-import { modesApi, templatesApi } from '../../api/endpoints'
-import { getErrorMessage } from '../../api/client'
-import { useAsync } from '../../hooks/useAsync'
+import { useMemo, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { LayoutTemplate, Plus, Search, SearchX } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { SelectField } from '../../components/ui/Field'
-import { Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
-import { GlassCard, Modal } from '../../components/ui/Surface'
-import { useToast } from '../../components/ui/Toast'
-import { TemplateThumbnail } from '../../templates'
-import type { PublicProfile, TemplateInfo } from '../../types/api'
-import { ProfilePreview } from './ModePreviewModal'
-import styles from './Dashboard.module.scss'
-import local from './TemplatesPage.module.scss'
+import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
+import { Modal } from '../../components/ui/Surface'
+import { TemplateCard } from '../../components/templates/TemplateCard'
+import { TemplateCategoryFilter, type MarketplaceFilter } from '../../components/templates/TemplateCategoryFilter'
+import { TemplateLivePreview } from '../../components/templates/TemplateLivePreview'
+import { TemplatePreviewSwitcher, type PreviewDevice } from '../../components/templates/TemplatePreviewSwitcher'
+import { UpgradeModal } from '../../components/templates/UpgradeModal'
+import { useTemplateWorkspace, useTemplates } from '../../hooks/useTemplateWorkspace'
+import { templateTier } from '../../lib/entitlements'
+import type { TemplateInfo } from '../../types/api'
+import styles from './Marketplace.module.scss'
 
+export function filterTemplates(list: TemplateInfo[], filter: MarketplaceFilter, query: string): TemplateInfo[] {
+  const q = query.trim().toLowerCase()
+  return list.filter((t) => {
+    const tier = templateTier(t)
+    if (filter === 'free' && tier !== 'Free') return false
+    if (filter === 'premium' && tier === 'Free') return false
+    if (!['all', 'free', 'premium'].includes(filter) && t.category !== filter) return false
+    if (!q) return true
+    return [t.name, t.description, t.category ?? '', ...(t.features ?? [])].some((s) => s.toLowerCase().includes(q))
+  })
+}
+
+/** Template Marketplace — "Create Your Digital Identity". */
 export default function TemplatesPage() {
-  const toast = useToast()
-  const modes = useAsync(() => modesApi.list())
-  const templates = useAsync(() => templatesApi.list())
-  const [modeId, setModeId] = useState<string>('')
-  const [preview, setPreview] = useState<PublicProfile | null>(null)
-  const [previewError, setPreviewError] = useState<string | null>(null)
-  const [selecting, setSelecting] = useState<number | null>(null)
-  const [livePreview, setLivePreview] = useState<TemplateInfo | null>(null)
+  const navigate = useNavigate()
+  const { templates, error, reload } = useTemplates()
+  const ws = useTemplateWorkspace()
+  const [filter, setFilter] = useState<MarketplaceFilter>('all')
+  const [query, setQuery] = useState('')
+  const [live, setLive] = useState<TemplateInfo | null>(null)
+  const [device, setDevice] = useState<PreviewDevice>('mobile')
+  const [upgrade, setUpgrade] = useState<TemplateInfo | null>(null)
 
-  // Default to the default mode once modes are loaded.
-  useEffect(() => {
-    if (!modeId && modes.data?.length) setModeId((modes.data.find((m) => m.isDefault) ?? modes.data[0]!).id)
-  }, [modes.data, modeId])
+  const visible = useMemo(() => filterTemplates(templates ?? [], filter, query), [templates, filter, query])
+  const counts = useMemo(() => {
+    const list = templates ?? []
+    return { all: list.length, free: filterTemplates(list, 'free', '').length, premium: filterTemplates(list, 'premium', '').length }
+  }, [templates])
 
-  // The gallery renders every template with the selected mode's real data.
-  useEffect(() => {
-    if (!modeId) return
-    let cancelled = false
-    setPreview(null)
-    setPreviewError(null)
-    modesApi
-      .preview(modeId)
-      .then((p) => !cancelled && setPreview(p))
-      .catch((e) => !cancelled && setPreviewError(getErrorMessage(e)))
-    return () => {
-      cancelled = true
-    }
-  }, [modeId])
-
-  if ((modes.loading && !modes.data) || (templates.loading && !templates.data)) return <PageLoader label="Loading templates…" />
-  if (modes.error || templates.error) {
-    return (
-      <ErrorState
-        message={modes.error ?? templates.error ?? ''}
-        onRetry={() => {
-          void modes.reload()
-          void templates.reload()
-        }}
-      />
-    )
+  async function use(t: TemplateInfo) {
+    const result = await ws.use(t)
+    if (result === 'locked') setUpgrade(t)
+    if (result === 'no-target') navigate(ws.isBusiness ? '/dashboard/business/new' : '/dashboard/modes/new')
   }
 
-  const modeList = modes.data ?? []
-  const templateList = templates.data ?? []
-  const currentMode = modeList.find((m) => m.id === modeId)
+  return (
+    <div className={styles.page}>
+      <header className={styles.hero}>
+        <div>
+          <span className={styles.eyebrow}>
+            <LayoutTemplate aria-hidden /> Template marketplace
+          </span>
+          <h1>Create Your Digital Identity</h1>
+          <p>Choose a design that represents your personality, profession, and business.</p>
+        </div>
+        {ws.targets && ws.targets.length > 0 && (
+          <div className={styles.target}>
+            <SelectField
+              label={ws.isBusiness ? 'Apply designs to' : 'Apply templates to'}
+              value={ws.targetId}
+              onChange={(e) => ws.setTargetId(e.target.value)}
+              options={ws.targets.map((t) => ({ value: t.id, label: t.label }))}
+            />
+            <small>Switching designs never changes your QR code.</small>
+          </div>
+        )}
+        {ws.targets && ws.targets.length === 0 && (
+          <Button to={ws.isBusiness ? '/dashboard/business/new' : '/dashboard/modes/new'} icon={<Plus />}>
+            {ws.isBusiness ? 'Create a business' : 'Create a profile'}
+          </Button>
+        )}
+      </header>
 
-  if (modeList.length === 0) {
-    return (
-      <>
-        <Header />
+      <div className={styles.toolbar}>
+        <label className={styles.search}>
+          <Search aria-hidden />
+          <input type="search" placeholder="Search templates, e.g. “restaurant” or “portfolio”" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search templates" />
+        </label>
+        <TemplateCategoryFilter value={filter} onChange={setFilter} counts={counts} />
+      </div>
+
+      {error ? (
+        <ErrorState message={error} onRetry={reload} />
+      ) : !templates ? (
+        <div className={styles.grid} aria-busy="true">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={styles.skeletonCard}>
+              <Skeleton height={300} radius={0} />
+              <div style={{ padding: 16, display: 'grid', gap: 8 }}>
+                <Skeleton width="60%" height={18} />
+                <Skeleton height={14} />
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : visible.length === 0 ? (
         <EmptyState
-          icon={<Layers />}
-          title="Create a profile mode first"
-          description="Templates are chosen per mode. Create a mode and its resume will be previewed in every template here."
+          icon={<SearchX />}
+          title="No templates match"
+          description="Try another category or a different search."
           action={
-            <Button to="/dashboard/modes/new" icon={<Plus />}>
-              Create mode
+            <Button variant="secondary" onClick={() => (setFilter('all'), setQuery(''))}>
+              Show all templates
             </Button>
           }
         />
-      </>
-    )
-  }
+      ) : (
+        <div className={styles.grid}>
+          {visible.map((t) => (
+            <TemplateCard
+              key={t.id}
+              template={t}
+              source={ws.sourceFor(t)}
+              business={t.audience === 'Business' ? ws.businessFor(t.key) : null}
+              selected={t.key === (ws.isBusiness ? ws.selectedBusinessKey : ws.selectedKey)}
+              busy={ws.busyKey === t.key}
+              onDetails={() => navigate(`/dashboard/templates/${t.key}`)}
+              onLivePreview={() => setLive(t)}
+              onUse={() => void use(t)}
+            />
+          ))}
+        </div>
+      )}
 
-  async function select(t: TemplateInfo) {
-    if (!currentMode) return
-    setSelecting(t.id)
-    try {
-      const updated = await modesApi.assignTemplate(currentMode.id, t.id)
-      modes.setData(modeList.map((m) => (m.id === updated.id ? updated : m)))
-      setPreview((p) => (p ? { ...p, modes: p.modes.map((m) => ({ ...m, templateKey: t.key })) } : p))
-      toast.success(`${t.name} applied to ${currentMode.modeName}.`)
-    } catch (e) {
-      toast.error(getErrorMessage(e))
-    } finally {
-      setSelecting(null)
-    }
-  }
-
-  const mode = preview?.modes[0]
-
-  return (
-    <>
-      <Header />
-      <GlassCard className={local.modePicker}>
-        <SelectField
-          label="Choose a template for"
-          value={modeId}
-          onChange={(e) => setModeId(e.target.value)}
-          options={modeList.map((m) => ({ value: m.id, label: `${m.modeName}${m.templateName ? ` — ${m.templateName}` : ''}` }))}
-        />
-        <p className={styles.muted}>Different modes can use different templates. Previews use this mode’s real content.</p>
-      </GlassCard>
-
-      {previewError && <ErrorState message={previewError} />}
-
-      <div className={local.grid}>
-        {templateList.map((t) => {
-          const selected = currentMode?.templateId === t.id || (!currentMode?.templateId && t.key === 'modern-glass')
-          return (
-            <GlassCard key={t.id} padded={false} className={[local.card, selected && local.selected].filter(Boolean).join(' ')}>
-              <div className={local.thumb}>
-                {preview && mode ? (
-                  <TemplateThumbnail
-                    templateKey={t.key}
-                    fullName={preview.fullName}
-                    photoUrl={preview.photoUrl}
-                    permanentUrl={preview.permanentUrl}
-                    mode={{ ...mode, templateKey: t.key }}
-                    height={230}
-                  />
-                ) : (
-                  <div className={local.thumbPlaceholder} />
-                )}
-                {selected && (
-                  <span className={local.selectedMark} aria-label="Selected">
-                    <Check />
-                  </span>
-                )}
-              </div>
-              <div className={local.body}>
-                <div className={local.titleRow}>
-                  <h3>{t.name}</h3>
-                  {t.isPremium && (
-                    <Badge tone="gold">
-                      <Crown /> Premium
-                    </Badge>
-                  )}
-                </div>
-                <p>{t.description}</p>
-                <div className={local.actions}>
-                  <Button size="sm" variant="ghost" icon={<Eye />} onClick={() => setLivePreview(t)} disabled={!mode}>
-                    Live preview
-                  </Button>
-                  {t.isLocked ? (
-                    <Button size="sm" variant="premium" to="/dashboard/subscription" icon={<Lock />}>
-                      Upgrade
-                    </Button>
-                  ) : (
-                    <Button size="sm" disabled={selected} loading={selecting === t.id} onClick={() => select(t)} icon={selected ? <Check /> : undefined}>
-                      {selected ? 'Selected' : 'Select template'}
-                    </Button>
-                  )}
-                </div>
-              </div>
-            </GlassCard>
-          )
-        })}
-      </div>
-
-      <Modal open={!!livePreview && !!mode} title={livePreview ? `${livePreview.name} — live preview` : ''} size="xl" onClose={() => setLivePreview(null)}>
-        {livePreview && preview && mode && <ProfilePreview profile={preview} mode={mode} templateKey={livePreview.key} />}
+      <Modal open={!!live} title={live ? `${live.name} — live preview` : ''} size="xl" onClose={() => setLive(null)}>
+        {live && (
+          <TemplatePreviewSwitcher device={device} onDeviceChange={setDevice} title={live.name}>
+            <TemplateLivePreview templateKey={live.key} source={ws.sourceFor(live)} business={live.audience === 'Business' ? ws.businessFor(live.key) : null} />
+          </TemplatePreviewSwitcher>
+        )}
       </Modal>
-    </>
-  )
-}
 
-function Header() {
-  return (
-    <div className={styles.pageHeader}>
-      <div>
-        <h1>Choose Your Template ✨</h1>
-        <p>Ten professional resume designs. Switching templates never changes your QR code.</p>
-      </div>
+      <UpgradeModal open={!!upgrade} onClose={() => setUpgrade(null)} tier={upgrade ? templateTier(upgrade) : 'Pro'} templateName={upgrade?.name} />
     </div>
   )
 }

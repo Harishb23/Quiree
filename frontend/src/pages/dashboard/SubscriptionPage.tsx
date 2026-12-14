@@ -1,56 +1,128 @@
-import { useState } from 'react'
-import { Check, Crown, Receipt, ShieldCheck } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { CircleCheck, Lock, ShieldCheck, XCircle } from 'lucide-react'
 import { subscriptionApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { config } from '../../config'
+import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
+import { publishSubscription } from '../../hooks/useSubscription'
 import { formatDate, formatMoney } from '../../lib/format'
+import { tierOf } from '../../lib/entitlements'
 import { openRazorpayCheckout } from '../../lib/razorpay'
+import type { CheckoutQuote, Plan, PlanTier } from '../../types/api'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
-import { CardHeader, GlassCard } from '../../components/ui/Surface'
+import { Alert, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { TextArea } from '../../components/ui/Field'
+import { CardHeader, GlassCard, Modal } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
-import type { PaymentStatus, Plan } from '../../types/api'
+import { BillingToggle } from '../../components/subscription/BillingToggle'
+import { PaymentHistory } from '../../components/subscription/PaymentHistory'
+import { SubscriptionComparison } from '../../components/subscription/SubscriptionComparison'
+import { SubscriptionPlanCard } from '../../components/subscription/SubscriptionPlanCard'
+import { SubscriptionStatusCard } from '../../components/subscription/SubscriptionStatusCard'
+import { groupPlans, planFor, yearlySaving } from '../../components/subscription/plans'
+import sub from '../../components/subscription/Subscription.module.scss'
 import styles from './Dashboard.module.scss'
-import local from './SubscriptionPage.module.scss'
 
-const statusTone: Record<PaymentStatus, 'green' | 'amber' | 'red'> = { Captured: 'green', Created: 'amber', Failed: 'red' }
-const statusLabel: Record<PaymentStatus, string> = { Captured: 'Paid', Created: 'Pending', Failed: 'Failed' }
+const RANK: Record<PlanTier, number> = { Free: 0, Pro: 1, Business: 2 }
+const PURPOSE: Record<string, string> = { new: 'New subscription', renewal: 'Renewal', upgrade: 'Upgrade', downgrade: 'Scheduled plan change' }
+
+type Outcome = { tone: 'success' | 'error' | 'info'; text: string } | null
 
 export default function SubscriptionPage() {
   const toast = useToast()
+  const { user } = useAuth()
+  const [params] = useSearchParams()
   const status = useAsync(() => subscriptionApi.status())
   const plans = useAsync(() => subscriptionApi.plans())
   const payments = useAsync(() => subscriptionApi.payments())
-  const [processing, setProcessing] = useState<number | null>(null)
-  const [message, setMessage] = useState<{ tone: 'success' | 'error' | 'info'; text: string } | null>(null)
+  const [interval, setBilling] = useState<'Monthly' | 'Yearly'>('Monthly')
+  const [checkout, setCheckout] = useState<{ plan: Plan; quote: CheckoutQuote | null; loading: boolean; paying: boolean; error: string | null } | null>(null)
+  const [outcome, setOutcome] = useState<Outcome>(null)
+  const [cancelOpen, setCancelOpen] = useState(false)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelling, setCancelling] = useState(false)
 
-  if ((status.loading && !status.data) || (plans.loading && !plans.data)) return <PageLoader label="Loading subscription…" />
+  const groups = useMemo(() => groupPlans(plans.data ?? []), [plans.data])
+  const saving = Math.max(0, ...groups.map(yearlySaving))
+  const focus = params.get('plan')
+
+  if ((status.loading && !status.data) || (plans.loading && !plans.data)) return <PageLoader label="Loading plans…" />
   if (status.error || plans.error || !status.data) {
-    return <ErrorState message={status.error ?? plans.error ?? 'Unknown error'} onRetry={() => { void status.reload(); void plans.reload() }} />
+    return <ErrorState message={status.error ?? plans.error ?? 'Unknown error'} onRetry={() => (void status.reload(), void plans.reload())} />
   }
-
   const s = status.data
   const e = s.entitlements
+  const currentTier = tierOf(e)
+  const unlocked = !!e.allFeaturesUnlocked
+  const canCancel = e.isPaid && !e.inGracePeriod && s.displayStatus !== 'Cancelled' && !unlocked
 
-  async function buy(plan: Plan) {
-    setProcessing(plan.id)
-    setMessage(null)
+  async function startCheckout(plan: Plan) {
+    setOutcome(null)
+    setCheckout({ plan, quote: null, loading: true, paying: false, error: null })
+    try {
+      const quote = await subscriptionApi.quote(plan.id)
+      setCheckout({ plan, quote, loading: false, paying: false, error: null })
+    } catch (err) {
+      setCheckout({ plan, quote: null, loading: false, paying: false, error: getErrorMessage(err) })
+    }
+  }
+
+  async function pay() {
+    if (!checkout?.quote) return
+    const { plan } = checkout
+    setCheckout({ ...checkout, paying: true, error: null })
+    let orderId: string | null = null
     try {
       const order = await subscriptionApi.createOrder(plan.id)
+      orderId = order.orderId
       const gatewayResponse = await openRazorpayCheckout(order, config.appName)
-      setMessage({ tone: 'info', text: 'Verifying your payment securely…' })
-      // The subscription is only activated after the backend verifies the Razorpay signature.
+      setOutcome({ tone: 'info', text: 'Verifying your payment securely…' })
+      setCheckout(null)
+      // Activation happens only after the backend verifies the Razorpay signature and amount.
       const verified = await subscriptionApi.verify(gatewayResponse)
       status.setData(verified)
-      setMessage({ tone: 'success', text: `Payment verified. ${plan.name} is active until ${formatDate(verified.expiresAt)}.` })
-      toast.success('Subscription activated!')
+      publishSubscription(verified)
+      setOutcome({ tone: 'success', text: `Payment verified — ${plan.name} is active until ${formatDate(verified.renewalDate ?? verified.expiresAt)}.` })
+      toast.success('Subscription confirmed!')
     } catch (err) {
       const text = getErrorMessage(err)
-      setMessage({ tone: text === 'Payment cancelled.' ? 'info' : 'error', text })
+      if (orderId) void subscriptionApi.checkoutFailed(orderId, text)
+      setCheckout(null)
+      setOutcome({ tone: text === 'Payment cancelled.' ? 'info' : 'error', text: text === 'Payment cancelled.' ? 'Checkout closed — you have not been charged.' : text })
+      void status.reload()
     } finally {
-      setProcessing(null)
       void payments.reload()
+    }
+  }
+
+  async function cancel() {
+    setCancelling(true)
+    try {
+      const next = await subscriptionApi.cancel(cancelReason)
+      status.setData(next)
+      publishSubscription(next)
+      setCancelOpen(false)
+      toast.success('Your plan won’t renew. You keep your benefits until the end of the period.')
+    } catch (err) {
+      toast.error(getErrorMessage(err))
+    } finally {
+      setCancelling(false)
+    }
+  }
+
+  function ctaFor(tier: PlanTier, plan: Plan) {
+    if (tier === 'Free') return { label: currentTier === 'Free' ? 'Current plan' : 'Included', disabled: true, variant: 'secondary' as const }
+    if (unlocked) return { label: 'Included free right now', disabled: true, variant: 'secondary' as const }
+    const isCurrent = e.isPaid && e.planCode === plan.code
+    const label =
+      isCurrent ? 'Renew plan' : RANK[tier] > RANK[currentTier] ? `Upgrade to ${tier}` : RANK[tier] < RANK[currentTier] ? `Switch to ${tier}` : `Switch to ${plan.name}`
+    return {
+      label,
+      onClick: () => void startCheckout(plan),
+      loading: checkout?.plan.id === plan.id && checkout.loading,
+      variant: tier === 'Business' || RANK[tier] > RANK[currentTier] ? ('premium' as const) : ('primary' as const),
     }
   }
 
@@ -58,129 +130,136 @@ export default function SubscriptionPage() {
     <>
       <div className={styles.pageHeader}>
         <div>
-          <h1>Subscription</h1>
-          <p>Upgrade for more profile modes and all 10 premium templates. Payments are processed securely by Razorpay.</p>
+          <h1>Plans &amp; Billing</h1>
+          <p>Upgrade for premium templates, advanced customization and analytics. Payments are processed securely by Razorpay.</p>
         </div>
       </div>
 
       <div className={styles.stack}>
-        {e.allFeaturesUnlocked && (
+        {unlocked && (
           <Alert tone="success">
-            Good news — every template and feature is free for everyone right now, so there’s nothing to buy. Your profile modes
-            and premium templates are already unlocked.
+            Good news — every template and feature is free for everyone right now, so there’s nothing to buy.
           </Alert>
         )}
-        {message && <Alert tone={message.tone}>{message.text}</Alert>}
+        {outcome && (
+          <Alert tone={outcome.tone}>
+            {outcome.tone === 'success' ? <CircleCheck size={16} /> : outcome.tone === 'error' ? <XCircle size={16} /> : null} {outcome.text}
+          </Alert>
+        )}
 
-        <GlassCard className={local.current}>
-          <div className={local.currentIcon}>
-            <Crown />
-          </div>
-          <div style={{ flex: 1, minWidth: 200 }}>
-            <span className={styles.muted}>Current plan</span>
-            <h2>{e.planName}</h2>
-            <p className={styles.muted}>
-              Up to {e.maxModes} profile modes · {e.allowsPremiumTemplates ? 'All 10 templates' : 'Essential templates'}
-            </p>
-          </div>
-          <div className={local.currentMeta}>
-            {e.isPaid ? (
-              <>
-                <Badge tone="green">
-                  <ShieldCheck /> Active
-                </Badge>
-                <span>
-                  Renews / expires <strong>{formatDate(s.expiresAt)}</strong>
-                  {s.daysRemaining !== null && ` · ${s.daysRemaining} days left`}
-                </span>
-              </>
-            ) : (
-              <Badge tone="gray">Free forever</Badge>
-            )}
-          </div>
-        </GlassCard>
+        <SubscriptionStatusCard
+          status={s}
+          action={
+            canCancel ? (
+              <Button size="sm" variant="ghost" onClick={() => setCancelOpen(true)}>
+                Cancel renewal
+              </Button>
+            ) : undefined
+          }
+        />
 
-        <div className={local.plans}>
-          {(plans.data ?? []).map((p) => {
-            const isCurrent = p.code === e.planCode
-            const isFree = p.priceInPaise === 0
+        <BillingToggle value={interval} onChange={setBilling} saving={saving} />
+
+        <div className={sub.plans}>
+          {groups.map((g) => {
+            const plan = planFor(g, interval)
+            if (!plan) return null
             return (
-              <GlassCard key={p.id} className={[local.plan, p.code === 'pro-yearly' && local.featured].filter(Boolean).join(' ')}>
-                {p.code === 'pro-yearly' && <span className={local.ribbon}>Best value</span>}
-                <h3>{p.name}</h3>
-                <p className={styles.muted}>{p.description}</p>
-                <div className={local.price}>
-                  <strong>{isFree ? 'Free' : formatMoney(p.priceInPaise, p.currency)}</strong>
-                  {!isFree && <span>/ {p.durationDays >= 365 ? 'year' : `${p.durationDays} days`}</span>}
-                </div>
-                <ul>
-                  <li>
-                    <Check /> Up to {p.maxModes} profile modes
-                  </li>
-                  <li>
-                    <Check /> {p.allowsPremiumTemplates ? 'All 10 premium templates' : '4 essential templates'}
-                  </li>
-                  <li>
-                    <Check /> Permanent QR code & public URL
-                  </li>
-                  <li>
-                    <Check /> vCard save & home-screen install
-                  </li>
-                </ul>
-                {e.allFeaturesUnlocked && !isFree ? (
-                  <Button variant="secondary" disabled fullWidth>
-                    Included free right now
-                  </Button>
-                ) : isFree ? (
-                  <Button variant="secondary" disabled fullWidth>
-                    {isCurrent ? 'Current plan' : 'Included'}
-                  </Button>
-                ) : (
-                  <Button variant={p.code === 'pro-yearly' ? 'premium' : 'primary'} fullWidth loading={processing === p.id} disabled={processing !== null} onClick={() => buy(p)}>
-                    {e.isPaid ? 'Extend with this plan' : `Upgrade to ${p.name}`}
-                  </Button>
-                )}
-              </GlassCard>
+              <SubscriptionPlanCard
+                key={g.tier}
+                tier={g.tier}
+                plan={plan}
+                saving={interval === 'Yearly' ? yearlySaving(g) : 0}
+                featured={g.featured}
+                highlighted={!!focus && focus.toLowerCase() === g.tier.toLowerCase()}
+                cta={ctaFor(g.tier, plan)}
+              />
             )
           })}
         </div>
+        <p className={sub.secure} style={{ justifyContent: 'center' }}>
+          <ShieldCheck aria-hidden /> One-time payments, no auto-debit. Renew when you like — your QR code never changes.
+        </p>
 
         <GlassCard>
-          <CardHeader title="Payment history" subtitle="Payments are activated only after server-side verification." />
+          <CardHeader title="Compare plans" subtitle="Generated from each plan’s configured features and limits." />
+          <SubscriptionComparison groups={groups} />
+        </GlassCard>
+
+        <GlassCard>
+          <CardHeader title="Payment history" subtitle="Plans activate only after server-side verification of the payment." />
           {payments.error ? (
             <ErrorState message={payments.error} onRetry={payments.reload} />
-          ) : !payments.data?.length ? (
-            <EmptyState icon={<Receipt />} title="No payments yet" description="Your invoices and payment attempts will appear here." />
+          ) : !payments.data ? (
+            <PageLoader label="Loading payments…" />
           ) : (
-            <div className={styles.tableWrap}>
-              <table className={styles.table}>
-                <thead>
-                  <tr>
-                    <th>Date</th>
-                    <th>Plan</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Payment ID</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {payments.data.map((p) => (
-                    <tr key={p.id}>
-                      <td>{formatDate(p.paidAt ?? p.createdAt)}</td>
-                      <td>{p.planName}</td>
-                      <td>{formatMoney(p.amountInPaise, p.currency)}</td>
-                      <td>
-                        <Badge tone={statusTone[p.status]}>{statusLabel[p.status]}</Badge>
-                      </td>
-                      <td className={styles.mono}>{p.razorpayPaymentId ?? '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <PaymentHistory payments={payments.data} customer={user ? { name: user.fullName, email: user.email } : undefined} />
           )}
         </GlassCard>
       </div>
+
+      <Modal
+        open={!!checkout}
+        title={checkout ? `Checkout — ${checkout.plan.name}` : ''}
+        onClose={() => !checkout?.paying && setCheckout(null)}
+        footer={
+          checkout?.quote && (
+            <Button variant="premium" icon={<Lock />} loading={checkout.paying} onClick={() => void pay()}>
+              Pay {formatMoney(checkout.quote.amountInPaise, checkout.quote.currency)} securely
+            </Button>
+          )
+        }
+      >
+        {checkout?.loading && <PageLoader label="Preparing your checkout…" />}
+        {checkout?.error && <Alert tone="error">{checkout.error}</Alert>}
+        {checkout?.quote && (
+          <div className={sub.quote}>
+            <div className={sub.quoteAmount}>
+              <span>{PURPOSE[checkout.quote.purpose] ?? 'Purchase'}</span>
+              <strong>{formatMoney(checkout.quote.amountInPaise, checkout.quote.currency)}</strong>
+            </div>
+            <p style={{ margin: 0 }}>{checkout.quote.message}</p>
+            <dl className={sub.quoteRows}>
+              <dt>Starts</dt>
+              <dd>{formatDate(checkout.quote.startsAt)}</dd>
+              <dt>Valid until</dt>
+              <dd>{formatDate(checkout.quote.expiresAt)}</dd>
+              {checkout.quote.bonusDays > 0 && (
+                <>
+                  <dt>Credit from current plan</dt>
+                  <dd>+{checkout.quote.bonusDays} days</dd>
+                </>
+              )}
+            </dl>
+            <p className={sub.secure}>
+              <ShieldCheck aria-hidden /> The amount is set by our server. Your plan activates only after Razorpay confirms the payment.
+            </p>
+          </div>
+        )}
+      </Modal>
+
+      <Modal
+        open={cancelOpen}
+        title="Cancel renewal?"
+        size="sm"
+        onClose={() => setCancelOpen(false)}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setCancelOpen(false)}>
+              Keep my plan
+            </Button>
+            <Button variant="danger" loading={cancelling} onClick={() => void cancel()}>
+              Cancel renewal
+            </Button>
+          </>
+        }
+      >
+        <p style={{ marginTop: 0 }}>
+          You keep {e.planName} until {formatDate(s.renewalDate ?? s.expiresAt)}. After that your profile switches to the free templates automatically — your QR code
+          and link keep working.
+        </p>
+        <TextArea label="Anything we could do better? (optional)" value={cancelReason} onChange={(ev) => setCancelReason(ev.target.value)} rows={3} maxLength={500} />
+      </Modal>
     </>
   )
 }

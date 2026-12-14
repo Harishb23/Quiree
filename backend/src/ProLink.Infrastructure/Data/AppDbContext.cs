@@ -26,6 +26,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<Subscription> Subscriptions => Set<Subscription>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<Enquiry> Enquiries => Set<Enquiry>();
+    public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
+    public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
+    public DbSet<ProfileAnalyticsEvent> ProfileAnalyticsEvents => Set<ProfileAnalyticsEvent>();
 
     // Business profiles
     public DbSet<BusinessCategory> BusinessCategories => Set<BusinessCategory>();

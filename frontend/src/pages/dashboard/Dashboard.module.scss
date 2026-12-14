@@ -347,3 +347,40 @@
     radial-gradient(400px 300px at 0% 0%, rgba($purple-light-hover, 0.9), transparent 70%),
     $bg-soft;
 }
+
+.quickActions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 0 0 20px;
+  a,
+  button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px;
+    border-radius: $radius-md;
+    background: $bg-card;
+    border: 1px solid $border;
+    color: $text-primary;
+    font: inherit;
+    font-size: $fs-sm;
+    font-weight: $fw-semibold;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color $dur-fast $ease,
+      transform $dur-fast $ease,
+      box-shadow $dur-fast $ease;
+    svg {
+      width: 18px;
+      height: 18px;
+      color: $purple-primary;
+    }
+    &:hover {
+      border-color: $border-strong;
+      transform: translateY(-2px);
+      box-shadow: $shadow-sm;
+    }
+  }
+}

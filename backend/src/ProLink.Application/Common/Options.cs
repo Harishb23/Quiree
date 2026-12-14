@@ -64,4 +64,10 @@ public sealed class SubscriptionOptions
     /// are paused. Existing subscriptions are untouched. Turn off to restore normal plan limits.
     /// </summary>
     public bool UnlockAllFeatures { get; set; }
+
+    /// <summary>Days after expiry during which paid features keep working while the user renews (0 = none).</summary>
+    public int GracePeriodDays { get; set; } = 3;
+
+    /// <summary>Send "your plan expires soon" e-mails this many days before expiry (0 = off).</summary>
+    public int RenewalReminderDays { get; set; } = 5;
 }

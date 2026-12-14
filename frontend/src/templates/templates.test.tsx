@@ -80,10 +80,14 @@ const emptyMode: PublicMode = {
 
 const base = { fullName: 'Asha Verma', photoUrl: null, permanentUrl: 'https://prolink.example/p/asha' }
 
+// The original collection renders résumés behind the mobile card; full-page templates have their own tests.
+const resumeTemplates = templates.filter((t) => !t.fullPage)
+
 describe('template registry', () => {
-  it('registers ten templates with unique keys', () => {
-    expect(templates).toHaveLength(10)
-    expect(new Set(templates.map((t) => t.key)).size).toBe(10)
+  it('registers twenty templates with unique keys (ten résumé + ten full-page)', () => {
+    expect(templates).toHaveLength(20)
+    expect(new Set(templates.map((t) => t.key)).size).toBe(20)
+    expect(resumeTemplates).toHaveLength(10)
   })
 
   it('falls back to modern-glass for unknown keys', () => {
@@ -91,7 +95,7 @@ describe('template registry', () => {
   })
 })
 
-describe.each(templates.map((t) => [t.key, t] as const))('%s template', (key) => {
+describe.each(resumeTemplates.map((t) => [t.key, t] as const))('%s template', (key) => {
   it('renders a complete resume from mode data', () => {
     const { container } = render(
       <TemplateRenderer

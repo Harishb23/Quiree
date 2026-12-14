@@ -6,7 +6,8 @@ import { AxiosError, AxiosHeaders } from 'axios'
 import PublicProfilePage from './PublicProfilePage'
 import { publicApi } from '../../api/endpoints'
 import { viewerPreference } from '../../lib/viewerPreference'
-import { makeProfile } from '../../test/fixtures'
+import { makeMode, makeProfile } from '../../test/fixtures'
+import { classifyProfileClick } from './PublicProfilePage'
 
 vi.mock('../../api/endpoints', () => ({
   publicApi: {
@@ -14,6 +15,7 @@ vi.mock('../../api/endpoints', () => ({
     vcardUrl: (slug: string, modeId?: string) => `/api/public/${slug}/vcard${modeId ? `?modeId=${modeId}` : ''}`,
     manifestUrl: (slug: string) => `/api/public/${slug}/manifest.webmanifest`,
     qrUrl: (slug: string) => `/api/public/${slug}/qr.png`,
+    track: vi.fn(),
   },
 }))
 
@@ -182,5 +184,40 @@ describe('Public profile scan flow', () => {
     getProfile.mockResolvedValue(makeProfile({ modes: [], defaultModeId: null }))
     openPermanentUrl()
     expect(await screen.findByText(/hasn’t been published yet/i)).toBeInTheDocument()
+  })
+})
+
+describe('Full-page templates and visitor analytics', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    getProfile.mockReset()
+    vi.mocked(publicApi.track).mockReset()
+  })
+
+  it('a full-page template is the landing page (no card step) and records one view, flagged direct for QR opens', async () => {
+    getProfile.mockResolvedValue(
+      makeProfile({ allowViewerModeSelection: false, defaultModeId: 'x', modes: [makeMode({ id: 'x', modeName: 'Executive', templateKey: 'executive-elite' })] }),
+    )
+    openPermanentUrl()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Harish Baskar' })).toBeInTheDocument()
+    expect(screen.queryByRole('article')).toBeNull()
+    expect(screen.getByRole('link', { name: /save contact/i })).toHaveAttribute('href', '/api/public/harish/vcard?modeId=x')
+    expect(publicApi.track).toHaveBeenCalledTimes(1)
+    expect(publicApi.track).toHaveBeenCalledWith('harish', 'ProfileView', { modeId: 'x', direct: true })
+  })
+
+  it('classifies contact, social and save-contact clicks', () => {
+    const a = (href: string, attrs: Record<string, string> = {}) => {
+      const el = document.createElement('a')
+      el.setAttribute('href', href)
+      Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v))
+      return el
+    }
+    expect(classifyProfileClick(a('tel:+911'))).toEqual({ type: 'ContactClick', detail: 'phone' })
+    expect(classifyProfileClick(a('https://wa.me/911'))).toEqual({ type: 'ContactClick', detail: 'whatsapp' })
+    expect(classifyProfileClick(a('mailto:a@b.c'))).toEqual({ type: 'ContactClick', detail: 'email' })
+    expect(classifyProfileClick(a('/api/public/h/vcard?modeId=1'))).toEqual({ type: 'VCardDownload' })
+    expect(classifyProfileClick(a('https://linkedin.com/in/x', { 'data-social': 'LinkedIn' }))).toEqual({ type: 'SocialClick', detail: 'linkedin' })
+    expect(classifyProfileClick(document.createElement('div'))).toBeNull()
   })
 })

@@ -1,0 +1,394 @@
+@use '../../styles/tokens' as *;
+
+// ---------- Badges
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: $radius-pill;
+  font-size: 12px;
+  font-weight: $fw-bold;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+.badgeSm {
+  font-size: 11px;
+  padding: 3px 9px;
+}
+.badgeFree {
+  background: #e8f7ef;
+  color: #17734a;
+}
+.badgePro {
+  background: linear-gradient(135deg, #f8e7b8, #e5bd5d);
+  color: #5c4110;
+  box-shadow: 0 2px 8px -2px rgba(196, 154, 58, 0.6);
+}
+.badgeBusiness {
+  background: linear-gradient(135deg, #2b1f45, #58308b);
+  color: #f3e6c4;
+  box-shadow: 0 2px 8px -2px rgba(69, 34, 105, 0.6);
+}
+
+// ---------- Filters
+.chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+.chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid $border;
+  background: $bg-card;
+  color: $text-secondary;
+  font: inherit;
+  font-size: $fs-sm;
+  font-weight: $fw-semibold;
+  padding: 8px 14px;
+  border-radius: $radius-pill;
+  cursor: pointer;
+  transition: all $dur-fast $ease;
+  &:hover {
+    border-color: $border-strong;
+    color: $text-primary;
+  }
+}
+.chipActive,
+.chipActive:hover {
+  background: $purple-primary;
+  border-color: $purple-primary;
+  color: #fff;
+}
+.chipCount {
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+// ---------- Cards
+.grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+.card {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition:
+    transform $dur $ease,
+    box-shadow $dur $ease,
+    border-color $dur $ease;
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: $shadow-lg;
+    border-color: $border-strong;
+  }
+}
+.cardSelected {
+  border-color: $purple-primary;
+  box-shadow: 0 0 0 3px rgba($purple-primary, 0.15);
+}
+.thumb {
+  position: relative;
+  height: 300px;
+  background: radial-gradient(400px 220px at 50% 0%, #ede3fa, #f8f5ff 70%);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.thumbHit {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.thumbImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.miniPhone {
+  width: 186px;
+  margin-top: 46px;
+  border-radius: 24px 24px 0 0;
+  border: 6px solid #1b1325;
+  border-bottom: 0;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 24px 40px -20px rgba(69, 34, 105, 0.55);
+  transition: transform $dur $ease;
+  align-self: start;
+  .card:hover & {
+    transform: translateY(-6px);
+  }
+}
+.miniDesktop {
+  width: 86%;
+  border-radius: 10px 10px 0 0;
+  border: 1px solid #d9cce9;
+  border-top: 16px solid #ece4f7;
+  overflow: hidden;
+  background: #fff;
+  align-self: end;
+  box-shadow: 0 24px 40px -20px rgba(69, 34, 105, 0.45);
+}
+.thumbSkeleton {
+  width: 186px;
+  height: 250px;
+  border-radius: 24px;
+  background: linear-gradient(90deg, #efe7fa, #f8f4fd, #efe7fa);
+  background-size: 200% 100%;
+  animation: shimmer 1.2s infinite;
+}
+.thumbTop {
+  position: absolute;
+  z-index: 3;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.inUse {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: $purple-primary;
+  color: #fff;
+  font-size: 11px;
+  font-weight: $fw-bold;
+  padding: 3px 9px;
+  border-radius: $radius-pill;
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+.deviceToggle {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid $border;
+  border-radius: $radius-pill;
+  padding: 3px;
+  button {
+    width: 30px;
+    height: 26px;
+    border: 0;
+    border-radius: $radius-pill;
+    background: transparent;
+    color: $text-muted;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    svg {
+      width: 15px;
+      height: 15px;
+    }
+    &[aria-pressed='true'] {
+      background: $purple-light;
+      color: $purple-royal;
+    }
+  }
+}
+.lockVeil {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  bottom: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(27, 19, 37, 0.8);
+  color: #f3e6c4;
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+.cardBody {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  p {
+    margin: 0;
+    color: $text-secondary;
+    font-size: $fs-sm;
+    line-height: 1.5;
+    flex: 1;
+  }
+}
+.cardTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  h3 {
+    margin: 0;
+    font-size: $fs-lg;
+    color: $text-primary;
+  }
+}
+.category {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $text-muted;
+  font-weight: $fw-semibold;
+  white-space: nowrap;
+}
+.cardActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 6px;
+  > :last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+// ---------- Upgrade modal
+.upgrade {
+  text-align: center;
+  padding: 8px 4px 4px;
+  h3 {
+    margin: 14px 0 8px;
+    font-size: 21px;
+    color: $text-primary;
+  }
+  p {
+    margin: 0;
+    color: $text-secondary;
+    line-height: 1.55;
+  }
+}
+.upgradeIcon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 20px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(135deg, $purple-primary, $gold-primary);
+  box-shadow: 0 14px 30px -12px rgba($purple-primary, 0.6);
+  svg {
+    width: 30px;
+    height: 30px;
+  }
+}
+.upgradeNote {
+  margin-top: 12px !important;
+  font-size: $fs-sm;
+  background: $gold-light;
+  color: $gold-dark !important;
+  padding: 10px 12px;
+  border-radius: $radius-md;
+}
+.upgradeActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+// ---------- Preview switcher
+.switcher {
+  display: grid;
+  gap: 14px;
+}
+.segmented {
+  justify-self: center;
+  display: inline-flex;
+  padding: 4px;
+  background: $bg-soft;
+  border-radius: $radius-pill;
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 8px 16px;
+    border-radius: $radius-pill;
+    font: inherit;
+    font-size: $fs-sm;
+    font-weight: $fw-semibold;
+    color: $text-secondary;
+    cursor: pointer;
+    svg {
+      width: 16px;
+      height: 16px;
+    }
+  }
+}
+.segOn {
+  background: #fff !important;
+  color: $purple-royal !important;
+  box-shadow: $shadow-sm;
+}
+.stage {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+}
+.phone {
+  padding: 14px;
+  border-radius: 44px;
+  background: #15101d;
+  box-shadow: 0 30px 60px -30px rgba(21, 16, 29, 0.7), inset 0 0 0 2px #3a3046;
+}
+.browser {
+  padding: 8px;
+  padding-top: 0;
+  border-radius: 12px;
+  background: #ece4f7;
+  box-shadow: $shadow-lg;
+}
+.browserBar {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 6px;
+  i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #d6c8ea;
+  }
+}
+
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}

@@ -1,0 +1,143 @@
+@use '../../styles/tokens' as *;
+
+.page {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.layout {
+  width: 100%;
+  display: grid;
+  gap: 20px;
+  @media (min-width: $bp-lg) {
+    grid-template-columns: minmax(0, 1fr) 380px;
+    align-items: start;
+  }
+}
+.preview {
+  min-width: 0;
+  background: radial-gradient(700px 300px at 50% 0%, $purple-light, $bg-secondary 70%);
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  padding: 18px 12px 24px;
+}
+.panel {
+  background: $bg-card;
+  border: 1px solid $border;
+  border-radius: $radius-xl;
+  padding: 22px;
+  display: grid;
+  gap: 18px;
+  box-shadow: $shadow-sm;
+  @media (min-width: $bp-lg) {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow: auto;
+  }
+}
+.head {
+  h1 {
+    margin: 10px 0 6px;
+    font-size: 26px;
+    color: $text-primary;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin: 0;
+    color: $text-secondary;
+    line-height: 1.55;
+  }
+}
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cat {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: $text-muted;
+  font-weight: $fw-semibold;
+}
+.tabs {
+  display: flex;
+  background: $bg-soft;
+  padding: 4px;
+  border-radius: $radius-pill;
+  button {
+    flex: 1;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    border: 0;
+    background: transparent;
+    padding: 9px;
+    border-radius: $radius-pill;
+    font: inherit;
+    font-weight: $fw-semibold;
+    color: $text-secondary;
+    cursor: pointer;
+    svg {
+      width: 16px;
+    }
+    &[aria-selected='true'] {
+      background: #fff;
+      color: $purple-royal;
+      box-shadow: $shadow-sm;
+    }
+  }
+}
+.block h2 {
+  font-size: $fs-md;
+  margin: 0 0 10px;
+}
+.features {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: $fs-base;
+    color: $text-primary;
+    svg {
+      width: 18px;
+      height: 18px;
+      color: $success;
+      flex: none;
+    }
+  }
+}
+.plan {
+  background: $bg-secondary;
+  border-radius: $radius-md;
+  padding: 14px;
+  display: grid;
+  gap: 8px;
+  p {
+    margin: 0;
+    font-size: $fs-sm;
+    line-height: 1.5;
+    color: $text-primary;
+    svg {
+      width: 15px;
+      height: 15px;
+      vertical-align: -2px;
+      color: $gold-premium;
+    }
+  }
+}
+.muted {
+  margin: 0;
+  color: $text-muted !important;
+  font-size: $fs-sm;
+  svg {
+    color: $purple-muted !important;
+  }
+}

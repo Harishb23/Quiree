@@ -1,22 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
 import { getTemplate } from './registry'
 import { ProfileCard } from '../cards/ProfileCard'
 import type { TemplateProps } from './types'
 import styles from './TemplateRenderer.module.scss'
 
-/** Dynamically renders the resume template selected for a mode. */
+function TemplateFallback() {
+  return <div className={styles.loading} aria-busy="true" aria-label="Loading design" />
+}
+
+/** Dynamically renders the template selected for a mode. */
 export function TemplateRenderer({ templateKey, ...props }: TemplateProps & { templateKey?: string | null }) {
   const { component: Component, key } = getTemplate(templateKey ?? props.mode.templateKey)
   return (
     <div data-template={key} className={styles.root}>
-      <Component {...props} />
+      <Suspense fallback={<TemplateFallback />}>
+        <Component {...props} />
+      </Suspense>
     </div>
   )
 }
 
 /**
- * Miniature, non-interactive live preview of a template's mobile profile card (what viewers see after scanning),
- * rendered at phone width and scaled to fit. Used by the template gallery and the marketing showcase.
+ * Miniature, non-interactive live preview of a template as viewers see it after scanning, rendered at the given
+ * width (phone or desktop) and scaled to fit. Used by the template marketplace and the marketing showcase.
+ * Full-page templates render themselves; the original collection renders its mobile profile card.
  */
 export function TemplateThumbnail({
   templateKey,
@@ -26,6 +33,7 @@ export function TemplateThumbnail({
 }: TemplateProps & { templateKey: string; renderWidth?: number; height?: number }) {
   const frameRef = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(0.5)
+  const def = getTemplate(templateKey)
 
   useEffect(() => {
     const el = frameRef.current
@@ -38,17 +46,24 @@ export function TemplateThumbnail({
     return () => observer.disconnect()
   }, [renderWidth])
 
+  const Component = def.component
   return (
     <div ref={frameRef} className={styles.thumbFrame} style={{ height }} aria-hidden inert>
       <div className={styles.thumbInner} style={{ width: renderWidth, transform: `scale(${scale})` }}>
-        <ProfileCard
-          fullName={props.fullName}
-          photoUrl={props.photoUrl}
-          permanentUrl={props.permanentUrl}
-          mode={props.mode}
-          templateKey={templateKey}
-          compact
-        />
+        {def.fullPage && def.key === templateKey ? (
+          <Suspense fallback={<TemplateFallback />}>
+            <Component {...props} mode={{ ...props.mode, templateKey }} compact />
+          </Suspense>
+        ) : (
+          <ProfileCard
+            fullName={props.fullName}
+            photoUrl={props.photoUrl}
+            permanentUrl={props.permanentUrl}
+            mode={props.mode}
+            templateKey={templateKey}
+            compact
+          />
+        )}
       </div>
     </div>
   )

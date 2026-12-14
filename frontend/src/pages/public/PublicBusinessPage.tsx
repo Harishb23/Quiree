@@ -4,7 +4,7 @@ import { Store } from 'lucide-react'
 import { publicBusinessApi } from '../../api/businessApi'
 import { useAsync } from '../../hooks/useAsync'
 import { config } from '../../config'
-import { BusinessStorefront } from '../../components/business/storefront/BusinessStorefront'
+import { StorefrontRenderer } from '../../components/business/storefront/StorefrontRenderer'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, Skeleton } from '../../components/ui/Feedback'
 import { LogoMark } from '../../components/ui/Logo'
@@ -93,7 +93,7 @@ export default function PublicBusinessPage() {
 
   return (
     <div className={`${styles.page} app-bg`}>
-      <BusinessStorefront business={business} />
+      <StorefrontRenderer business={business} />
       <footer className={styles.footer}>
         <Link to="/">
           <LogoMark size={20} /> Powered by {config.appName}

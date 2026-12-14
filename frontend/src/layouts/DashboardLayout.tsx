@@ -16,6 +16,7 @@ import {
   Package,
   QrCode,
   Settings,
+  ShieldCheck,
   Star,
   Store,
   Tag,
@@ -68,6 +69,13 @@ const businessNav = (id: string): NavItem[] => {
   ]
 }
 
+/** Shared by both account types (template marketplace, billing). */
+const businessAccountNav: NavItem[] = [
+  { to: '/dashboard/templates', label: 'Design Templates', icon: LayoutTemplate },
+  { to: '/dashboard/subscription', label: 'Plan & Billing', icon: CreditCard },
+]
+const adminNav: NavItem = { to: '/dashboard/admin', label: 'Admin', icon: ShieldCheck }
+
 const COLLAPSE_KEY = 'quiree.sidebarCollapsed'
 
 function readCollapsed() {
@@ -114,11 +122,13 @@ export default function DashboardLayout() {
   }, [inBusinessArea, businessId])
 
   const current = businesses?.find((b) => b.id === businessId) ?? null
+  const isAdmin = user?.role === 'Admin'
   const items = useMemo(() => {
-    if (!businessId) return personalNav
+    const extra = isAdmin ? [adminNav] : []
+    if (!businessId) return inBusinessArea ? [...businessAccountNav, ...extra] : [...personalNav, ...extra]
     const role = current?.myRole
-    return businessNav(businessId).filter((n) => !n.minRole || !role || hasRole(role, n.minRole))
-  }, [businessId, current?.myRole])
+    return [...businessNav(businessId).filter((n) => !n.minRole || !role || hasRole(role, n.minRole)), ...businessAccountNav, ...extra]
+  }, [businessId, current?.myRole, inBusinessArea, isAdmin])
 
   useEffect(() => setOpen(false), [location.pathname])
 
@@ -149,7 +159,7 @@ export default function DashboardLayout() {
       ? location.pathname.endsWith('/new')
         ? 'New Business'
         : 'My Businesses'
-      : sectionTitle(location.pathname, personalNav, 'Dashboard')
+      : sectionTitle(location.pathname, items, 'Dashboard')
 
   const linkClass = ({ isActive }: { isActive: boolean }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ')
 
@@ -191,12 +201,13 @@ export default function DashboardLayout() {
         )}
 
         <nav className={styles.nav} aria-label={businessId ? 'Business' : 'Dashboard'}>
-          {inBusinessArea && !businessId ? (
+          {inBusinessArea && !businessId && (
             <NavLink to="/dashboard/business" end className={linkClass} title={collapsed ? 'My businesses' : undefined}>
               <Store />
               <span className={styles.navLabel}>My Businesses</span>
             </NavLink>
-          ) : (
+          )}
+          {(
             items.map(({ to, label, icon: Icon, end }) => (
               <NavLink key={to} to={to} end={end} title={collapsed ? label : undefined} className={linkClass}>
                 <Icon />

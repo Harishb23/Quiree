@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Copy, Crown, Download, ExternalLink, Layers, Palette, Plus, QrCode, Share2, ShieldCheck, Zap } from 'lucide-react'
+import { Copy, CreditCard, Crown, Download, ExternalLink, Eye, Layers, Palette, Plus, QrCode, Share2, ShieldCheck, UserRound, Zap } from 'lucide-react'
+import { ProfileAnalytics } from '../../components/analytics/ProfileAnalytics'
+import { formatDate } from '../../lib/format'
 import { dashboardApi, modesApi, qrApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
@@ -104,8 +106,41 @@ export default function OverviewPage() {
             <Crown />
           </span>
           <strong>{o.subscription.planName}</strong>
-          <span>{o.subscription.allFeaturesUnlocked ? 'All features unlocked' : o.subscription.isPaid ? 'Active subscription' : 'Current plan'}</span>
+          <span>
+            {o.subscription.allFeaturesUnlocked
+              ? 'All features unlocked'
+              : o.subscriptionStatus?.renewalDate
+                ? `${o.subscriptionStatus.displayStatus === 'Cancelled' ? 'Ends' : 'Renew by'} ${formatDate(o.subscriptionStatus.renewalDate)}`
+                : o.subscription.isPaid
+                  ? 'Active subscription'
+                  : 'Current plan'}
+          </span>
         </div>
+      </div>
+
+      <nav className={styles.quickActions} aria-label="Quick actions">
+        <Link to="/dashboard/profile">
+          <UserRound aria-hidden /> Edit Profile
+        </Link>
+        <Link to="/dashboard/templates">
+          <Palette aria-hidden /> Change Template
+        </Link>
+        <button type="button" onClick={onDownload}>
+          <Download aria-hidden /> Download QR
+        </button>
+        <a href={o.publicUrl} target="_blank" rel="noopener noreferrer">
+          <Eye aria-hidden /> Preview Profile
+        </a>
+        <Link to="/dashboard/subscription">
+          <CreditCard aria-hidden /> Manage Subscription
+        </Link>
+        <button type="button" onClick={onShare}>
+          <Share2 aria-hidden /> Share Profile
+        </button>
+      </nav>
+
+      <div style={{ marginBottom: 20 }}>
+        <ProfileAnalytics />
       </div>
 
       <div className={styles.grid2}>

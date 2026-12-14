@@ -61,6 +61,19 @@ public sealed class ProfileRepository(AppDbContext db) : IProfileRepository
             .Include(u => u.Modes.Where(m => m.IsPublished)).ThenInclude(m => m.SocialLinks)
             .Include(u => u.Modes.Where(m => m.IsPublished)).ThenInclude(m => m.TemplateMapping!).ThenInclude(t => t.Template)
             .FirstOrDefaultAsync(u => u.PublicSlug == slug, ct);
+
+    public async Task<(Guid UserId, bool IsPublic, List<Guid> PublishedModeIds)?> GetPublicOwnerAsync(string slug, CancellationToken ct = default)
+    {
+        var row = await db.Users.AsNoTracking().Where(u => u.PublicSlug == slug)
+            .Select(u => new
+            {
+                u.Id,
+                IsPublic = u.PublicSettings != null && u.PublicSettings.IsPublic,
+                Modes = u.Modes.Where(m => m.IsPublished).Select(m => m.Id).ToList()
+            })
+            .FirstOrDefaultAsync(ct);
+        return row is null ? null : (row.Id, row.IsPublic, row.Modes);
+    }
 }
 
 public sealed class ProfileModeRepository(AppDbContext db) : IProfileModeRepository
@@ -103,8 +116,31 @@ public sealed class TemplateRepository(AppDbContext db) : ITemplateRepository
     public Task<ProfileTemplate?> GetByIdAsync(int id, CancellationToken ct = default) =>
         db.ProfileTemplates.FirstOrDefaultAsync(t => t.Id == id, ct);
 
-    public Task<ProfileTemplate?> GetDefaultAsync(CancellationToken ct = default) =>
-        db.ProfileTemplates.Where(t => t.IsActive && !t.IsPremium).OrderBy(t => t.SortOrder).FirstOrDefaultAsync(ct);
+    public Task<ProfileTemplate?> GetByKeyAsync(string key, CancellationToken ct = default) =>
+        db.ProfileTemplates.FirstOrDefaultAsync(t => t.Key == key, ct);
+
+    /// <summary>New modes start on Modern Glass (the long-standing default) unless an admin deactivates it.</summary>
+    public async Task<ProfileTemplate?> GetDefaultAsync(CancellationToken ct = default) =>
+        await db.ProfileTemplates.FirstOrDefaultAsync(t => t.Key == ProLink.Application.Mapping.ModeMapper.FallbackTemplateKey
+                                                          && t.IsActive && t.RequiredTier == PlanTier.Free, ct)
+        ?? await db.ProfileTemplates
+            .Where(t => t.IsActive && t.RequiredTier == PlanTier.Free && t.Audience == "Personal")
+            .OrderBy(t => t.SortOrder).FirstOrDefaultAsync(ct);
+
+    public Task<List<ProfileTemplate>> ListAllAsync(CancellationToken ct = default) =>
+        db.ProfileTemplates.OrderBy(t => t.SortOrder).ThenBy(t => t.Id).ToListAsync(ct);
+
+    public Task<Dictionary<int, int>> CountUsageAsync(CancellationToken ct = default) =>
+        db.ModeTemplateMappings.GroupBy(m => m.TemplateId)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+
+    public Task<Dictionary<string, int>> CountBusinessUsageAsync(CancellationToken ct = default) =>
+        db.Businesses.Where(b => b.TemplateKey != null).GroupBy(b => b.TemplateKey!)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+
+    public void Add(ProfileTemplate template) => db.ProfileTemplates.Add(template);
 }
 
 public sealed class SubscriptionRepository(AppDbContext db) : ISubscriptionRepository
@@ -128,6 +164,42 @@ public sealed class SubscriptionRepository(AppDbContext db) : ISubscriptionRepos
     public Task<List<Subscription>> ListExpiredActiveAsync(DateTime now, CancellationToken ct = default) =>
         db.Subscriptions.Where(s => s.Status == SubscriptionStatus.Active && s.ExpiresAt <= now).ToListAsync(ct);
 
+    public Task<List<Subscription>> ListDueForExpiryAsync(DateTime now, DateTime graceCutoff, CancellationToken ct = default) =>
+        db.Subscriptions.Where(s => s.Status == SubscriptionStatus.Active
+                                    && ((s.CancelledAt != null && s.ExpiresAt <= now) || s.ExpiresAt <= graceCutoff))
+            .ToListAsync(ct);
+
+    public Task<Subscription?> GetInGraceAsync(Guid userId, DateTime now, DateTime graceCutoff, CancellationToken ct = default) =>
+        db.Subscriptions.Include(s => s.Plan)
+            .Where(s => s.UserId == userId && s.Status == SubscriptionStatus.Active && s.CancelledAt == null
+                        && s.ExpiresAt <= now && s.ExpiresAt > graceCutoff)
+            .OrderByDescending(s => s.ExpiresAt)
+            .FirstOrDefaultAsync(ct);
+
+    public Task<List<Subscription>> ListActiveAsync(Guid userId, DateTime now, CancellationToken ct = default) =>
+        db.Subscriptions.Include(s => s.Plan)
+            .Where(s => s.UserId == userId && s.Status == SubscriptionStatus.Active && s.ExpiresAt > now)
+            .OrderBy(s => s.StartsAt)
+            .ToListAsync(ct);
+
+    public Task<Subscription?> GetLatestAsync(Guid userId, CancellationToken ct = default) =>
+        db.Subscriptions.Include(s => s.Plan).Where(s => s.UserId == userId)
+            .OrderByDescending(s => s.UpdatedAt).FirstOrDefaultAsync(ct);
+
+    public Task<Subscription?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+        db.Subscriptions.Include(s => s.Plan).Include(s => s.User).FirstOrDefaultAsync(s => s.Id == id, ct);
+
+    public Task<List<Subscription>> ListExpiringBetweenAsync(DateTime from, DateTime to, CancellationToken ct = default) =>
+        db.Subscriptions.Include(s => s.Plan)
+            .Where(s => s.Status == SubscriptionStatus.Active && s.ExpiresAt > from && s.ExpiresAt <= to && s.ReminderSentAt == null)
+            .Take(500)
+            .ToListAsync(ct);
+
+    public Task<List<SubscriptionPlan>> ListAllPlansAsync(CancellationToken ct = default) =>
+        db.SubscriptionPlans.OrderBy(p => p.SortOrder).ThenBy(p => p.Id).ToListAsync(ct);
+
+    public void AddPlan(SubscriptionPlan plan) => db.SubscriptionPlans.Add(plan);
+
     public void Add(Subscription subscription) => db.Subscriptions.Add(subscription);
 }
 
@@ -142,7 +214,66 @@ public sealed class PaymentRepository(AppDbContext db) : IPaymentRepository
             .OrderByDescending(p => p.CreatedAt)
             .ToListAsync(ct);
 
+    public Task<Payment?> GetLatestByUserAsync(Guid userId, CancellationToken ct = default) =>
+        db.Payments.AsNoTracking().Where(p => p.UserId == userId).OrderByDescending(p => p.CreatedAt).FirstOrDefaultAsync(ct);
+
+    public async Task<bool> TryRecordWebhookAsync(PaymentWebhookEvent webhookEvent, CancellationToken ct = default)
+    {
+        if (await db.PaymentWebhookEvents.AnyAsync(e => e.EventId == webhookEvent.EventId, ct)) return false;
+        db.PaymentWebhookEvents.Add(webhookEvent);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+            return true;
+        }
+        catch (DbUpdateException)
+        {
+            // A concurrent retry inserted the same event id first (unique index).
+            db.Entry(webhookEvent).State = EntityState.Detached;
+            return false;
+        }
+    }
+
     public void Add(Payment payment) => db.Payments.Add(payment);
+}
+
+public sealed class ProfileAnalyticsRepository(AppDbContext db) : IProfileAnalyticsRepository
+{
+    public void Add(ProfileAnalyticsEvent analyticsEvent) => db.ProfileAnalyticsEvents.Add(analyticsEvent);
+
+    public Task<bool> ExistsSinceAsync(Guid userId, ProfileEventType type, string visitorHash, DateTime since, CancellationToken ct = default) =>
+        db.ProfileAnalyticsEvents.AnyAsync(e => e.UserId == userId && e.EventType == type && e.VisitorHash == visitorHash
+                                                && e.OccurredAt >= since, ct);
+
+    public async Task<List<(DateOnly Day, ProfileEventType Type, int Count)>> DailyCountsAsync(Guid userId, DateTime from, CancellationToken ct = default)
+    {
+        // Pulled as raw timestamps (bounded by the date range) so day bucketing works the same on SQL Server and SQLite.
+        var rows = await db.ProfileAnalyticsEvents.AsNoTracking()
+            .Where(e => e.UserId == userId && e.OccurredAt >= from)
+            .Select(e => new { e.OccurredAt, e.EventType })
+            .ToListAsync(ct);
+        return rows.GroupBy(r => (Day: DateOnly.FromDateTime(r.OccurredAt), r.EventType))
+            .Select(g => (g.Key.Day, g.Key.EventType, g.Count()))
+            .ToList();
+    }
+
+    public Task<Dictionary<ProfileEventType, int>> TotalsAsync(Guid userId, DateTime? from, CancellationToken ct = default) =>
+        db.ProfileAnalyticsEvents.AsNoTracking()
+            .Where(e => e.UserId == userId && (from == null || e.OccurredAt >= from))
+            .GroupBy(e => e.EventType)
+            .Select(g => new { g.Key, Count = g.Count() })
+            .ToDictionaryAsync(x => x.Key, x => x.Count, ct);
+
+    public async Task<List<(string Detail, int Count)>> TopDetailsAsync(Guid userId, ProfileEventType type, DateTime from, int take, CancellationToken ct = default)
+    {
+        var rows = await db.ProfileAnalyticsEvents.AsNoTracking()
+            .Where(e => e.UserId == userId && e.EventType == type && e.OccurredAt >= from && e.Detail != null)
+            .GroupBy(e => e.Detail!)
+            .Select(g => new { Detail = g.Key, Count = g.Count() })
+            .OrderByDescending(x => x.Count).Take(take)
+            .ToListAsync(ct);
+        return rows.Select(r => (r.Detail, r.Count)).ToList();
+    }
 }
 
 public sealed class EnquiryRepository(AppDbContext db) : IEnquiryRepository

@@ -27,7 +27,8 @@ public sealed record PublicModeDto(
     IReadOnlyList<CertificationDto> Certifications,
     IReadOnlyList<ServiceDto> Services,
     IReadOnlyList<CustomSectionDto> CustomSections,
-    IReadOnlyList<SocialLinkDto> SocialLinks);
+    IReadOnlyList<SocialLinkDto> SocialLinks,
+    ModeAppearanceDto? Appearance = null);
 
 public sealed record PublicProfileDto(
     string Slug,

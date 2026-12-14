@@ -49,7 +49,7 @@ public static class BusinessMapper
         b.Longitude, b.TimeZone, Hours(b.WorkingHours), Special(b.SpecialHours), b.DeliveryAvailable, b.PickupAvailable,
         SplitPaymentMethods(b.PaymentMethods), Social(b.SocialLinks), b.Theme, b.BrandColor, b.Layout,
         Sections(b.FeaturedSections), b.Status, b.IsVerified, b.PublishedAt, BusinessUrls.Public(baseUrl, b.Slug), role,
-        completion, b.CreatedAt, b.UpdatedAt);
+        completion, b.CreatedAt, b.UpdatedAt, b.TemplateKey);
 
     public static ProductDto Product(BusinessProduct p) => new(
         p.Id, p.Name, p.Sku, p.ProductCategoryId, p.ProductCategory?.Name, p.Description, p.PriceInPaise,
@@ -117,6 +117,7 @@ public sealed class StorefrontBuilder(
     IBusinessCatalogRepository catalog,
     IBusinessEngagementRepository engagement,
     IBusinessCategoryRepository categories,
+    ITemplateService templates,
     IOptions<AppOptions> options,
     TimeProvider clock)
 {
@@ -158,6 +159,8 @@ public sealed class StorefrontBuilder(
             reviews.Select(r => new PublicReviewDto(r.CustomerName, r.Rating, r.Comment, r.OwnerReply, r.CreatedAt)).ToList(),
             BusinessMapper.Rating(distribution),
             BusinessUrls.Public(options.Value.PublicBaseUrl, b.Slug),
-            isPreview);
+            isPreview,
+            // Premium storefront design, only while the owner's plan covers it (falls back to Theme otherwise).
+            await templates.ResolveBusinessTemplateAsync(b.OwnerId, b.TemplateKey, ct));
     }
 }

@@ -33,6 +33,12 @@ public class ProfileMode : BaseEntity
     public bool IsDefault { get; set; }
     public int SortOrder { get; set; }
 
+    /// <summary>
+    /// Template-independent look &amp; feel (cover image, colours, fonts, button style, hidden sections, video) stored as
+    /// JSON. It is shared by every template, so switching templates never loses the owner's customisation.
+    /// </summary>
+    public string? AppearanceJson { get; set; }
+
     public ICollection<ProfileSkill> Skills { get; set; } = new List<ProfileSkill>();
     public ICollection<WorkExperience> WorkExperiences { get; set; } = new List<WorkExperience>();
     public ICollection<EducationDetail> Educations { get; set; } = new List<EducationDetail>();

@@ -1,3 +1,4 @@
+using ProLink.Application.Common;
 using ProLink.Application.DTOs;
 using ProLink.Domain.Entities;
 
@@ -18,10 +19,12 @@ public static class ModeMapper
         m.IsPublished, m.IsDefault, m.SortOrder,
         m.TemplateMapping?.TemplateId, m.TemplateMapping?.Template?.Key,
         Skills(m), Experiences(m), Educations(m), Projects(m), Achievements(m), Certifications(m),
-        Services(m), CustomSections(m), SocialLinks(m.SocialLinks), m.UpdatedAt);
+        Services(m), CustomSections(m), SocialLinks(m.SocialLinks), m.UpdatedAt, AppearanceMapper.Read(m.AppearanceJson));
 
     /// <summary>Builds the viewer-safe representation. Mode contact info falls back to the main profile.</summary>
-    public static PublicModeDto ToPublic(ProfileMode m, UserProfile? profile)
+    /// <param name="entitlements">The owner's current entitlements; when given, templates and customisation the plan
+    /// no longer covers fall back to the free experience. Null (owner preview) shows everything as saved.</param>
+    public static PublicModeDto ToPublic(ProfileMode m, UserProfile? profile, EntitlementsDto? entitlements = null)
     {
         var contact = new PublicContactDto(
             Email: Coalesce(m.ContactEmail, profile?.Email),
@@ -42,11 +45,23 @@ public static class ModeMapper
             m.Id, m.ModeName, m.ModeType, m.Designation, m.CompanyName,
             Coalesce(m.Summary, profile?.Summary),
             m.BusinessName, m.Industry, m.BusinessDescription, m.CompanyWebsite, m.GitHubUrl,
-            m.TemplateMapping?.Template?.Key ?? FallbackTemplateKey,
+            ViewerTemplateKey(m, entitlements),
             contact,
             Skills(m), Experiences(m), Educations(m), Projects(m), Achievements(m), Certifications(m),
             Services(m), CustomSections(m),
-            links.OrderBy(l => l.Platform).Select(l => new SocialLinkDto { Platform = l.Platform, Url = l.Url }).ToList());
+            links.OrderBy(l => l.Platform).Select(l => new SocialLinkDto { Platform = l.Platform, Url = l.Url }).ToList(),
+            entitlements is null ? AppearanceMapper.Read(m.AppearanceJson) : AppearanceMapper.ForViewers(m.AppearanceJson, entitlements));
+    }
+
+    private static string ViewerTemplateKey(ProfileMode m, EntitlementsDto? entitlements)
+    {
+        var template = m.TemplateMapping?.Template;
+        // Deactivated/archived templates keep rendering for profiles that already use them.
+        if (template is null) return FallbackTemplateKey;
+        if (entitlements is not null && !entitlements.AllFeaturesUnlocked
+            && PlanFeatures.EffectiveTier(template.RequiredTier, template.IsPremium) > entitlements.Tier)
+            return FallbackTemplateKey;
+        return template.Key;
     }
 
     public static void Apply(ModeUpsertRequest r, ProfileMode m)

@@ -33,6 +33,7 @@ public sealed class BusinessProfileService(
     IFileStorage storage,
     BusinessAccessGuard guard,
     StorefrontBuilder storefront,
+    ISubscriptionService subscriptions,
     IOptions<AppOptions> options,
     TimeProvider clock) : IBusinessProfileService
 {
@@ -52,8 +53,14 @@ public sealed class BusinessProfileService(
 
     public async Task<BusinessDetailDto> CreateAsync(Guid userId, BusinessUpsertRequest request, CancellationToken ct = default)
     {
-        if (await businesses.CountOwnedAsync(userId, ct) >= MaxBusinessesPerOwner)
+        var owned = await businesses.CountOwnedAsync(userId, ct);
+        if (owned >= MaxBusinessesPerOwner)
             throw new BusinessValidationException($"You can own up to {MaxBusinessesPerOwner} business profiles.");
+        // How many business profiles a plan allows is configured per plan (SubscriptionPlans.MaxBusinesses).
+        var entitlements = await subscriptions.GetEntitlementsAsync(userId, ct);
+        if (owned >= entitlements.MaxBusinesses)
+            throw new PlanLimitException(
+                $"Your {entitlements.PlanName} plan includes {entitlements.MaxBusinesses} business profile(s). Upgrade to the Business plan to add more.");
 
         var business = new Business { OwnerId = userId, Slug = await UniqueSlugAsync(request.Name, null, ct), QrCode = await UniqueQrCodeAsync(ct) };
         await ApplyAsync(business, request, ct);

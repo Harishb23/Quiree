@@ -74,6 +74,20 @@ public sealed class ModesController(IProfileModeService modes, ITemplateService 
 
     [HttpGet("{id:guid}/preview")]
     public Task<PublicProfileDto> Preview(Guid id, CancellationToken ct) => modes.PreviewAsync(User.GetUserId(), id, ct);
+
+    /// <summary>Template-independent customisation. Premium options are validated against the user's plan.</summary>
+    [HttpPut("{id:guid}/appearance")]
+    public Task<ModeDetailDto> UpdateAppearance(Guid id, UpdateAppearanceRequest request, CancellationToken ct) =>
+        modes.UpdateAppearanceAsync(User.GetUserId(), id, request.Appearance, ct);
+
+    /// <summary>Uploads a cover (any plan) or background (Pro) image. Returns the URL to store in the appearance.</summary>
+    [HttpPost("{id:guid}/media")]
+    [RequestSizeLimit(5 * 1024 * 1024)]
+    public async Task<MediaUploadResultDto> UploadMedia(Guid id, [FromQuery] string kind, IFormFile file, CancellationToken ct)
+    {
+        await using var stream = file.OpenReadStream();
+        return await modes.UploadMediaAsync(User.GetUserId(), id, (kind ?? string.Empty).Trim().ToLowerInvariant(), stream, file.Length, ct);
+    }
 }
 
 [ApiController]
@@ -85,9 +99,32 @@ public sealed class TemplatesController(ITemplateService templates) : Controller
     [AllowAnonymous]
     public async Task<IReadOnlyList<TemplateDto>> List(CancellationToken ct)
     {
-        var auth = await HttpContext.AuthenticateAsync();
-        return await templates.ListAsync(auth.Succeeded ? auth.Principal!.TryGetUserId() : null, ct);
+        Response.Headers.CacheControl = "private, max-age=60";
+        return await templates.ListAsync(await OptionalUserAsync(), ct);
     }
+
+    /// <summary>Template details for the preview page (by numeric id or key, e.g. "executive-elite").</summary>
+    [HttpGet("{idOrKey}")]
+    [AllowAnonymous]
+    public async Task<TemplateDto> Get(string idOrKey, CancellationToken ct) =>
+        await templates.GetAsync(idOrKey, await OptionalUserAsync(), ct);
+
+    private async Task<Guid?> OptionalUserAsync()
+    {
+        var auth = await HttpContext.AuthenticateAsync();
+        return auth.Succeeded ? auth.Principal!.TryGetUserId() : null;
+    }
+}
+
+/// <summary>Visitor analytics for the signed-in owner's personal profile.</summary>
+[ApiController]
+[Authorize(Policy = AccountPolicies.Personal)]
+[Route("api/analytics")]
+public sealed class AnalyticsController(IProfileAnalyticsService analytics) : ControllerBase
+{
+    [HttpGet("profile")]
+    public Task<ProfileAnalyticsDto> Profile([FromQuery] int days = 30, CancellationToken ct = default) =>
+        analytics.GetForOwnerAsync(User.GetUserId(), days, ct);
 }
 
 [ApiController]

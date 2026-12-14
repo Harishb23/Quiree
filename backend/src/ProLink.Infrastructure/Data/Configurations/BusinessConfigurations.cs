@@ -71,6 +71,7 @@ public sealed class BusinessConfiguration : IEntityTypeConfiguration<Business>
         b.Property(x => x.BrandColor).HasMaxLength(7).IsRequired();
         b.Property(x => x.Layout).HasMaxLength(20).IsRequired();
         b.Property(x => x.FeaturedSections).HasMaxLength(200).IsRequired();
+        b.Property(x => x.TemplateKey).HasMaxLength(50);
         b.Property(x => x.QrCode).HasMaxLength(16).IsRequired();
 
         b.HasIndex(x => x.Slug).IsUnique();

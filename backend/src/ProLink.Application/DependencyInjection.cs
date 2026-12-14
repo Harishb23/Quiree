@@ -24,6 +24,8 @@ public static class DependencyInjection
         services.AddScoped<IEnquiryService, EnquiryService>();
         services.AddScoped<IDashboardService, DashboardService>();
         services.AddScoped<IAccountService, AccountService>();
+        services.AddScoped<IProfileAnalyticsService, ProfileAnalyticsService>();
+        services.AddScoped<IAdminService, AdminService>();
 
         // Business profiles
         services.AddScoped<BusinessAccessGuard>();

@@ -512,3 +512,23 @@ public sealed class BusinessQrCampaignsController(Application.Services.Businesse
         return File(zip, "application/zip", "qr-codes.zip");
     }
 }
+
+public sealed class AssignBusinessTemplateRequest
+{
+    /// <summary>Null clears the premium template (back to the built-in theme).</summary>
+    public int? TemplateId { get; set; }
+}
+
+/// <summary>Premium storefront templates for a business (Business plan, validated server-side).</summary>
+[ApiController]
+[Authorize(Policy = AccountPolicies.Business)]
+[Route("api/businesses/{businessId:guid}/template")]
+public sealed class BusinessTemplateController(ITemplateService templates) : ControllerBase
+{
+    [HttpPut]
+    public async Task<IActionResult> Assign(Guid businessId, AssignBusinessTemplateRequest request, CancellationToken ct)
+    {
+        var key = await templates.AssignToBusinessAsync(User.GetUserId(), businessId, request.TemplateId, ct);
+        return Ok(new { templateKey = key });
+    }
+}

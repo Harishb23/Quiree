@@ -52,7 +52,9 @@ public sealed class DashboardService(
             PublicUrl: settings.PermanentUrl,
             IsPublic: settings.IsPublic,
             Subscription: entitlements,
-            ProfileCompletion: CalculateCompletion(user.Profile, all.Count));
+            ProfileCompletion: CalculateCompletion(user.Profile, all.Count),
+            SelectedTemplateKey: active?.TemplateMapping?.Template?.Key,
+            SubscriptionStatus: await subscriptions.GetStatusAsync(userId, ct));
     }
 
     private static int CalculateCompletion(UserProfile? p, int modeCount)

@@ -96,6 +96,11 @@ public class Business : BaseEntity
     public string Layout { get; set; } = "grid";
     /// <summary>Comma-separated, ordered section keys shown on the public page.</summary>
     public string FeaturedSections { get; set; } = "offers,products,services,gallery,reviews,info";
+    /// <summary>
+    /// Optional premium storefront template (ProfileTemplates.Key with Audience = Business). When empty — or when the
+    /// owner's plan no longer covers it — the storefront falls back to <see cref="Theme"/>.
+    /// </summary>
+    public string? TemplateKey { get; set; }
 
     // Lifecycle
     public BusinessStatus Status { get; set; } = BusinessStatus.Draft;

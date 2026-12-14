@@ -11,7 +11,13 @@ public sealed record TemplateDto(
     string Name,
     string Description,
     bool IsPremium,
-    bool IsLocked);
+    bool IsLocked,
+    PlanTier RequiredTier = PlanTier.Free,
+    string Category = "personal",
+    string Audience = "Personal",
+    IReadOnlyList<string>? Features = null,
+    string? PreviewImageUrl = null,
+    int SortOrder = 0);
 
 public sealed class AssignTemplateRequest
 {
@@ -30,7 +36,17 @@ public sealed record PlanDto(
     string Currency,
     int DurationDays,
     int MaxModes,
-    bool AllowsPremiumTemplates);
+    bool AllowsPremiumTemplates,
+    PlanTier Tier = PlanTier.Free,
+    BillingInterval BillingInterval = BillingInterval.None,
+    int MaxBusinesses = 1,
+    IReadOnlyList<string>? Features = null,
+    IReadOnlyList<string>? Highlights = null,
+    long? PromoPriceInPaise = null,
+    string? PromoLabel = null,
+    bool IsFeatured = false,
+    /// <summary>What the customer is charged (promotional price when configured).</summary>
+    long ChargeInPaise = 0);
 
 public sealed record EntitlementsDto(
     string PlanCode,
@@ -39,7 +55,15 @@ public sealed record EntitlementsDto(
     bool AllowsPremiumTemplates,
     bool IsPaid,
     DateTime? ExpiresAt,
-    bool AllFeaturesUnlocked = false);
+    bool AllFeaturesUnlocked = false,
+    PlanTier Tier = PlanTier.Free,
+    int MaxBusinesses = 1,
+    IReadOnlyList<string>? Features = null,
+    /// <summary>True while the plan has expired but is still honoured during the configured grace period.</summary>
+    bool InGracePeriod = false)
+{
+    public bool Has(string feature) => AllFeaturesUnlocked || (Features?.Contains(feature) ?? false);
+}
 
 public sealed record SubscriptionStatusDto(
     EntitlementsDto Entitlements,
@@ -47,7 +71,34 @@ public sealed record SubscriptionStatusDto(
     SubscriptionStatus? Status,
     DateTime? StartsAt,
     DateTime? ExpiresAt,
-    int? DaysRemaining);
+    int? DaysRemaining,
+    /// <summary>Free | Pending | Active | Expired | Cancelled | PaymentFailed | Suspended (display status).</summary>
+    string DisplayStatus = "Free",
+    DateTime? CancelledAt = null,
+    /// <summary>Next date the user must renew by (one-off payments never auto-debit).</summary>
+    DateTime? RenewalDate = null,
+    DateTime? GraceEndsAt = null,
+    /// <summary>Plan queued after the current one (e.g. a downgrade or an early renewal).</summary>
+    string? UpcomingPlanName = null,
+    DateTime? UpcomingStartsAt = null);
+
+public sealed class CancelSubscriptionRequest
+{
+    [StringLength(500)]
+    public string? Reason { get; set; }
+}
+
+/// <summary>What buying a plan would do right now (shown before checkout).</summary>
+public sealed record CheckoutQuoteDto(
+    int PlanId,
+    string PlanName,
+    long AmountInPaise,
+    string Currency,
+    string Purpose,
+    DateTime StartsAt,
+    DateTime ExpiresAt,
+    int BonusDays,
+    string Message);
 
 public sealed class CreateOrderRequest
 {
@@ -85,7 +136,12 @@ public sealed record PaymentDto(
     string RazorpayOrderId,
     string? RazorpayPaymentId,
     DateTime CreatedAt,
-    DateTime? PaidAt);
+    DateTime? PaidAt,
+    string Purpose = "new",
+    string? ReceiptNumber = null,
+    string? FailureReason = null,
+    DateTime? PeriodStart = null,
+    DateTime? PeriodEnd = null);
 
 // ---------- Enquiry ----------
 
@@ -129,7 +185,9 @@ public sealed record DashboardOverviewDto(
     string PublicUrl,
     bool IsPublic,
     EntitlementsDto Subscription,
-    int ProfileCompletion);
+    int ProfileCompletion,
+    string? SelectedTemplateKey = null,
+    SubscriptionStatusDto? SubscriptionStatus = null);
 
 public sealed class UpdatePublicSettingsRequest
 {

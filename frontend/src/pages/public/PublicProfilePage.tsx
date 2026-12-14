@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import axios from 'axios'
 import { ArrowLeft, Download, Share2, Smartphone, UserX } from 'lucide-react'
@@ -12,7 +12,7 @@ import { Button } from '../../components/ui/Button'
 import { ErrorState, PageLoader } from '../../components/ui/Feedback'
 import { InstallHelpModal } from '../../components/pwa/InstallHelpModal'
 import { useToast } from '../../components/ui/Toast'
-import { TemplateRenderer } from '../../templates'
+import { TemplateRenderer, isFullPageTemplate } from '../../templates'
 import { ProfileCard } from '../../cards/ProfileCard'
 import { getCardTheme } from '../../cards/cardThemes'
 import { ContactSavedScreen, ModeChooserScreen } from '../../cards/ViewerScreens'
@@ -75,8 +75,38 @@ type Screen = 'choose' | 'profile' | 'saved' | 'resume'
  * Step 2 is shown only when the owner has more than one published mode and allows viewers to choose.
  * Returning viewers on the same browser skip step 2 and land on the mode(s) they picked before.
  */
-export function ProfileViewer({ profile }: { profile: PublicProfile }) {
+/** Maps a click inside the public profile to an analytics event (contact channels, socials, contact saves). */
+export function classifyProfileClick(target: EventTarget | null): { type: 'ContactClick' | 'SocialClick' | 'VCardDownload'; detail?: string } | null {
+  const el = (target as HTMLElement | null)?.closest?.('a')
+  if (!el) return null
+  const href = el.getAttribute('href') ?? ''
+  const social = el.getAttribute('data-social')
+  if (/\/vcard(\?|$)/.test(href)) return { type: 'VCardDownload' }
+  if (href.startsWith('tel:')) return { type: 'ContactClick', detail: 'phone' }
+  if (href.startsWith('mailto:')) return { type: 'ContactClick', detail: 'email' }
+  if (/wa\.me|whatsapp\.com/i.test(href)) return { type: 'ContactClick', detail: 'whatsapp' }
+  if (/google\.[a-z.]+\/maps|maps\.google/i.test(href)) return { type: 'ContactClick', detail: 'directions' }
+  if (social) return { type: 'SocialClick', detail: social.toLowerCase() }
+  if (el.getAttribute('data-action') === 'website') return { type: 'ContactClick', detail: 'website' }
+  return null
+}
+
+function setMeta(attr: 'name' | 'property', key: string, content: string) {
+  let tag = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`)
+  const created = !tag
+  if (!tag) {
+    tag = document.createElement('meta')
+    tag.setAttribute(attr, key)
+    document.head.appendChild(tag)
+  }
+  const previous = tag.content
+  tag.content = content
+  return () => (created ? tag!.remove() : (tag!.content = previous))
+}
+
+export function ProfileViewer({ profile, preview = false }: { profile: PublicProfile; preview?: boolean }) {
   const toast = useToast()
+  const tracked = useRef(false)
   const available = useMemo(() => profile.modes.map((m) => m.id), [profile.modes])
   const canChoose = profile.allowViewerModeSelection && profile.modes.length > 1
 
@@ -98,11 +128,37 @@ export function ProfileViewer({ profile }: { profile: PublicProfile }) {
 
   useEffect(() => {
     const previous = document.title
-    document.title = `${profile.fullName} – ${mode.designation ?? mode.modeName} | ${config.appName}`
+    const title = `${profile.fullName} – ${mode.designation ?? mode.modeName}`
+    document.title = `${title} | ${config.appName}`
+    const description = (mode.summary ?? `${title}. Contact details and profile.`).slice(0, 160)
+    const restore = [
+      setMeta('name', 'description', description),
+      setMeta('property', 'og:title', title),
+      setMeta('property', 'og:description', description),
+      setMeta('property', 'og:url', profile.permanentUrl),
+      setMeta('property', 'og:type', 'profile'),
+    ]
     return () => {
       document.title = previous
+      restore.forEach((r) => r())
     }
-  }, [profile.fullName, mode.designation, mode.modeName])
+  }, [profile.fullName, profile.permanentUrl, mode.designation, mode.modeName, mode.summary])
+
+  // One view per page load (the server also collapses repeat visits). "Direct" = opened without a referrer,
+  // which is how QR scans arrive.
+  useEffect(() => {
+    if (preview || tracked.current) return
+    tracked.current = true
+    const direct = !document.referrer
+    publicApi.track(profile.slug, 'ProfileView', { modeId: mode.id, direct })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile.slug, preview])
+
+  function onTrackClick(e: MouseEvent) {
+    if (preview) return
+    const hit = classifyProfileClick(e.target)
+    if (hit) publicApi.track(profile.slug, hit.type, { modeId: mode.id, detail: hit.detail })
+  }
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -119,6 +175,7 @@ export function ProfileViewer({ profile }: { profile: PublicProfile }) {
   }
 
   async function onShare() {
+    if (!preview) publicApi.track(profile.slug, 'Share', { modeId: mode.id })
     const result = await shareLink(profile.permanentUrl, `${profile.fullName} – ${mode.designation ?? mode.modeName}`)
     if (result === 'copied') toast.success('Profile link copied to clipboard.')
   }
@@ -165,7 +222,7 @@ export function ProfileViewer({ profile }: { profile: PublicProfile }) {
 
   if (screen === 'resume') {
     return (
-      <div className={styles.viewer}>
+      <div className={styles.viewer} onClickCapture={onTrackClick}>
         <header className={styles.bar}>
           <button type="button" className={styles.backBtn} onClick={() => setScreen('profile')}>
             <ArrowLeft /> Back to card
@@ -198,8 +255,68 @@ export function ProfileViewer({ profile }: { profile: PublicProfile }) {
     )
   }
 
+  const viewerActions = (
+    <>
+      <Button href={vcardHref} download icon={<Download />} onClick={() => setScreen('saved')}>
+        Save Contact
+      </Button>
+      <Button variant="secondary" icon={<Share2 />} onClick={onShare}>
+        Share
+      </Button>
+      {support !== 'installed' && (
+        <Button variant="secondary" icon={<Smartphone />} onClick={onInstall}>
+          Add to Home Screen
+        </Button>
+      )}
+    </>
+  )
+
+  // Full-page templates ARE the landing page: the design renders straight away with the viewer actions inside.
+  if (isFullPageTemplate(mode.templateKey)) {
+    return (
+      <div className={styles.fullPage} onClickCapture={onTrackClick}>
+        {(visibleModes.length > 1 || canChoose) && (
+          <div className={styles.modeBar} role="tablist" aria-label="Profile modes">
+            {visibleModes.map((m) => (
+              <button
+                key={m.id}
+                type="button"
+                role="tab"
+                aria-selected={m.id === mode.id}
+                className={[styles.tab, m.id === mode.id && styles.tabActive].filter(Boolean).join(' ')}
+                onClick={() => setActiveId(m.id)}
+              >
+                {m.modeName}
+              </button>
+            ))}
+            {canChoose && (
+              <button type="button" className={styles.tab} onClick={() => setScreen('choose')}>
+                Change
+              </button>
+            )}
+          </div>
+        )}
+        <TemplateRenderer
+          templateKey={mode.templateKey}
+          fullName={profile.fullName}
+          photoUrl={profile.photoUrl}
+          permanentUrl={profile.permanentUrl}
+          mode={mode}
+          actions={viewerActions}
+        />
+        <footer className={styles.footerLight}>
+          <span>
+            Powered by <Link to="/">{config.appName}</Link>
+          </span>
+          <Link to="/register">Create your own profile →</Link>
+        </footer>
+        {installModal}
+      </div>
+    )
+  }
+
   return (
-    <div className={[styles.stage, dark && styles.stageDark].filter(Boolean).join(' ')}>
+    <div className={[styles.stage, dark && styles.stageDark].filter(Boolean).join(' ')} onClickCapture={onTrackClick}>
       {visibleModes.length > 1 && (
         <div className={styles.tabs} role="tablist" aria-label="Selected modes">
           {visibleModes.map((m) => (

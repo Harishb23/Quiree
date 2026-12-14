@@ -1,4 +1,4 @@
-import { BusinessStorefront } from '../storefront/BusinessStorefront'
+import { StorefrontRenderer } from '../storefront/StorefrontRenderer'
 import type { PublicBusiness } from '../../../types/business'
 import styles from './Profile.module.scss'
 
@@ -7,7 +7,7 @@ export function BusinessProfilePreview({ business }: { business: PublicBusiness 
   return (
     <div className={styles.previewFrame} aria-label="Live preview of your business profile">
       <div className={styles.previewScreen}>
-        <BusinessStorefront business={business} preview />
+        <StorefrontRenderer business={business} preview />
       </div>
     </div>
   )

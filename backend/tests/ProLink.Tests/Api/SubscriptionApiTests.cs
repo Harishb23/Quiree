@@ -16,7 +16,7 @@ public sealed class SubscriptionApiTests(TestApp app) : IClassFixture<TestApp>
     public async Task Plans_are_public_and_new_users_are_on_free_plan()
     {
         var plans = await app.CreateClient().GetFromJsonAsync<List<PlanDto>>("/api/subscription/plans", TestApp.Json);
-        Assert.Equal(["free", "pro-monthly", "pro-yearly"], plans!.Select(p => p.Code));
+        Assert.Equal(["free", "pro-monthly", "pro-yearly", "business-monthly", "business-yearly"], plans!.Select(p => p.Code));
 
         var (client, _) = await app.RegisterAsync();
         var status = await client.GetFromJsonAsync<SubscriptionStatusDto>("/api/subscription", TestApp.Json);

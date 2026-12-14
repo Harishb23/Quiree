@@ -155,6 +155,8 @@ export interface BusinessDetail extends Omit<BusinessUpsertRequest, 'timeZone' |
   completion: ProfileCompletion
   createdAt: string
   updatedAt: string
+  /** Premium storefront template key (Business plan). */
+  templateKey?: string | null
 }
 
 export interface BusinessMember {
@@ -510,6 +512,8 @@ export interface PublicBusiness {
   rating: RatingSummary
   publicUrl: string
   isPreview: boolean
+  /** Premium storefront template (Business plan). Null = built-in theme. */
+  templateKey?: string | null
 }
 
 // ---------- QR campaigns ----------

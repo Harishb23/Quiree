@@ -406,3 +406,42 @@
     height: 16px;
   }
 }
+
+// ---- Full-page templates
+.fullPage {
+  position: relative;
+  min-height: 100vh;
+}
+
+.modeBar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  overflow-x: auto;
+  padding: 8px 10px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid $border;
+  scrollbar-width: none;
+}
+
+.footerLight {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+  font-size: $fs-sm;
+  color: $text-secondary;
+  background: $bg-primary;
+  border-top: 1px solid $border;
+
+  a {
+    color: $purple-primary;
+    font-weight: $fw-semibold;
+    text-decoration: none;
+  }
+}

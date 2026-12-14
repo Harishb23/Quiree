@@ -13,6 +13,7 @@ public sealed class ProfileModeService(
     ITemplateRepository templates,
     ISubscriptionService subscriptions,
     IUnitOfWork uow,
+    IFileStorage storage,
     TimeProvider clock) : IProfileModeService
 {
     public async Task<IReadOnlyList<ModeSummaryDto>> ListAsync(Guid userId, CancellationToken ct = default) =>
@@ -34,8 +35,11 @@ public sealed class ProfileModeService(
         var template = request.TemplateId is { } templateId
             ? await templates.GetByIdAsync(templateId, ct) ?? throw new BusinessValidationException("Template not found.")
             : await templates.GetDefaultAsync(ct);
-        if (template is { IsPremium: true } && !entitlements.AllowsPremiumTemplates)
-            throw new PlanLimitException("This template is available on premium plans.");
+        if (template is not null)
+        {
+            if (template.Audience != "Personal") throw new BusinessValidationException("That template is for business profiles.");
+            TemplateAccess.EnsureCanUse(template, entitlements);
+        }
 
         var mode = new ProfileMode
         {
@@ -125,6 +129,43 @@ public sealed class ProfileModeService(
         return new PublicProfileDto(user.PublicSlug, settings.PermanentUrl, profile.FullName, profile.PhotoUrl,
             false, mode.Id, [ModeMapper.ToPublic(mode, profile)]);
     }
+
+    public async Task<ModeDetailDto> UpdateAppearanceAsync(Guid userId, Guid modeId, ModeAppearanceDto appearance,
+        CancellationToken ct = default)
+    {
+        var mode = await LoadAsync(userId, modeId, true, ct);
+        var entitlements = await subscriptions.GetEntitlementsAsync(userId, ct);
+        mode.AppearanceJson = AppearanceMapper.Write(appearance, entitlements);
+        mode.UpdatedAt = clock.GetUtcNow().UtcDateTime;
+        await uow.SaveChangesAsync(ct);
+        return ModeMapper.ToDetail(mode);
+    }
+
+    public async Task<MediaUploadResultDto> UploadMediaAsync(Guid userId, Guid modeId, string kind, Stream content,
+        long length, CancellationToken ct = default)
+    {
+        // Ownership check first: users can only upload media for their own modes (prevents IDOR).
+        await LoadAsync(userId, modeId, false, ct);
+        if (kind is not ("cover" or "background")) throw new BusinessValidationException("Unknown media type.");
+        if (kind == "background")
+        {
+            var entitlements = await subscriptions.GetEntitlementsAsync(userId, ct);
+            if (!entitlements.Has(PlanFeatures.AdvancedCustomization))
+                throw new PlanLimitException("Background images are available on the Pro plan.");
+        }
+        if (length <= 0) throw new BusinessValidationException("Please choose an image to upload.");
+        if (length > MaxMediaBytes) throw new BusinessValidationException("Images must be 4 MB or smaller.");
+
+        await using var buffer = new MemoryStream();
+        await content.CopyToAsync(buffer, ct);
+        if (buffer.Length > MaxMediaBytes) throw new BusinessValidationException("Images must be 4 MB or smaller.");
+        var extension = ImageSignature.Detect(buffer.GetBuffer().AsSpan(0, (int)buffer.Length))
+                        ?? throw new BusinessValidationException("Only JPG, PNG or WEBP images are allowed.");
+        buffer.Position = 0;
+        return new MediaUploadResultDto(await storage.SaveAsync(buffer, "modes", extension, ct));
+    }
+
+    public const long MaxMediaBytes = 4 * 1024 * 1024;
 
     private async Task<ProfileMode> LoadAsync(Guid userId, Guid modeId, bool includeSections, CancellationToken ct) =>
         await modes.GetAsync(userId, modeId, includeSections, ct) ?? throw new NotFoundException("Profile mode not found.");

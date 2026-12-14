@@ -235,4 +235,5 @@ public sealed record ModeDetailDto(
     IReadOnlyList<ServiceDto> Services,
     IReadOnlyList<CustomSectionDto> CustomSections,
     IReadOnlyList<SocialLinkDto> SocialLinks,
-    DateTime UpdatedAt);
+    DateTime UpdatedAt,
+    ModeAppearanceDto? Appearance = null);
