@@ -50,7 +50,7 @@ Only when used:
 3. **Sleep.** Free services stop after 15 minutes without visitors; the next visit then waits about a minute.
 4. **Visitor address.** After the first deploy, check that `Proxy__ClientIpHeader` works: 11 wrong sign-ins within a minute
    from one connection must be refused (429) while a phone on mobile data can still sign in.
-5. **Website.** Vercel needs `VITE_API_URL=https://api.quiree.in` (without `/api`) and Root Directory `frontend`.
+5. **Website.** Vercel needs Root Directory `frontend`. The API address is in `frontend/vercel.json`; `VITE_API_URL` in Vercel replaces it.
    The address is built into the website, so deploy again after changing it.
 6. **Old address.** Existing QR codes and the mobile app use `https://quiree.runasp.net`. Keep that site running.
 
