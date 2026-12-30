@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
@@ -208,6 +209,29 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 
+// Behind a proxy such as Render's, every request comes from the proxy's own address, so all
+// visitors would share one rate limit. Proxy:ClientIpHeader names the header that holds the
+// visitor's address. Set it only where the proxy always writes that header itself; without the
+// setting (MonsterASP, local) nothing changes.
+var clientIpHeader = config["Proxy:ClientIpHeader"];
+var behindProxy = !string.IsNullOrWhiteSpace(clientIpHeader);
+
+if (behindProxy)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders =
+            ForwardedHeaders.XForwardedFor |
+            ForwardedHeaders.XForwardedProto;
+
+        options.ForwardedForHeaderName = clientIpHeader!;
+
+        // The addresses of the proxies are not fixed.
+        options.KnownNetworks.Clear();
+        options.KnownProxies.Clear();
+    });
+}
+
 // =====================================================
 // 10. CORS
 // =====================================================
@@ -306,8 +330,13 @@ if (config.GetValue<bool>(
 }
 
 // =====================================================
-// 14. EXCEPTION HANDLING
+// 14. PROXY AND EXCEPTION HANDLING
 // =====================================================
+
+if (behindProxy)
+{
+    app.UseForwardedHeaders();
+}
 
 app.UseExceptionHandler();
 

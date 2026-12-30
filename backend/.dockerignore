@@ -1,0 +1,15 @@
+# Never part of the image: build output, local settings, customers' uploads and publish profiles.
+**/bin/
+**/obj/
+**/.vs/
+**/*.user
+**/.env*
+**/appsettings.Development.json
+**/Properties/PublishProfiles/
+**/wwwroot/uploads/
+
+# Not needed to build the API
+tests/
+deploy/
+Dockerfile
+.dockerignore
