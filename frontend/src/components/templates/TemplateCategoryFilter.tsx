@@ -16,6 +16,8 @@ export const MARKETPLACE_FILTERS: { value: MarketplaceFilter; label: string }[] 
   { value: 'corporate', label: 'Corporate' },
 ]
 
+const isPlanFilter = (value: MarketplaceFilter) => ['all', 'free', 'premium'].includes(value)
+
 export function TemplateCategoryFilter({
   value,
   onChange,
@@ -23,11 +25,12 @@ export function TemplateCategoryFilter({
 }: {
   value: MarketplaceFilter
   onChange: (value: MarketplaceFilter) => void
+  /** Only filters that find something are offered. */
   counts?: Partial<Record<MarketplaceFilter, number>>
 }) {
   return (
     <div className={styles.chips} role="tablist" aria-label="Template categories">
-      {MARKETPLACE_FILTERS.map((f) => (
+      {MARKETPLACE_FILTERS.filter((f) => !!counts?.[f.value] || (isPlanFilter(f.value) && !counts?.all)).map((f) => (
         <button
           key={f.value}
           type="button"
@@ -37,7 +40,7 @@ export function TemplateCategoryFilter({
           onClick={() => onChange(f.value)}
         >
           {f.label}
-          {counts?.[f.value] != null && <span className={styles.chipCount}>{counts[f.value]}</span>}
+          {isPlanFilter(f.value) && counts?.[f.value] != null && <span className={styles.chipCount}>{counts[f.value]}</span>}
         </button>
       ))}
     </div>

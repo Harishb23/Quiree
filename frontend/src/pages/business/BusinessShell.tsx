@@ -1,11 +1,12 @@
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from 'react'
-import { Outlet, useParams } from 'react-router-dom'
+import { Outlet, useLocation, useParams } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { businessApi } from '../../api/businessApi'
 import { useAsync } from '../../hooks/useAsync'
 import { hasRole, ROLE_LABELS } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
-import { EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton, type PageShape } from '../../components/ui/PageSkeleton'
 import type { BusinessDetail, BusinessRole } from '../../types/business'
 
 interface BusinessContextValue {
@@ -40,9 +41,19 @@ export function BusinessProvider({ business, children }: { business: BusinessDet
   return <BusinessContext.Provider value={value}>{children}</BusinessContext.Provider>
 }
 
+/** What the page below the shell looks like, so its outlines can already be shown while the business loads. */
+function sectionShape(pathname: string): PageShape {
+  const section = pathname.split('/')[4]
+  if (!section || section === 'analytics') return 'dashboard'
+  if (section === 'profile' || section === 'settings') return 'form'
+  if (section === 'enquiries' || section === 'reviews') return 'list'
+  return section === 'qr' ? 'split' : 'cards'
+}
+
 /** Route element for /dashboard/business/:businessId/* — loads the business once for all child pages. */
 export default function BusinessShell() {
   const { businessId = '' } = useParams()
+  const { pathname } = useLocation()
   const state = useAsync(() => businessApi.get(businessId), [businessId])
   const { setData } = state
 
@@ -61,7 +72,7 @@ export default function BusinessShell() {
     [state.data, state.reload, setBusiness],
   )
 
-  if (state.loading && !state.data) return <PageLoader label="Loading business…" />
+  if (state.loading && !state.data) return <PageSkeleton shape={sectionShape(pathname)} label="Loading business…" />
   if (state.error || !value) {
     return (
       <>

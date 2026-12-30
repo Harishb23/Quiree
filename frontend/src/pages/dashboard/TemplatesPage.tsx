@@ -6,12 +6,12 @@ import { SelectField } from '../../components/ui/Field'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
 import { Modal } from '../../components/ui/Surface'
 import { TemplateCard } from '../../components/templates/TemplateCard'
-import { TemplateCategoryFilter, type MarketplaceFilter } from '../../components/templates/TemplateCategoryFilter'
+import { MARKETPLACE_FILTERS, TemplateCategoryFilter, type MarketplaceFilter } from '../../components/templates/TemplateCategoryFilter'
 import { TemplateLivePreview } from '../../components/templates/TemplateLivePreview'
 import { TemplatePreviewSwitcher, type PreviewDevice } from '../../components/templates/TemplatePreviewSwitcher'
 import { UpgradeModal } from '../../components/templates/UpgradeModal'
 import { useTemplateWorkspace, useTemplates } from '../../hooks/useTemplateWorkspace'
-import { templateTier } from '../../lib/entitlements'
+import { suitsAccount, templateTier } from '../../lib/entitlements'
 import type { TemplateInfo } from '../../types/api'
 import styles from './Marketplace.module.scss'
 
@@ -30,8 +30,9 @@ export function filterTemplates(list: TemplateInfo[], filter: MarketplaceFilter,
 /** Template Marketplace — "Create Your Digital Identity". */
 export default function TemplatesPage() {
   const navigate = useNavigate()
-  const { templates, error, reload } = useTemplates()
+  const { templates: all, error, reload } = useTemplates()
   const ws = useTemplateWorkspace()
+  const templates = useMemo(() => all?.filter((t) => suitsAccount(t, ws.isBusiness)) ?? null, [all, ws.isBusiness])
   const [filter, setFilter] = useState<MarketplaceFilter>('all')
   const [query, setQuery] = useState('')
   const [live, setLive] = useState<TemplateInfo | null>(null)
@@ -41,7 +42,7 @@ export default function TemplatesPage() {
   const visible = useMemo(() => filterTemplates(templates ?? [], filter, query), [templates, filter, query])
   const counts = useMemo(() => {
     const list = templates ?? []
-    return { all: list.length, free: filterTemplates(list, 'free', '').length, premium: filterTemplates(list, 'premium', '').length }
+    return Object.fromEntries(MARKETPLACE_FILTERS.map((f) => [f.value, filterTemplates(list, f.value, '').length]))
   }, [templates])
 
   async function use(t: TemplateInfo) {
@@ -81,7 +82,7 @@ export default function TemplatesPage() {
       <div className={styles.toolbar}>
         <label className={styles.search}>
           <Search aria-hidden />
-          <input type="search" placeholder="Search templates, e.g. “restaurant” or “portfolio”" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search templates" />
+          <input type="search" placeholder={ws.isBusiness ? 'Search templates, e.g. “restaurant”' : 'Search templates, e.g. “portfolio”'} value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search templates" />
         </label>
         <TemplateCategoryFilter value={filter} onChange={setFilter} counts={counts} />
       </div>

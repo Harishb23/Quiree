@@ -4,9 +4,12 @@ import { businessApi } from '../../api/businessApi'
 import { useAsync } from '../../hooks/useAsync'
 import { useAutoRefresh } from '../../hooks/useAutoRefresh'
 import { enquiryStatus, OFFER_STATES } from '../../lib/business'
-import { formatDate } from '../../lib/format'
+import { formatDate, percent } from '../../lib/format'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { CountUp } from '../../components/ui/CountUp'
+import { Meter } from '../../components/ui/Meter'
+import { Alert, Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard } from '../../components/ui/Surface'
 import { BusinessAnalyticsCard } from '../../components/business/insights/BusinessAnalyticsCard'
 import { TrendChart } from '../../components/business/insights/TrendChart'
@@ -24,7 +27,7 @@ export default function BusinessDashboardPage() {
   useAutoRefresh(() => businessApi.dashboard(business.id), state.setData, { intervalMs: 60_000 })
   const base = `/dashboard/business/${business.id}`
 
-  if (state.loading && !state.data) return <PageLoader label="Loading your business dashboard…" />
+  if (state.loading && !state.data) return <PageSkeleton shape="dashboard" label="Loading your business dashboard…" />
   if (state.error || !state.data) return <ErrorState message={state.error ?? 'Unknown error'} onRetry={state.reload} />
 
   const d = state.data
@@ -149,10 +152,8 @@ export default function BusinessDashboardPage() {
 
         <div className={styles.column}>
           <GlassCard>
-            <CardHeader title="Profile completion" action={<strong className={shared.progressValue}>{d.completion.percent}%</strong>} />
-            <div className={shared.progressTrack}>
-              <div className={shared.progressBar} style={{ width: `${d.completion.percent}%` }} />
-            </div>
+            <CardHeader title="Profile completion" action={<strong className={shared.progressValue}><CountUp value={d.completion.percent} format={percent} /></strong>} />
+            <Meter percent={d.completion.percent} />
             {d.completion.missing.length > 0 && (
               <ul className={styles.missingList} aria-label="Still to do">
                 {d.completion.missing.map((m) => (
@@ -185,15 +186,15 @@ export default function BusinessDashboardPage() {
             <CardHeader title="Catalogue" />
             <div className={styles.counts}>
               <Link to={`${base}/products`}>
-                <strong>{d.productCount}</strong>
+                <strong><CountUp value={d.productCount} /></strong>
                 <span>Products</span>
               </Link>
               <Link to={`${base}/services`}>
-                <strong>{d.serviceCount}</strong>
+                <strong><CountUp value={d.serviceCount} /></strong>
                 <span>Services</span>
               </Link>
               <Link to={`${base}/gallery`}>
-                <strong>{d.galleryCount}</strong>
+                <strong><CountUp value={d.galleryCount} /></strong>
                 <span>Photos</span>
               </Link>
             </div>

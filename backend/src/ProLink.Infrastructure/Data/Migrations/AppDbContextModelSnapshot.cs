@@ -3122,6 +3122,300 @@ namespace ProLink.Infrastructure.Data.Migrations
                         },
                         new
                         {
+                            Id = 24,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "A shimmering foil card that slides out of its envelope and turns round to your QR code.",
+                            Features = "3D card that follows the finger\nQR code on the back\nEnvelope opening\nFoil in your own colours",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "signature-card",
+                            Name = "Signature Card",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 25,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Full-screen pages to tap through, like the stories your visitors already know.",
+                            Features = "Tap-through stories\nPlays by itself\nContact buttons on every page\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "story-profile",
+                            Name = "Story Profile",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 26,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "Your profile as a flight ticket with a tear-off stub for the contact.",
+                            Features = "Departure-board name\nTear-off contact stub\nFlying plane route\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "boarding-pass",
+                            Name = "Boarding Pass",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 28,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "You on the front page of a magazine, with headlines that slide in and a page that turns.",
+                            Features = "Magazine front page\nYour name as the masthead\nHeadlines from your profile\nQR code on the cover\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "cover-story",
+                            Name = "Cover Story",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 29,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Your profile plays like a record: it spins, and the arm moves on to each thing you do.",
+                            Features = "Spinning record with your photo\nServices or projects as tracks\nMoving tone arm\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "vinyl",
+                            Name = "Vinyl",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 30,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Your skills as a constellation under a sky of twinkling stars.",
+                            Features = "Skills as a constellation\nTwinkling stars\nYour photo as the moon\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "night-sky",
+                            Name = "Night Sky",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 31,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "A scrapbook page where photos and notes drop in and a route draws itself.",
+                            Features = "Taped photos & notes\nHandwriting\nRoute that draws itself\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "travel-journal",
+                            Name = "Travel Journal",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 32,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "Everything about you in neat, colourful tiles that pop in one by one.",
+                            Features = "Colourful tiles\nOne-tap contact tiles\nMap & QR code tiles\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "bento-board",
+                            Name = "Bento Board",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 33,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "For architects, engineers and builders: a drawing that builds itself line by line.",
+                            Features = "Drawing that builds itself\nFacts in a title block\nQR code in the plan\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "blueprint",
+                            Name = "Blueprint",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 34,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Your studies and jobs as a metro line, with a train on its way to today.",
+                            Features = "Career as a metro map\nMoving train\nAwards on their own line\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "career-metro",
+                            Name = "Career Metro",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 35,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "You introduce yourself in a chat, and every answer arrives as if it was just typed.",
+                            Features = "Chat introduction\nTyping animation\nQuick contact replies\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "hello-chat",
+                            Name = "Hello Chat",
+                            RequiredTier = 1,
+                            SortOrder = 6
+                        },
+                        new
+                        {
+                            Id = 44,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "You on your own film poster: the projector starts and your projects run past as film.",
+                            Features = "Film poster with your photo\nAwards & certificates as laurels\nProjects on a film strip\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "movie-premiere",
+                            Name = "Movie Premiere",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 45,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "A luxury watch with the real time on it. Small dials count your years, projects and skills.",
+                            Features = "Watch with the real time\nCounting dials\nYour photo in the dial\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "grand-timepiece",
+                            Name = "Grand Timepiece",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 46,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "You as the face card: the cards are dealt, yours turns over and your skills fan out.",
+                            Features = "Your own playing card\nCard that turns over\nSkills as a hand of cards\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "royal-card",
+                            Name = "Royal Card",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 47,
+                            Audience = "Personal",
+                            Category = "personal",
+                            Description = "A personal letter that slides out of its envelope, closed with your own wax seal.",
+                            Features = "Envelope that opens\nHandwritten name\nWax seal with your initials\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "sealed-letter",
+                            Name = "Sealed Letter",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 48,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "Your name as a neon sign on a brick wall, with tubes that flicker on one by one.",
+                            Features = "Neon name & photo arch\nSkills as neon signs\nTubes that flicker on\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "neon-nights",
+                            Name = "Neon Nights",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 49,
+                            Audience = "Personal",
+                            Category = "professional",
+                            Description = "Your career as a climb: the sun rises and a flag goes up at each step on the way to the top.",
+                            Features = "Career as a mountain path\nYour photo as the sun\nFlags for studies & jobs\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "the-summit",
+                            Name = "The Summit",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 50,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "Your profile inside a retro game console, with a pixel photo and buttons that work.",
+                            Features = "Retro console\nPixel version of your photo\nWorking pad & buttons\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "player-one",
+                            Name = "Player One",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 51,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "For photographers, film makers and creators: the shutter opens on your photo.",
+                            Features = "Shutter that opens\nServices on the lens ring\nWork as a strip of negatives\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "through-the-lens",
+                            Name = "Through the Lens",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 52,
+                            Audience = "Personal",
+                            Category = "creator",
+                            Description = "You are the hero of your own comic page, with a speech bubble and super powers.",
+                            Features = "Comic page with your photo\nSkills as super powers\nSpeech bubble\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "comic-hero",
+                            Name = "Comic Hero",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
+                            Id = 53,
+                            Audience = "Personal",
+                            Category = "portfolio",
+                            Description = "You as the main exhibit: the spotlight goes on and your work hangs beside you.",
+                            Features = "Gold frame & spotlight\nProjects as paintings\nMuseum name plate\nCustom colours & fonts",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "art-gallery",
+                            Name = "Art Gallery",
+                            RequiredTier = 1,
+                            SortOrder = 5
+                        },
+                        new
+                        {
                             Id = 21,
                             Audience = "Business",
                             Category = "business",
@@ -3161,6 +3455,272 @@ namespace ProLink.Infrastructure.Data.Migrations
                             Name = "Corporate Enterprise",
                             RequiredTier = 2,
                             SortOrder = 13
+                        },
+                        new
+                        {
+                            Id = 27,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "A city under the real sky of your business, with windows that light up in the evening.",
+                            Features = "Sky follows your local time\nOpen / closed sign\nServices & products\nGallery & map\nWhatsApp & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "living-skyline",
+                            Name = "Living Skyline",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 36,
+                            Audience = "Business",
+                            Category = "restaurant",
+                            Description = "A warm shop window for bakeries and cafés, with an awning, rising steam and an Open sign.",
+                            Features = "Open / closed sign\nPrice list\nWhatsApp ordering\nOffers, reviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "morning-bakery",
+                            Name = "Morning Bakery",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 37,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For fashion shops and boutiques: full-size photos glide past, a tap on the dot shows the price.",
+                            Features = "Full-size photo show\nTap a dot for the price\nCollection cards\nWhatsApp questions\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "lookbook",
+                            Name = "Lookbook",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 38,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For jewellers and luxury shops: emerald and gold, with a light that makes the gold sparkle.",
+                            Features = "Sparkling gold ring\nCollections with number of pieces\nPrivate viewing request\nGallery & map\nWhatsApp & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "jewel-vault",
+                            Name = "Jewel Vault",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 39,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For salons, spas and make-up artists: the mirror lights go on and visitors pick a service.",
+                            Features = "Mirror with lights\nServices with price & time\nAppointment request on WhatsApp\nReviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "mirror-salon",
+                            Name = "Mirror Salon",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 40,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For grocery, fruit and daily-needs shops: visitors tap a list together and send it to you.",
+                            Features = "Shopping list with total\nOrders by WhatsApp\nOffer star\nOpening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "fresh-market",
+                            Name = "Fresh Market",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 41,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For doctors, dentists and clinics: a calm heartbeat line and your next open days.",
+                            Features = "Next open days\nAppointment request on WhatsApp\nCare & services\nCall button\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "care-clinic",
+                            Name = "Care Clinic",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 42,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For gyms, trainers and sports clubs: rings fill up, numbers count and a ribbon runs.",
+                            Features = "Animated rings & numbers\nRunning news ribbon\nClasses with price & time\nWhatsApp start button\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "power-gym",
+                            Name = "Power Gym",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 43,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For estate agents, builders and interiors: the sun sets and the windows light up.",
+                            Features = "Animated evening house\nHomes & services in tabs\nVisit request on WhatsApp\nGallery & map\nEnquiry form",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "dream-home",
+                            Name = "Dream Home",
+                            RequiredTier = 2,
+                            SortOrder = 10
+                        },
+                        new
+                        {
+                            Id = 54,
+                            Audience = "Business",
+                            Category = "restaurant",
+                            Description = "For fine dining and special restaurants: the silver cover lifts and the menu appears.",
+                            Features = "Silver cover that lifts\nMenu with prices\nTable request on WhatsApp\nReviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "silver-cloche",
+                            Name = "Silver Cloche",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 55,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For florists and gift shops: flowers open around your photo and petals drift down.",
+                            Features = "Flowers that open\nProducts with photo & price\nOrders on WhatsApp\nOffers & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "in-bloom",
+                            Name = "In Bloom",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 56,
+                            Audience = "Business",
+                            Category = "restaurant",
+                            Description = "For cafés, tea rooms and roasters: a large cup turns in and the milk becomes latte art.",
+                            Features = "Latte art that draws itself\nMenu with prices\nOrders on WhatsApp\nReviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "slow-brew",
+                            Name = "Slow Brew",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 57,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For hotels, resorts and homestays: a golden lift opens its doors to your photo.",
+                            Features = "Golden lift doors\nRooms as key tags\nRating on the lift dial\nRoom request on WhatsApp\nGallery, map & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "grand-hotel",
+                            Name = "Grand Hotel",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 58,
+                            Audience = "Business",
+                            Category = "corporate",
+                            Description = "For lawyers, accountants and consultants: your name on polished brass, on a heavy door.",
+                            Features = "Brass name plate\nFields of work\nHours of today\nAppointment request on WhatsApp\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "brass-plate",
+                            Name = "Brass Plate",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 59,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For car dealers, garages and rentals: the needle sweeps up to your rating.",
+                            Features = "Speedometer with your rating\nCars & services with price\nTest drive request on WhatsApp\nReviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "open-road",
+                            Name = "Open Road",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 60,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For phone, electronics and gadget shops: the box opens and your products float out.",
+                            Features = "Box that opens\nYour products with price\nQuestions on WhatsApp\nOffers & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "the-unboxing",
+                            Name = "The Unboxing",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 61,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For wedding planners, halls and decorators: garlands, a turning mandala and an invitation.",
+                            Features = "Turning mandala & garlands\nPackages with price\nEvent request on WhatsApp\nGallery & reviews\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "golden-invitation",
+                            Name = "Golden Invitation",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 62,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For schools, tuition and training centres: chalk writes your name and classes are pinned up.",
+                            Features = "Chalk that writes & draws\nClasses as pinned notes\nQuestions on WhatsApp\nOpening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "chalkboard",
+                            Name = "Chalkboard",
+                            RequiredTier = 2,
+                            SortOrder = 9
+                        },
+                        new
+                        {
+                            Id = 63,
+                            Audience = "Business",
+                            Category = "business",
+                            Description = "For spas, yoga studios and wellness: stones settle and the water ripples at a touch.",
+                            Features = "Ripples where visitors touch\nTreatments with time & price\nTime request on WhatsApp\nReviews & opening hours\nMap & enquiry",
+                            IsActive = true,
+                            IsPremium = true,
+                            Key = "still-water",
+                            Name = "Still Water",
+                            RequiredTier = 2,
+                            SortOrder = 9
                         },
                         new
                         {

@@ -1,4 +1,6 @@
 import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
+import { AnimatePresence } from 'motion/react'
+import { useLeaving } from '../../hooks/useLeaving'
 import styles from './Field.module.scss'
 
 interface FieldShellProps {
@@ -29,11 +31,24 @@ function FieldShell({ label, hint, error, required, className, children }: Field
           {hint}
         </p>
       )}
-      {error && (
+      {hint && error && (
         <p id={errorId} className={styles.error} role="alert">
           {error}
         </p>
       )}
+      {!hint && <AnimatePresence>{error && <ErrorLine id={errorId}>{error}</ErrorLine>}</AnimatePresence>}
+    </div>
+  )
+}
+
+/** Makes room for itself bit by bit, so the form below it doesn't jump. (An error in place of a hint needs no room.) */
+function ErrorLine({ id, children }: { id?: string; children: string }) {
+  const { ref, leaving } = useLeaving<HTMLDivElement>()
+  return (
+    <div ref={ref} className={styles.errorLine} data-leaving={leaving || undefined}>
+      <p id={id} className={styles.error} role="alert">
+        {children}
+      </p>
     </div>
   )
 }

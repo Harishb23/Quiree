@@ -1,4 +1,5 @@
 import { Clock, Pencil, Star, Trash2, Wrench } from 'lucide-react'
+import { FadeImg } from '../../ui/FadeImg'
 import { Badge } from '../../ui/Feedback'
 import { Toggle } from '../../ui/Surface'
 import { assetUrl } from '../../../lib/url'
@@ -31,7 +32,7 @@ export function BusinessServiceCard({
   return (
     <article className={[styles.itemCard, service.isFeatured && styles.featuredCard].filter(Boolean).join(' ')}>
       <div className={styles.serviceHead}>
-        <div className={styles.serviceThumb}>{image ? <img src={image} alt="" loading="lazy" /> : <Wrench aria-hidden />}</div>
+        <div className={styles.serviceThumb}>{image ? <FadeImg src={image} alt="" loading="lazy" /> : <Wrench aria-hidden />}</div>
         <div className={styles.itemMain}>
           <h3>{service.name}</h3>
           <span className={styles.discount} style={{ fontSize: 15 }}>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What holding down the app's icon offers. plugins/icon-shortcuts.js tells the app about this file. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/quiree_shortcut_code"
+        android:shortcutId="my-code"
+        android:shortcutShortLabel="@string/quiree_shortcut_code">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quiree://my-qr"
+            android:targetClass="com.quiree.mobile.MainActivity"
+            android:targetPackage="com.quiree.mobile" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/quiree_shortcut_scan"
+        android:shortcutId="scan"
+        android:shortcutShortLabel="@string/quiree_shortcut_scan">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:data="quiree://scan"
+            android:targetClass="com.quiree.mobile.MainActivity"
+            android:targetPackage="com.quiree.mobile" />
+    </shortcut>
+</shortcuts>

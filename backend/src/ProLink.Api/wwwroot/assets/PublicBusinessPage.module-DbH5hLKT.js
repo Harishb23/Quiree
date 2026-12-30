@@ -1,0 +1,1 @@
+const o="_page_1u5x5_1",n="_footer_1u5x5_6",_="_center_1u5x5_32",s="_missing_1u5x5_41",t="_loading_1u5x5_80",e="_loadingCard_1u5x5_88",a={page:o,footer:n,center:_,missing:s,loading:t,loadingCard:e};export{a as s};

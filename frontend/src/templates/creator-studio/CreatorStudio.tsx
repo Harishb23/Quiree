@@ -1,5 +1,6 @@
 import { ArrowUpRight, Mail, Sparkles } from 'lucide-react'
 import { BrandIcon } from '../../components/ui/BrandIcon'
+import { FadeImg } from '../../components/ui/FadeImg'
 import type { TemplateProps } from '../types'
 import { useProfileView } from '../kit/useProfileView'
 import { Portrait, QuickActions, Reveal, VideoBlock, cx } from '../kit/parts'
@@ -22,7 +23,7 @@ export default function CreatorStudio(props: TemplateProps) {
       <header className={s.header}>
         <span className={cx(s.blob, s.blobA)} aria-hidden />
         <span className={cx(s.blob, s.blobB)} aria-hidden />
-        {v.cover && <img src={v.cover} alt="" className={s.cover} />}
+        {v.cover && <FadeImg src={v.cover} alt="" className={s.cover} />}
         <div className={s.headInner}>
           <div className={s.sticker}>
             <Portrait v={v} className={s.avatar} />

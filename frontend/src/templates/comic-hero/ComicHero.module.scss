@@ -1,0 +1,310 @@
+@use '../kit/kit' as *;
+@use '../kit/stage' as *;
+$loud: 'Bangers', 'Anton', 'Impact', sans-serif;
+$line: 4px solid #111;
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #e2231a);
+  --sun: #ffe11a;
+  --sky: var(--tp-secondary, #28b5f5);
+  --k-card: #fff;
+  --k-line: #111;
+  --k-muted: #3a3a3a;
+  --k-accent: var(--main);
+  --k-head: var(--tp-font, #{$loud});
+  --k-weight: 400;
+  --k-radius: 0;
+  background: radial-gradient(rgba(17, 17, 17, 0.09) 28%, transparent 30%) 0 0 / 10px 10px #fff6d6;
+  color: #111;
+  font-family: var(--tp-font, 'Comic Neue', 'Inter', sans-serif);
+  font-size: 17px;
+}
+
+.top {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 8px;
+  background: #111;
+  display: grid;
+  gap: 8px;
+
+  @container (min-width: 860px) {
+    grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: 1fr auto;
+    max-width: 1060px;
+    margin: 32px auto;
+  }
+}
+
+.hero {
+  position: relative;
+  min-height: 430px;
+  animation: comicJump 0.6s $ease backwards;
+
+  @container (min-width: 860px) {
+    grid-row: 1 / 3;
+    min-height: 600px;
+  }
+
+  h1 {
+    @include fit-name(78px, 0.46, 62cqi);
+    position: absolute;
+    left: 14px;
+    top: 16px;
+    max-width: 74%;
+    font-family: var(--tp-font, #{$loud});
+    font-weight: 400;
+    line-height: 0.94;
+    text-transform: uppercase;
+    color: var(--sun);
+    -webkit-text-stroke: 5px #111;
+    paint-order: stroke fill;
+    text-shadow: 4px 4px 0 var(--main);
+    transform: rotate(-4deg);
+    transform-origin: 0 0;
+    animation: comicTitle 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) 0.35s backwards;
+
+    span {
+      display: block;
+    }
+  }
+}
+
+@keyframes comicJump {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(2deg);
+  }
+}
+
+@keyframes comicTitle {
+  from {
+    opacity: 0;
+    transform: rotate(-4deg) scale(1.5);
+  }
+}
+
+.sky {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: repeating-conic-gradient(from 0deg at 55% 62%, var(--sky) 0 7deg, color-mix(in srgb, var(--sky) 62%, #fff) 7deg 14deg);
+
+  // A light spot behind the person, so that no rays run over the face.
+  &[data-photo]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(38% 40% at 50% 58%, #ffe6cf 84%, transparent 85%), radial-gradient(60% 26% at 50% 104%, #ffe6cf 84%, transparent 85%);
+  }
+}
+
+.photo {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 84%;
+  object-fit: cover;
+  object-position: 50% 10%;
+  filter: grayscale(1) contrast(1.6) brightness(1.14);
+  mix-blend-mode: multiply;
+
+  &[data-initials] {
+    display: grid;
+    place-items: center;
+    mix-blend-mode: normal;
+    filter: none;
+    font: 400 min(46cqi, 210px) / 1 $loud;
+    color: #fff;
+    -webkit-text-stroke: 8px #111;
+    paint-order: stroke fill;
+  }
+}
+
+.dots {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(var(--main) 32%, transparent 34%) 0 0 / 9px 9px;
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  mask: linear-gradient(110deg, #000 6%, transparent 52%);
+}
+
+.bubble {
+  position: absolute;
+  right: 12px;
+  top: 26px;
+  max-width: 35%;
+  margin: 0;
+  padding: 14px 17px;
+  border: 3.5px solid #111;
+  border-radius: 50% / 46%;
+  background: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.15;
+  text-align: center;
+  transform-origin: 0 100%;
+  animation: comicPop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 1s backwards;
+}
+
+@keyframes comicPop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+}
+
+.caption {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  max-width: 56%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 12px;
+  border: 3px solid #111;
+  background: var(--sun);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.years {
+  position: absolute;
+  z-index: 2;
+  right: -4px;
+  bottom: -40px;
+  width: 146px;
+  height: 146px;
+  font-family: $loud;
+  animation: comicPop 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) 1.25s backwards;
+}
+
+.strip {
+  display: flex;
+  gap: 8px;
+}
+
+.panel {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 236px;
+  padding: 14px 22px 16px 14px;
+  background: var(--sun);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 0 100%);
+  animation: comicJump 0.55s $ease calc(0.3s + var(--i) * 0.2s) backwards;
+  overflow-wrap: anywhere;
+
+  p {
+    margin: 0 0 8px;
+    font: 400 25px/1.1 var(--tp-font, #{$loud});
+    letter-spacing: 0.02em;
+  }
+
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.6;
+  }
+
+  & + & {
+    padding: 46px 14px 16px 30px;
+    background: radial-gradient(#ff8fb4 30%, transparent 32%) 0 0 / 12px 12px, #ffd0df;
+    clip-path: polygon(14px 0, 100% 0, 100% 100%, 0 100%);
+    margin-left: -10px;
+  }
+
+  b {
+    display: block;
+    font-size: 18px;
+    line-height: 1.2;
+  }
+
+  span {
+    display: -webkit-box;
+    -webkit-line-clamp: 5;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-top: 8px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: color-mix(in srgb, var(--main) 62%, #000);
+  }
+
+  &:only-child {
+    clip-path: none;
+    min-height: 0;
+  }
+}
+
+.contact {
+  padding: 4px 4px 8px;
+  color: #fff;
+}
+
+.quick {
+  @include quick;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.action {
+  @include quick-item(120px, 62px, #fff);
+  flex: 1 1 0;
+  align-content: center;
+  gap: 3px;
+  background: #fff;
+  color: #111;
+  font-size: 13px;
+  font-weight: 700;
+
+  &:nth-child(2) {
+    background: #5be07c;
+  }
+
+  &:nth-child(3) {
+    background: #6fc7ff;
+  }
+
+  &:nth-child(4) {
+    background: var(--sun);
+  }
+
+  &:nth-child(5) {
+    background: #ffb3cc;
+  }
+}
+
+.actions {
+  @include viewer-buttons(var(--main), #fff, var(--tp-radius, 0));
+
+  > *:first-child:nth-child(n) {
+    min-height: 58px;
+    border: 3px solid #fff;
+    font: 400 25px/1.1 var(--tp-font, #{$loud});
+    letter-spacing: 0.03em;
+  }
+}
+
+.rest {
+  padding-top: 40px;
+
+  li {
+    border-width: 3px;
+  }
+}
+@include calm;
+
+@container (max-width: 359px) {
+  .action {
+    font-size: 11.5px;
+  }
+}

@@ -1,9 +1,11 @@
 @use '../../styles/tokens' as *;
 
+$gap: 7px;
+
 .field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: $gap;
   min-width: 0;
 }
 
@@ -11,6 +13,11 @@
   font-size: $fs-sm;
   font-weight: $fw-semibold;
   color: $purple-deep;
+  transition: color $dur $ease;
+
+  .field:focus-within > & {
+    color: $purple-hover;
+  }
 }
 
 .required {
@@ -29,6 +36,11 @@
   display: inline-flex;
   color: $purple-muted;
   pointer-events: none;
+  transition: color $dur $ease;
+
+  .control:focus-within > & {
+    color: $purple-primary;
+  }
 
   svg {
     width: 17px;
@@ -46,11 +58,16 @@
   color: $text-primary;
   font-size: $fs-base;
   transition:
-    border-color $dur-fast $ease,
-    box-shadow $dur-fast $ease;
+    border-color $dur $ease,
+    box-shadow $dur $ease;
 
   &::placeholder {
     color: $text-muted;
+    transition: opacity $dur $ease;
+  }
+
+  &:focus::placeholder {
+    opacity: 0.6;
   }
 
   &:hover:not(:disabled) {
@@ -115,12 +132,51 @@
   font-size: $fs-xs;
   font-weight: $fw-medium;
   color: $danger;
+  animation: global(q-fade-in) $dur ease-out;
 }
 
+.errorLine {
+  display: grid;
+  grid-template-rows: 1fr;
+  animation: open $dur $ease;
+  transition:
+    grid-template-rows 0.2s $ease,
+    margin-top 0.2s $ease,
+    opacity $dur-fast;
+
+  > .error {
+    min-height: 0;
+    overflow: hidden;
+    animation: none;
+  }
+
+  &[data-leaving] {
+    grid-template-rows: 0fr;
+    margin-top: -$gap;
+    opacity: 0;
+  }
+}
+
+@keyframes open {
+  from {
+    grid-template-rows: 0fr;
+    margin-top: -$gap;
+    opacity: 0;
+  }
+}
+
+// The field that needs attention lights up once.
 .hasError .input {
   border-color: $danger;
+  animation: attention 0.7s ease-out;
 
   &:focus {
     box-shadow: 0 0 0 4px rgba($danger, 0.12);
+  }
+}
+
+@keyframes attention {
+  from {
+    box-shadow: 0 0 0 5px rgba($danger, 0.2);
   }
 }

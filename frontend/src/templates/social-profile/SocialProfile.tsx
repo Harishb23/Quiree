@@ -1,4 +1,5 @@
 import { BrandIcon } from '../../components/ui/BrandIcon'
+import { FadeImg } from '../../components/ui/FadeImg'
 import type { TemplateProps } from '../types'
 import { useProfileView } from '../kit/useProfileView'
 import { ActionIcon, Portrait, cx } from '../kit/parts'
@@ -23,7 +24,7 @@ export default function SocialProfile(props: TemplateProps) {
     <div className={cx(s.page, props.compact && s.compact)} style={v.style}>
       <main className={s.stack}>
         <div className={s.avatarWrap}>
-          {v.cover && <img src={v.cover} alt="" className={s.coverDisc} aria-hidden />}
+          {v.cover && <FadeImg src={v.cover} alt="" className={s.coverDisc} aria-hidden />}
           <Portrait v={v} className={s.avatar} />
         </div>
         <h1 className={s.name}>{v.fullName}</h1>

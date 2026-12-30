@@ -1,0 +1,117 @@
+{
+  "expo": {
+    "name": "Quiree",
+    "slug": "quiree",
+    "version": "1.4.0",
+    "scheme": "quiree",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#ffffff",
+    "primaryColor": "#6b3fa0",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.quiree.mobile",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSContactsUsageDescription": "Quiree opens your contact form so you can save someone's details from their profile.",
+        "LSApplicationQueriesSchemes": ["upi", "gpay", "tez", "phonepe", "paytmmp", "bhim", "credpay", "whatsapp"]
+      }
+    },
+    "android": {
+      "package": "com.quiree.mobile",
+      "versionCode": 6,
+      "adaptiveIcon": {
+        "backgroundColor": "#6b3fa0",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.READ_CONTACTS",
+        "android.permission.WRITE_CONTACTS",
+        "android.permission.READ_MEDIA_IMAGES",
+        "android.permission.READ_MEDIA_VIDEO",
+        "android.permission.READ_MEDIA_AUDIO",
+        "android.permission.READ_MEDIA_VISUAL_USER_SELECTED",
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.WRITE_SETTINGS"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            { "scheme": "https", "host": "quiree.runasp.net", "pathPrefix": "/p/" },
+            { "scheme": "https", "host": "quiree.runasp.net", "pathPrefix": "/q/" },
+            { "scheme": "https", "host": "quiree.runasp.net", "pathPrefix": "/business/" },
+            { "scheme": "https", "host": "quiree.runasp.net", "pathPrefix": "/bq/" }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      ["expo-router", { "asyncRoutes": { "web": false } }],
+      "expo-secure-store",
+      "expo-image",
+      "expo-sharing",
+      "expo-font",
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        { "image": "./assets/splash-icon.png", "imageWidth": 160, "resizeMode": "contain", "backgroundColor": "#ffffff" }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Quiree uses the camera to scan QR codes and take photos for your profile.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Quiree opens your photos so you can choose pictures for your profile, products and gallery.",
+          "cameraPermission": "Quiree uses the camera to scan QR codes and take photos for your profile.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Quiree opens your photos so you can choose pictures for your profile, products and gallery.",
+          "savePhotosPermission": "Quiree saves your QR code images to your photos.",
+          "granularPermissions": []
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Quiree uses your location once, when you tap the button, to fill in your shop's position.",
+          "isAndroidBackgroundLocationEnabled": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "# The Razorpay payment sheet looks its own classes up by name, so release builds must not rename or remove them.\n-keepattributes *Annotation*\n-dontwarn com.razorpay.**\n-keep class com.razorpay.** { *; }\n-keepclasseswithmembers class * { public void onPayment*(...); }"
+          }
+        }
+      ],
+      "./plugins/icon-shortcuts",
+      "./plugins/short-build-paths",
+      "./plugins/repack-on-changed-settings"
+    ]
+  }
+}

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { ArrowDownRight, ArrowUpRight, Minus, Sparkles } from 'lucide-react'
+import { CountUp } from '../../ui/CountUp'
 import { delta, formatCount } from './insightsUtils'
 import styles from './Insights.module.scss'
 
@@ -36,7 +37,9 @@ export function BusinessAnalyticsCard({
           </span>
         )}
       </div>
-      <strong className={styles.kpiValue}>{formatCount(value)}</strong>
+      <strong className={styles.kpiValue}>
+        <CountUp value={value} format={formatCount} />
+      </strong>
       <span className={styles.kpiLabel}>{label}</span>
     </div>
   )

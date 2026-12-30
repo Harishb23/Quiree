@@ -7,7 +7,8 @@ import { useAuth } from '../../context/AuthContext'
 import { normalizeUrlInput, safeUrl } from '../../lib/url'
 import { Button } from '../../components/ui/Button'
 import { TextArea, TextField } from '../../components/ui/Field'
-import { Alert, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard } from '../../components/ui/Surface'
 import { Avatar } from '../../components/ui/Avatar'
 import { useToast } from '../../components/ui/Toast'
@@ -56,7 +57,7 @@ export default function MyProfilePage() {
     if (profile.data) setForm(toForm(profile.data))
   }, [profile.data])
 
-  if (profile.loading && !profile.data) return <PageLoader label="Loading your profile…" />
+  if (profile.loading && !profile.data) return <PageSkeleton shape="form" label="Loading your profile…" />
   if (profile.error || !profile.data || !form) return <ErrorState message={profile.error ?? 'Unknown error'} onRetry={profile.reload} />
 
   const current = profile.data

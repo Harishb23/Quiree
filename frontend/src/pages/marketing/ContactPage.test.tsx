@@ -1,5 +1,5 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi, beforeEach } from 'vitest'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import ContactPage, { validateEnquiry } from './ContactPage'
@@ -20,6 +20,10 @@ function renderPage() {
 describe('ContactPage', () => {
   beforeEach(() => {
     create.mockReset()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
   })
 
   it('shows validation errors and does not submit invalid input', async () => {
@@ -56,6 +60,27 @@ describe('ContactPage', () => {
     })
     expect(await screen.findByText('Message sent')).toBeInTheDocument()
     expect(screen.getByText('Thank you! We will get back to you shortly.')).toBeInTheDocument()
+  })
+
+  it('says "Sent" while the paper plane leaves, without sending twice, and then thanks the visitor', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    create.mockResolvedValue({ id: '1', message: 'Thank you!' })
+    const user = userEvent.setup()
+    renderPage()
+
+    await user.type(screen.getByLabelText(/full name/i), 'Priya Sharma')
+    await user.type(screen.getByLabelText(/^email/i), 'priya@example.com')
+    await user.type(screen.getByLabelText(/subject/i), 'Team onboarding')
+    await user.type(screen.getByLabelText(/message/i), 'We would like to onboard 20 people.')
+    await user.click(screen.getByRole('button', { name: /send enquiry/i }))
+
+    const button = await screen.findByRole('button', { name: 'Sent' })
+    fireEvent.submit(button.closest('form')!)
+    expect(create).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Message sent')).not.toBeInTheDocument()
+
+    expect(await screen.findByText('Message sent', undefined, { timeout: 3000 })).toBeInTheDocument()
+    expect(screen.getByText('Thank you!')).toBeInTheDocument()
   })
 
   it('shows the server error when the API fails', async () => {

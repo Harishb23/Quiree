@@ -79,6 +79,13 @@
 // ---------------------------------------------------------------------------
 // Grids
 // ---------------------------------------------------------------------------
+.productGrid,
+.cardGrid,
+.galleryGrid {
+  animation: none; // the cards appear by themselves
+  @include enter-children;
+}
+
 .productGrid {
   display: grid;
   gap: 18px;
@@ -108,6 +115,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  overflow: clip; // not "hidden": the box still grows with a square or tall photo
   aspect-ratio: 4 / 3;
 
   // Phones: one card per row, so a shorter image keeps more products on screen.
@@ -307,6 +315,15 @@
   }
 }
 
+@media (hover: hover) {
+  .productCard:hover .productMedia img,
+  .itemCard:hover .serviceThumb img,
+  .itemCard:hover .offerBanner img,
+  .galleryTile > button:hover img {
+    transform: scale(1.05);
+  }
+}
+
 .offerHeadline {
   font-size: 26px;
   font-weight: $fw-bold;
@@ -444,7 +461,9 @@
   transition:
     background $dur-fast $ease,
     color $dur-fast $ease,
-    border-color $dur-fast $ease;
+    border-color $dur-fast $ease,
+    scale $dur-fast $ease;
+  @include press;
 
   &:hover {
     border-color: $purple-light-hover;
@@ -616,6 +635,7 @@
   > button:first-child {
     display: block;
     width: 100%;
+    overflow: hidden;
     padding: 0;
     border: 0;
     background: none;

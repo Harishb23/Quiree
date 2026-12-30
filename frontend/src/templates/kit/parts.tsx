@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import QRCode from 'qrcode'
 import { Globe, Mail, MapPin, MessageCircle, Phone, PlayCircle } from 'lucide-react'
 import { BrandIcon } from '../../components/ui/BrandIcon'
+import { FadeImg } from '../../components/ui/FadeImg'
 import type { ProfileView, QuickActionKey } from './useProfileView'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
@@ -25,7 +26,7 @@ export function ActionIcon({ kind, size = 18 }: { kind: QuickActionKey; size?: n
 /** Profile photo with an initials fallback. */
 export function Portrait({ v, className, alt }: { v: ProfileView; className?: string; alt?: string }) {
   return v.photo ? (
-    <img src={v.photo} alt={alt ?? v.fullName} className={className} loading="eager" decoding="async" />
+    <FadeImg src={v.photo} alt={alt ?? v.fullName} className={className} loading="eager" decoding="async" />
   ) : (
     <span className={className} role="img" aria-label={v.fullName} data-initials>
       {v.initials}

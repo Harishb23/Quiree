@@ -1,42 +1,74 @@
-import { useEffect, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import { ArrowRight, LayoutDashboard, Mail, MapPin, Menu, Phone, X } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { AnimatePresence } from 'motion/react'
+import {
+  ArrowRight,
+  ChevronRight,
+  House,
+  Info,
+  LayoutDashboard,
+  LayoutTemplate,
+  Mail,
+  MapPin,
+  Menu,
+  MessageCircle,
+  Phone,
+  Sparkles,
+  Tag,
+  X,
+  type LucideIcon,
+} from 'lucide-react'
 import { Logo } from '../components/ui/Logo'
 import { Button } from '../components/ui/Button'
+import { PageTransition } from '../components/ui/PageTransition'
+import { useLeaving } from '../hooks/useLeaving'
+import { usePreload } from '../hooks/usePreload'
+import { useSlidingPill } from '../hooks/useSlidingPill'
 import { useAuth } from '../context/AuthContext'
 import { homeOf } from '../lib/accounts'
+import { fromPublic } from '../pages/nextPages'
 import { config } from '../config'
 import { company, footerLinks } from '../content/siteContent'
 import { socialLinks } from '../content/landingContent'
 import { BrandIcon, platformLabels } from '../components/ui/BrandIcon'
 import styles from './PublicLayout.module.scss'
 
-const navItems = [
-  { to: '/', label: 'Home', end: true },
-  { to: '/about', label: 'About' },
-  { to: '/features', label: 'Features' },
-  { to: '/pricing', label: 'Pricing' },
-  { to: '/contact', label: 'Contact' },
+// `anchor` items jump to a section of the home page, so they are never shown as the active page.
+const navItems: { to: string; label: string; icon: LucideIcon; end?: boolean; anchor?: boolean }[] = [
+  { to: '/', label: 'Home', icon: House, end: true },
+  { to: '/about', label: 'About', icon: Info },
+  { to: '/features', label: 'Features', icon: Sparkles },
+  { to: '/pricing', label: 'Pricing', icon: Tag },
+  { to: '/#templates', label: 'Templates', icon: LayoutTemplate, anchor: true },
+  { to: '/contact', label: 'Contact', icon: MessageCircle },
 ]
+
+/** The menu on phones: drops out of the header and goes back into it. */
+function MobileMenu({ children }: { children: ReactNode }) {
+  const { ref, leaving } = useLeaving<HTMLDivElement>()
+  return (
+    <div id="mobile-menu" ref={ref} className={styles.mobileMenu} data-leaving={leaving || undefined} inert={leaving}>
+      {children}
+    </div>
+  )
+}
+
+/** Dims the page behind the open menu; a tap on it closes the menu. */
+function MenuBackdrop({ onClose }: { onClose: () => void }) {
+  const { ref, leaving } = useLeaving<HTMLDivElement>()
+  return <div ref={ref} className={styles.menuBackdrop} data-leaving={leaving || undefined} onClick={onClose} aria-hidden />
+}
 
 export default function PublicLayout() {
   const { status, user } = useAuth()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const navRef = useSlidingPill<HTMLElement>({ hover: true })
+  usePreload(fromPublic)
 
-  // Scroll to top (or to a hash anchor) on navigation and close the mobile menu.
-  useEffect(() => {
-    setMenuOpen(false)
-    if (location.hash) {
-      const el = document.getElementById(location.hash.slice(1))
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' })
-        return
-      }
-    }
-    window.scrollTo(0, 0)
-  }, [location.pathname, location.hash])
+  // Close the mobile menu on navigation.
+  useEffect(() => setMenuOpen(false), [location.pathname, location.hash])
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -63,7 +95,7 @@ export default function PublicLayout() {
       <Button to="/login" variant="secondary" size="sm">
         Login
       </Button>
-      <Button to="/register" size="sm">
+      <Button to="/register" size="sm" iconRight={<ArrowRight />}>
         Get Started
       </Button>
     </>
@@ -71,16 +103,18 @@ export default function PublicLayout() {
 
   return (
     <div className={`app-bg ${styles.shell}`}>
+      {/* Outside the header: its glass effect would keep the backdrop inside it. */}
+      <AnimatePresence>{menuOpen && <MenuBackdrop key="backdrop" onClose={() => setMenuOpen(false)} />}</AnimatePresence>
       <header className={[styles.header, scrolled && styles.scrolled].filter(Boolean).join(' ')}>
         <div className={styles.headerInner}>
           <Logo />
-          <nav className={styles.desktopNav} aria-label="Main">
+          <nav ref={navRef} className={styles.desktopNav} aria-label="Main">
             {navItems.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.end}
-                className={({ isActive }) => [styles.navLink, isActive && styles.active].filter(Boolean).join(' ')}
+                className={({ isActive }) => [styles.navLink, isActive && !item.anchor && styles.active].filter(Boolean).join(' ')}
               >
                 {item.label}
               </NavLink>
@@ -98,28 +132,34 @@ export default function PublicLayout() {
             {menuOpen ? <X /> : <Menu />}
           </button>
         </div>
-        {menuOpen && (
-          <div id="mobile-menu" className={styles.mobileMenu}>
-            <nav aria-label="Mobile">
-              {navItems.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={({ isActive }) => [styles.mobileLink, isActive && styles.active].filter(Boolean).join(' ')}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {item.label}
-                </NavLink>
-              ))}
-            </nav>
-            <div className={styles.mobileActions}>{actions}</div>
-          </div>
-        )}
+        <AnimatePresence>
+          {menuOpen && (
+            <MobileMenu key="menu">
+              <nav aria-label="Mobile">
+                {navItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) => [styles.mobileLink, isActive && !item.anchor && styles.active].filter(Boolean).join(' ')}
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className={styles.mobileIcon}>
+                      <item.icon aria-hidden />
+                    </span>
+                    {item.label}
+                    <ChevronRight className={styles.mobileArrow} aria-hidden />
+                  </NavLink>
+                ))}
+              </nav>
+              <div className={styles.mobileActions}>{actions}</div>
+            </MobileMenu>
+          )}
+        </AnimatePresence>
       </header>
 
       <main className={styles.main}>
-        <Outlet />
+        <PageTransition />
       </main>
 
       <footer className={styles.footer}>

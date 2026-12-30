@@ -36,6 +36,9 @@ export function isStandalone(): boolean {
   )
 }
 
+/** Set by the Quiree app when it shows one of these pages: the app puts the icon on the home screen itself. */
+const appInstall = () => (typeof window === 'undefined' ? undefined : (window as { quireeAddHome?: () => void }).quireeAddHome)
+
 export type InstallSupport = 'prompt' | 'ios' | 'manual' | 'installed'
 
 /** Exposes the best available "Add to Home Screen" path for the current browser. */
@@ -50,9 +53,15 @@ export function useInstallPrompt() {
     }
   }, [])
 
-  const support: InstallSupport = isStandalone() ? 'installed' : deferredPrompt ? 'prompt' : isIos() ? 'ios' : 'manual'
+  const support: InstallSupport = appInstall() ? 'prompt' : isStandalone() ? 'installed' : deferredPrompt ? 'prompt' : isIos() ? 'ios' : 'manual'
 
   async function promptInstall(): Promise<'accepted' | 'dismissed' | 'unavailable'> {
+    const byApp = appInstall()
+    if (byApp) {
+      byApp()
+      // The app tells the visitor itself how it went.
+      return 'dismissed'
+    }
     if (!deferredPrompt) return 'unavailable'
     const event = deferredPrompt
     await event.prompt()
@@ -92,6 +101,24 @@ export function usePublicProfilePwa(manifestHref: string | null, appTitle: strin
     }
     return () => created.forEach((el) => el.remove())
   }, [manifestHref, appTitle])
+}
+
+/** Manifest of a business page, made in the browser: the server has one for personal profiles only. */
+export function businessManifest(name: string, path: string): string {
+  const at = (url: string) => new URL(url, window.location.origin).href
+  const icon = (file: string, size: string, purpose: string) => ({ src: at(`/icons/${file}`), sizes: size, type: 'image/png', purpose })
+  const manifest = {
+    id: at(path),
+    name,
+    short_name: name.length > 14 ? (name.split(/\s+/)[0] ?? name) : name,
+    start_url: at(path),
+    scope: at(path),
+    display: 'standalone',
+    background_color: '#ffffff',
+    theme_color: '#6b3fa0',
+    icons: [icon('icon-192.png', '192x192', 'any'), icon('icon-512.png', '512x512', 'any'), icon('icon-maskable-512.png', '512x512', 'maskable')],
+  }
+  return JSON.stringify(manifest)
 }
 
 export type BrowserKind = 'ios' | 'in-app' | 'samsung' | 'chrome' | 'other'

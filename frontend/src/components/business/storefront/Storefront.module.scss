@@ -59,6 +59,10 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   }
 }
 
+.revealReady {
+  @include scroll-reveal;
+}
+
 .previewRibbon {
   position: sticky;
   top: 0;
@@ -115,6 +119,7 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
 }
 
 .heroCard {
+  @include enter(0.05s);
   position: relative;
   display: grid;
   gap: 14px;
@@ -285,6 +290,7 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
 // ---------------------------------------------------------------------------
 
 .actions {
+  animation: bar-in 0.5s $ease 0.25s backwards;
   position: fixed;
   inset: auto 0 0 0;
   z-index: 40;
@@ -297,6 +303,7 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   backdrop-filter: blur(10px);
 
   @include sf-up($bp-md) {
+    animation-name: global(q-fade-up);
     position: static;
     max-width: $max;
     margin: 16px auto 0;
@@ -325,7 +332,11 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   color: var(--brand-ink);
   font-size: 11.5px;
   font-weight: $fw-semibold;
-  transition: background $dur-fast $ease;
+  transition:
+    background $dur-fast $ease,
+    border-color $dur-fast $ease,
+    scale $dur-fast $ease;
+  @include press(0.95);
 
   svg {
     width: 21px;
@@ -477,6 +488,12 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   color: $text-secondary;
   font-size: $fs-sm;
   cursor: pointer;
+  transition:
+    background $dur-fast $ease,
+    border-color $dur-fast $ease,
+    color $dur-fast $ease,
+    scale $dur-fast $ease;
+  @include press;
 
   span {
     font-size: 11px;
@@ -565,6 +582,12 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
 
 // ---------- Products ----------
 
+.productGrid,
+.productList,
+.gallery {
+  @include enter-children(0.04s, 8);
+}
+
 .productGrid {
   display: grid;
   gap: 12px;
@@ -615,13 +638,21 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   cursor: pointer;
   transition:
     transform $dur $ease,
+    scale $dur-fast $ease,
     box-shadow $dur $ease,
     border-color $dur $ease;
+  @include press(0.98);
 
-  &:hover {
-    transform: translateY(-2px);
-    border-color: var(--brand-soft);
-    box-shadow: $shadow-md;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-3px);
+      border-color: var(--brand-soft);
+      box-shadow: $shadow-md;
+    }
+
+    &:hover .productImage img {
+      transform: scale(1.05);
+    }
   }
 }
 
@@ -1020,11 +1051,12 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform $dur $ease;
   }
 
-  &:hover img {
-    transform: scale(1.04);
+  @media (hover: hover) {
+    &:hover img {
+      transform: scale(1.05);
+    }
   }
 }
 
@@ -1127,6 +1159,12 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
     height: 100%;
     border-radius: inherit;
     background: $gold-primary;
+    transform-origin: left;
+    transition: transform 0.9s $ease 0.25s;
+
+    [data-reveal='']:not([data-shown]) & {
+      transform: scaleX(0);
+    }
   }
 }
 
@@ -1189,6 +1227,7 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   border: 1px solid $border;
   border-radius: $radius-md;
   background: $bg-secondary;
+  @include enter;
 }
 
 .reviewFormHead {
@@ -1437,14 +1476,26 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
     border-radius: $radius-sm;
     background: transparent;
     color: $border-strong;
+    transition:
+      background $dur-fast $ease,
+      color $dur-fast $ease;
 
     svg {
       width: 28px;
       height: 28px;
+      transition: transform $dur $ease;
     }
 
     &:hover {
       background: $gold-light;
+    }
+
+    &:hover svg {
+      transform: scale(1.12);
+    }
+
+    &:active svg {
+      transform: scale(0.9);
     }
   }
 }
@@ -1466,12 +1517,14 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   border-radius: $radius-md;
   border: 1px solid $success-border;
   background: $success-bg;
+  @include enter;
 
   > svg {
     flex-shrink: 0;
     width: 24px;
     height: 24px;
     color: $success;
+    animation: sent 0.5s $ease 0.15s backwards;
   }
 
   > div {
@@ -1485,6 +1538,13 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   p {
     font-size: $fs-sm;
     color: $text-secondary;
+  }
+}
+
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
   }
 }
 
@@ -1567,5 +1627,12 @@ $sf-narrow: ':where(.storefront:has(> .previewRibbon))';
   .productCard {
     border-color: transparent;
     background: $bg-secondary;
+  }
+}
+
+@keyframes sent {
+  from {
+    opacity: 0;
+    transform: scale(0.4) rotate(-20deg);
   }
 }

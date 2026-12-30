@@ -84,9 +84,9 @@ const base = { fullName: 'Asha Verma', photoUrl: null, permanentUrl: 'https://pr
 const resumeTemplates = templates.filter((t) => !t.fullPage)
 
 describe('template registry', () => {
-  it('registers twenty templates with unique keys (ten résumé + ten full-page)', () => {
-    expect(templates).toHaveLength(20)
-    expect(new Set(templates.map((t) => t.key)).size).toBe(20)
+  it('registers 41 templates with unique keys (ten résumé + thirty-one full-page)', () => {
+    expect(templates).toHaveLength(41)
+    expect(new Set(templates.map((t) => t.key)).size).toBe(41)
     expect(resumeTemplates).toHaveLength(10)
   })
 

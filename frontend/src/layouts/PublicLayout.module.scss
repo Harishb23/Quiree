@@ -12,10 +12,9 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba($bg-primary, 0.82);
+  background: $bg-primary;
   border-bottom: 1px solid transparent;
-  backdrop-filter: blur(14px) saturate(140%);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  animation: arrive 0.6s $ease;
   transition:
     background $dur $ease,
     border-color $dur $ease,
@@ -23,9 +22,16 @@
 }
 
 .scrolled {
-  background: rgba($bg-primary, 0.94);
-  border-bottom-color: $border;
-  box-shadow: $shadow-xs;
+  background: rgba($bg-primary, 0.9);
+  border-bottom-color: rgba($purple-primary, 0.12);
+  box-shadow: 0 12px 32px -22px rgba($purple-deep, 0.45);
+
+  // Frosted glass: the page shines through softly, the links stay easy to read.
+  @supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+    background: linear-gradient(180deg, rgba($bg-primary, 0.84), rgba($bg-secondary, 0.7));
+    backdrop-filter: blur(18px) saturate(170%);
+    -webkit-backdrop-filter: blur(18px) saturate(170%);
+  }
 }
 
 .headerInner {
@@ -43,9 +49,36 @@
 }
 
 .desktopNav {
+  @include sliding-pill;
   display: none;
   margin-left: auto;
   gap: 4px;
+
+  &[data-pill] .navLink {
+    background: none;
+  }
+
+  // Gold line under the current page; it stays there while the highlight follows the mouse.
+  &::after {
+    content: '';
+    position: absolute;
+    left: -10px;
+    bottom: -4px;
+    width: 20px;
+    height: 3px;
+    border-radius: 3px;
+    background: linear-gradient(90deg, $gold-primary, $gold-premium);
+    transform: translateX(var(--selected-x, 0));
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.45s $ease,
+      opacity $dur $ease;
+  }
+
+  &[data-selected]::after {
+    opacity: 1;
+  }
 
   @include up($bp-md) {
     display: flex;
@@ -91,6 +124,7 @@
   svg {
     width: 20px;
     height: 20px;
+    animation: turn-in 0.3s $ease;
   }
 
   @include up($bp-md) {
@@ -98,18 +132,60 @@
   }
 }
 
+// Hangs below the header, so opening it doesn't push the page down.
 .mobileMenu {
   @include card;
-  margin: 0 12px 12px;
-  padding: 10px;
+  position: absolute;
+  top: 100%;
+  left: 12px;
+  right: 12px;
+  max-height: calc(100dvh - 84px);
+  margin-top: 8px;
+  overflow-y: auto;
+  padding: 12px;
   border-radius: $radius-lg;
   box-shadow: $shadow-lg;
-  animation: drop $dur $ease;
+  transform-origin: top;
+  animation: drop 0.35s $ease;
+  transition:
+    opacity 0.16s $ease-leave,
+    transform 0.16s $ease-leave;
+
+  &[data-leaving] {
+    opacity: 0;
+    transform: translateY(-8px);
+    animation: none;
+  }
 
   nav {
+    @include enter-children(0.03s, 6);
     display: flex;
     flex-direction: column;
     gap: 2px;
+  }
+
+  // Tablets: a panel below the button instead of the full width.
+  @include up($bp-sm) {
+    left: auto;
+    right: 20px;
+    width: 380px;
+  }
+
+  @include up($bp-md) {
+    display: none;
+  }
+}
+
+.menuBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99;
+  background: rgba($purple-deep, 0.32);
+  animation: global(q-fade-in) 0.25s ease;
+  transition: opacity 0.16s $ease-leave;
+
+  &[data-leaving] {
+    opacity: 0;
   }
 
   @include up($bp-md) {
@@ -120,15 +196,50 @@
 .mobileLink {
   display: flex;
   align-items: center;
-  min-height: 44px;
-  padding: 10px 14px;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 12px 7px 8px;
   border-radius: $radius-md;
-  font-weight: $fw-medium;
-  color: $text-secondary;
+  font-weight: $fw-semibold;
+  color: $text-primary;
+  transition:
+    color $dur-fast $ease,
+    background $dur-fast $ease;
 
   &:hover {
     color: $purple-royal;
+    background: $bg-secondary;
+  }
+
+  &.active {
+    color: $purple-royal;
     background: $purple-light;
+
+    .mobileIcon {
+      color: $text-white;
+      background: linear-gradient(140deg, $purple-hover, $purple-royal);
+    }
+
+    .mobileArrow {
+      color: $gold-premium;
+    }
+  }
+}
+
+.mobileIcon {
+  @include icon-chip(38px, 18px);
+  flex: none;
+}
+
+.mobileArrow {
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  color: $text-muted;
+  transition: translate $dur $ease;
+
+  .mobileLink:hover & {
+    translate: 3px 0;
   }
 }
 
@@ -227,13 +338,15 @@
     transition:
       color $dur-fast $ease,
       background $dur-fast $ease,
-      border-color $dur-fast $ease;
+      border-color $dur-fast $ease,
+      transform $dur $ease;
   }
 
   a:hover {
     color: $text-white;
     background: $purple-primary;
     border-color: $purple-primary;
+    transform: translateY(-2px);
   }
 
   a:focus-visible {
@@ -322,9 +435,23 @@
   border-top: 1px solid $border;
 }
 
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+}
+
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(-10px) scaleY(0.96);
+  }
+}
+
+@keyframes turn-in {
+  from {
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.7);
   }
 }

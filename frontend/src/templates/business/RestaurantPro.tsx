@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { BadgePercent, CalendarCheck, Clock, MapPin, MessageCircle, Phone, UtensilsCrossed, X } from 'lucide-react'
 import { publicBusinessApi } from '../../api/businessApi'
 import { BrandIcon } from '../../components/ui/BrandIcon'
+import { FadeImg } from '../../components/ui/FadeImg'
 import { DAYS } from '../../lib/business'
 import { formatMoney } from '../../lib/format'
 import { assetUrl, safeUrl } from '../../lib/url'
@@ -135,7 +136,7 @@ export default function RestaurantPro(props: BusinessTemplateProps) {
                 return (
                   <li key={p.id} className={s.item}>
                     <button type="button" className={s.itemMain} onClick={() => v.setOpenProduct(p)}>
-                      {img ? <img src={img} alt="" loading="lazy" className={s.itemImg} /> : <span className={s.itemImg} aria-hidden><UtensilsCrossed /></span>}
+                      {img ? <FadeImg src={img} alt="" loading="lazy" className={s.itemImg} /> : <span className={s.itemImg} aria-hidden><UtensilsCrossed /></span>}
                       <span className={s.itemText}>
                         <strong>{p.name}</strong>
                         {p.description && <span className={s.itemDesc}>{p.description}</span>}
@@ -163,7 +164,7 @@ export default function RestaurantPro(props: BusinessTemplateProps) {
             <h2 className={s.h2}>From our kitchen</h2>
             <div className={s.gallery}>
               {b.gallery.slice(0, 9).map((g, i) => (
-                <img key={i} src={assetUrl(g.url)} alt={g.caption ?? ''} loading="lazy" />
+                <FadeImg key={i} src={assetUrl(g.url)} alt={g.caption ?? ''} loading="lazy" />
               ))}
             </div>
           </section>
@@ -225,7 +226,7 @@ export default function RestaurantPro(props: BusinessTemplateProps) {
             <button type="button" className={s.close} onClick={() => setOffer(null)} aria-label="Close">
               <X />
             </button>
-            {assetUrl(offer.bannerUrl) && <img src={assetUrl(offer.bannerUrl)} alt="" />}
+            {assetUrl(offer.bannerUrl) && <FadeImg src={assetUrl(offer.bannerUrl)} alt="" />}
             <div className={s.posterBody}>
               <span className={s.offerTag}>{offer.discountPercent ? `${offer.discountPercent}% off` : 'Special offer'}</span>
               <h3>{offer.title}</h3>

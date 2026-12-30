@@ -13,7 +13,8 @@ import { useSubscription } from '../../hooks/useSubscription'
 import { HomeWidgetCard } from '../../components/qr/HomeWidgetCard'
 import { useAuth } from '../../context/AuthContext'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import styles from './Dashboard.module.scss'
@@ -34,7 +35,7 @@ export default function QrCodePage() {
   const brandedRef = useRef<SVGSVGElement>(null)
   const tileRef = useRef<SVGSVGElement>(null)
 
-  if (info.loading && !info.data) return <PageLoader label="Loading your QR code…" />
+  if (info.loading && !info.data) return <PageSkeleton shape="split" label="Loading your QR code…" />
   if (info.error || !info.data) return <ErrorState message={info.error ?? 'Unknown error'} onRetry={info.reload} />
   const q = info.data
 

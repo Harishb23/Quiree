@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { Table2, LineChart } from 'lucide-react'
+import { whenSeen } from '../../../lib/whenSeen'
 import { formatCount, niceMax, shortDate } from './insightsUtils'
 import styles from './Insights.module.scss'
 
@@ -27,6 +28,7 @@ export function TrendChart({ points, series, title }: { points: TrendPoint[]; se
   const [active, setActive] = useState<number | null>(null)
   const [showTable, setShowTable] = useState(false)
   const descId = useId()
+  const wipeId = useId()
 
   useEffect(() => {
     const el = wrapRef.current
@@ -77,7 +79,7 @@ export function TrendChart({ points, series, title }: { points: TrendPoint[]; se
   const tooltipLeft = active !== null ? Math.min(Math.max(x(active), 80), width - 80) : 0
 
   return (
-    <div className={styles.chart}>
+    <div ref={whenSeen} className={styles.chart}>
       <div className={styles.chartHead}>
         <ul className={styles.legend} aria-label="Legend">
           {series.map((s) => (
@@ -142,23 +144,38 @@ export function TrendChart({ points, series, title }: { points: TrendPoint[]; se
               </g>
             ))}
             {points.map((p, i) =>
-              i % labelEvery === 0 || i === n - 1 ? (
+              // The last day always has its label; one that would run into it is left out.
+              i === n - 1 || (i % labelEvery === 0 && n - 1 - i >= labelEvery) ? (
                 <text key={p.date} x={x(i)} y={HEIGHT - 8} textAnchor={i === 0 ? 'start' : i === n - 1 ? 'end' : 'middle'} className={styles.axisText}>
                   {shortDate(p.date)}
                 </text>
               ) : null,
             )}
 
-            {series[0] && <path d={areaPath(series[0].key)} fill={series[0].color} opacity={0.1} />}
-            {series.map((s) => (
-              <path key={s.key} d={linePath(s.key)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
-            ))}
+            {/* The lines are drawn from left to right, once for every period that is chosen. */}
+            <clipPath id={wipeId}>
+              <rect key={`${points[0]?.date} ${n}`} className={styles.wipe} x={M.left - 6} width={plotW + 12} height={HEIGHT} />
+            </clipPath>
+            <g clipPath={`url(#${wipeId})`}>
+              {series[0] && <path d={areaPath(series[0].key)} fill={series[0].color} opacity={0.1} />}
+              {series.map((s) => (
+                <path key={s.key} d={linePath(s.key)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              ))}
+            </g>
 
             {active !== null && (
               <g>
-                <line x1={x(active)} x2={x(active)} y1={M.top} y2={M.top + plotH} className={styles.crosshair} />
+                <line y1={M.top} y2={M.top + plotH} className={styles.crosshair} style={{ transform: `translateX(${x(active)}px)` }} />
                 {series.map((s) => (
-                  <circle key={s.key} cx={x(active)} cy={y(points[active]!.values[s.key] ?? 0)} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />
+                  <circle
+                    key={s.key}
+                    className={styles.marker}
+                    style={{ transform: `translate(${x(active)}px, ${y(points[active]!.values[s.key] ?? 0)}px)` }}
+                    r={4.5}
+                    fill={s.color}
+                    stroke="#fff"
+                    strokeWidth={2}
+                  />
                 ))}
               </g>
             )}
@@ -167,7 +184,7 @@ export function TrendChart({ points, series, title }: { points: TrendPoint[]; se
           {allZero && <p className={styles.chartEmpty}>No activity recorded in this period yet.</p>}
 
           {activePoint && (
-            <div className={styles.tooltip} style={{ left: tooltipLeft }} role="status">
+            <div className={styles.tooltip} style={{ transform: `translateX(calc(${tooltipLeft}px - 50%))` }} role="status">
               <strong>{shortDate(activePoint.date)}</strong>
               {series.map((s) => (
                 <span key={s.key}>

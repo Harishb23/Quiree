@@ -28,6 +28,7 @@
 }
 
 .segment {
+  @include sliding-pill($purple-primary, $radius-pill, $shadow-xs);
   display: inline-flex;
   gap: 2px;
   padding: 3px;

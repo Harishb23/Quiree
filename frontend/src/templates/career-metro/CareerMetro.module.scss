@@ -1,0 +1,418 @@
+@use '../kit/kit' as *;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ink: #15171c;
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #e2382d);
+  --sign: var(--tp-secondary, #ffd21f);
+  --k-card: #fff;
+  --k-line: rgba(21, 23, 28, 0.13);
+  --k-muted: #555a66;
+  --k-accent: var(--main);
+  --k-head: var(--tp-font, 'Space Grotesk', 'Inter', sans-serif);
+  --k-radius: var(--tp-radius, 14px);
+  background: #fbfaf6;
+  color: $ink;
+  font-family: var(--tp-font, 'Space Grotesk', 'Inter', system-ui, sans-serif);
+}
+
+.top {
+  display: grid;
+
+  @container (min-width: 860px) {
+    grid-template: 'sign map' 1fr 'exit map' auto / minmax(0, 0.85fr) minmax(0, 1fr);
+    min-height: 620px;
+  }
+}
+
+.sign {
+  display: flex;
+  justify-content: center;
+  background: $ink;
+  color: #fff;
+
+  @container (min-width: 860px) {
+    grid-area: sign;
+    flex-direction: column-reverse;
+    justify-content: center;
+    padding: 40px 24px 20px;
+  }
+}
+
+.sign > * {
+  animation: metroUp 0.8s $ease backwards;
+}
+
+@keyframes metroUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+.signText {
+  flex: 1;
+  min-width: 0;
+  max-width: 340px;
+  padding: 26px 16px 26px 24px;
+
+  h1 {
+    margin: 14px 0 0;
+    font: 700 clamp(26px, min(10.5cqi, calc(56cqi / (var(--n) * 0.6))), 56px) / 1 var(--tp-font, 'Space Grotesk', sans-serif);
+    letter-spacing: -0.04em;
+    overflow-wrap: anywhere;
+  }
+
+  > p:last-child {
+    margin: 10px 0 0;
+    font-size: 16px;
+    line-height: 1.4;
+    color: #cdd0d9;
+  }
+
+  @container (min-width: 860px) {
+    flex: none;
+    width: 100%;
+    max-width: 440px;
+    margin: 0 auto;
+
+    h1 {
+      font-size: clamp(30px, calc(34cqi / (var(--n) * 0.6)), 60px);
+    }
+  }
+}
+
+.lines {
+  display: flex;
+  gap: 7px;
+  margin: 0;
+
+  b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--main);
+    font-size: 15px;
+
+    &:nth-child(2) {
+      background: #1c7ed6;
+    }
+
+    &:nth-child(3) {
+      background: #14854f;
+    }
+  }
+}
+
+.portrait {
+  flex: none;
+  width: 108px;
+  height: 128px;
+  margin: 26px 22px 26px 0;
+  border: 3px solid var(--sign);
+  border-radius: 14px;
+  object-fit: cover;
+  object-position: 50% 12%;
+  @include portrait-fallback(#2b2f3a, var(--sign));
+
+  &[data-initials] {
+    font-size: 32px;
+  }
+
+  @container (min-width: 860px) {
+    width: 190px;
+    height: 210px;
+    margin: 0 auto;
+    margin-left: max(24px, calc((100% - 440px) / 2 + 24px));
+  }
+}
+
+.map {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 24px;
+
+  @container (min-width: 860px) {
+    grid-area: map;
+    max-width: 640px;
+    align-self: center;
+    padding: 40px;
+  }
+}
+
+.line {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 34px 0 20px;
+  display: grid;
+  gap: 26px;
+
+  li:not(.track) {
+    position: relative;
+    padding-left: 56px;
+    animation: metroStop 0.6s $ease calc(0.35s + var(--i) * 0.16s) backwards;
+
+    span {
+      display: block;
+      font-size: 14px;
+      color: #555a66;
+    }
+
+    strong {
+      display: block;
+      margin: 1px 0;
+      font-size: 18px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    // The stop on the line.
+    &::after {
+      content: '';
+      position: absolute;
+      left: 6px;
+      top: 13px;
+      width: 16px;
+      height: 16px;
+      border: 4px solid $ink;
+      border-radius: 50%;
+      background: #fff;
+      z-index: 1;
+    }
+    // The line down to the next stop.
+    &::before {
+      content: '';
+      position: absolute;
+      left: 12.5px;
+      top: 24px;
+      width: 11px;
+      height: calc(100% + 26px);
+      background: var(--main);
+      transform-origin: 0 0;
+      animation: metroLine 0.5s linear calc(0.45s + var(--i) * 0.16s) backwards;
+    }
+
+    &[data-kind='study']::before {
+      background: #1c7ed6;
+    }
+
+    &:nth-last-child(2)::before {
+      display: none;
+    }
+
+    &[data-now] {
+      width: fit-content;
+      margin-left: -10px;
+      padding: 10px 24px 10px 66px;
+      border: 4px solid $ink;
+      border-radius: 34px;
+      background: #fff;
+
+      &::after {
+        left: 12px;
+        top: 50%;
+        margin-top: -12px;
+        border-color: #fff;
+        outline: 4px solid $ink;
+        background: var(--main);
+        outline-offset: -4px;
+        width: 18px;
+        height: 18px;
+        border-width: 3px;
+      }
+    }
+  }
+
+  &[data-start='study']::before {
+    background: #1c7ed6;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 12.5px;
+    top: 0;
+    width: 11px;
+    height: 50px;
+    background: var(--main);
+  }
+}
+
+@keyframes metroStop {
+  from {
+    opacity: 0;
+    transform: translateX(26px);
+  }
+}
+
+@keyframes metroLine {
+  from {
+    transform: scaleY(0);
+  }
+}
+// As long as the line, so that moving it by its own length takes the train to the end.
+.track {
+  position: absolute;
+  z-index: 2;
+  left: 3px;
+  top: 0;
+  bottom: 74px;
+  width: 30px;
+  pointer-events: none;
+
+  i {
+    position: absolute;
+    inset: 0;
+    animation: metroTrain 9s cubic-bezier(0.5, 0, 0.4, 1) 1.4s infinite both;
+  }
+
+  svg {
+    display: block;
+    margin-top: -46px;
+  }
+}
+
+@keyframes metroTrain {
+  0% {
+    transform: translateY(0);
+  }
+
+  78% {
+    transform: translateY(100%);
+    opacity: 1;
+  }
+
+  88%,
+  100% {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+}
+
+.branch {
+  position: relative;
+  list-style: none;
+  display: flex;
+  margin: 14px 0 22px;
+  padding: 0;
+
+  li {
+    position: relative;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 32px 10px 0 0;
+    animation: metroStop 0.6s $ease calc(1s + var(--i) * 0.16s) backwards;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 7px;
+      height: 9px;
+      background: #19a463;
+    }
+
+    &:first-child::before {
+      border-radius: 9px 0 0 9px;
+    }
+
+    &:last-child::before {
+      border-radius: 0 9px 9px 0;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      top: 0;
+      box-sizing: border-box;
+      width: 24px;
+      height: 24px;
+      border: 4px solid $ink;
+      border-radius: 50%;
+      background: #fff;
+    }
+  }
+
+  strong {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    font-size: 14px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+}
+
+.exit {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 20px 24px;
+
+  @container (min-width: 860px) {
+    grid-area: exit;
+    max-width: none;
+    background: $ink;
+    color: #fff;
+    padding: 0 24px 44px;
+
+    > * {
+      max-width: 392px;
+      margin-inline: auto;
+    }
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.action {
+  @include focus(var(--main));
+  flex: 1 1 58px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 13px 2px 10px;
+  border-radius: var(--k-radius);
+  background: $ink;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: transform 0.3s $ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+
+  @container (min-width: 860px) {
+    background: #2b2f3a;
+  }
+}
+
+.actions {
+  @include viewer-buttons(var(--sign), #15171c, var(--tp-radius, 14px));
+}
+
+.still .track {
+  display: none;
+}
+@include calm;
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    display: none;
+  }
+}

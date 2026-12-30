@@ -47,11 +47,20 @@ $sidebar-collapsed: 80px;
   z-index: 55;
   background: rgba(48, 36, 61, 0.38);
   backdrop-filter: blur(2px);
-  animation: fade 0.2s ease;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s $ease,
+    visibility 0.3s;
 
   @include up($bp-md) {
     display: none;
   }
+}
+
+.scrimOpen {
+  opacity: 1;
+  visibility: visible;
 }
 
 .sidebarHeader {
@@ -144,10 +153,15 @@ $sidebar-collapsed: 80px;
 }
 
 .nav {
+  @include sliding-pill($purple-light, $radius-md);
   display: flex;
   flex-direction: column;
   gap: 4px;
   flex: 1;
+
+  &[data-pill] .active {
+    background: none;
+  }
 }
 
 .navLink {
@@ -175,7 +189,9 @@ $sidebar-collapsed: 80px;
     width: 19px;
     height: 19px;
     color: $purple-muted;
-    transition: color $dur-fast $ease;
+    transition:
+      color $dur-fast $ease,
+      transform $dur $ease;
   }
 
   &:hover {
@@ -184,6 +200,7 @@ $sidebar-collapsed: 80px;
 
     svg {
       color: $purple-royal;
+      transform: scale(1.1);
     }
   }
 
@@ -438,17 +455,24 @@ $sidebar-collapsed: 80px;
 }
 
 .content {
+  // In front of the photos.
+  position: relative;
   padding: 28px 28px 64px;
   max-width: 1320px;
-  animation: q-fade-up 0.35s $ease;
 
   @include down($bp-sm) {
     padding: 20px 16px 48px;
   }
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
+// Every block of a page appears softly by itself, whether the page changed or its data has just arrived.
+// `:where()` makes this the weakest rule, so grids can let their cards appear one by one instead.
+:where(.content) > :where(*) {
+  @include enter(0.15s);
+}
+
+@for $n from 1 through 3 {
+  :where(.content) > :where(:nth-child(#{$n})) {
+    animation-delay: 0.05s * ($n - 1);
   }
 }

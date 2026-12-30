@@ -7,7 +7,7 @@ import { paiseToRupees, rupeesToPaise } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
 import { TextArea, TextField } from '../../components/ui/Field'
 import { Alert, EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
-import { Modal, Toggle } from '../../components/ui/Surface'
+import { Modal, Toggle, WhileOpen } from '../../components/ui/Surface'
 import { ConfirmDialog, ImageUploader } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
 import { BusinessServiceCard } from '../../components/business/catalog/BusinessServiceCard'
@@ -120,6 +120,7 @@ export default function ServicesPage() {
         </div>
       ) : !services.data?.length ? (
         <EmptyState
+          first
           icon={<Wrench />}
           title="No services yet"
           description="For example: Haircut, Custom bouquets, Phone screen repair or Home delivery setup."
@@ -144,21 +145,23 @@ export default function ServicesPage() {
         </div>
       )}
 
-      {editing && (
-        <ServiceModal
-          businessId={business.id}
-          service={editing === 'new' ? null : editing}
-          onSaved={(s) => {
-            replace(s)
-            setEditing(null)
-          }}
-          onImageChanged={(s) => {
-            replace(s)
-            setEditing(s)
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      <WhileOpen>
+        {editing && (
+          <ServiceModal
+            businessId={business.id}
+            service={editing === 'new' ? null : editing}
+            onSaved={(s) => {
+              replace(s)
+              setEditing(null)
+            }}
+            onImageChanged={(s) => {
+              replace(s)
+              setEditing(s)
+            }}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </WhileOpen>
 
       <ConfirmDialog open={!!toDelete} title="Delete service?" confirmLabel="Delete" busy={deleting} onConfirm={confirmDelete} onClose={() => setToDelete(null)}>
         <p>

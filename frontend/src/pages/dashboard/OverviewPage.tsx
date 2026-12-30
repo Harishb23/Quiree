@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Copy, CreditCard, Crown, Download, ExternalLink, Eye, Layers, Palette, Plus, QrCode, Share2, ShieldCheck, UserRound, Zap } from 'lucide-react'
 import { ProfileAnalytics } from '../../components/analytics/ProfileAnalytics'
-import { formatDate } from '../../lib/format'
+import { celebrate } from '../../lib/celebrate'
+import { formatDate, percent } from '../../lib/format'
 import { dashboardApi, modesApi, qrApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
@@ -11,7 +12,10 @@ import { useQrImage } from '../../hooks/useQrImage'
 import { copyToClipboard, downloadBlob, shareLink } from '../../lib/share'
 import { modeTypes } from '../../lib/modeTypes'
 import { Button } from '../../components/ui/Button'
-import { Badge, EmptyState, ErrorState, PageLoader, Spinner } from '../../components/ui/Feedback'
+import { CountUp } from '../../components/ui/CountUp'
+import { Meter } from '../../components/ui/Meter'
+import { Badge, EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
+import { PageSkeleton, SkeletonRows } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard, Toggle } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import type { ModeSummary } from '../../types/api'
@@ -25,7 +29,7 @@ export default function OverviewPage() {
   const qr = useQrImage(360)
   const [busyId, setBusyId] = useState<string | null>(null)
 
-  if (overview.loading && !overview.data) return <PageLoader label="Loading your dashboard…" />
+  if (overview.loading && !overview.data) return <PageSkeleton shape="dashboard" label="Loading your dashboard…" />
   if (overview.error || !overview.data) return <ErrorState message={overview.error ?? 'Unknown error'} onRetry={overview.reload} />
 
   const o = overview.data
@@ -38,6 +42,7 @@ export default function OverviewPage() {
       modes.setData((prev) => (prev ?? []).map((m) => (m.id === updated.id ? updated : m)))
       void overview.reload()
       toast.success(`${mode.modeName} is now ${value ? 'visible to viewers' : 'hidden'}.`)
+      if (value) celebrate()
     } catch (e) {
       toast.error(getErrorMessage(e))
     } finally {
@@ -77,7 +82,9 @@ export default function OverviewPage() {
           <span className={styles.statIcon}>
             <Layers />
           </span>
-          <strong>{o.totalModes}</strong>
+          <strong>
+            <CountUp value={o.totalModes} />
+          </strong>
           <span>Profile Modes · {o.publishedModes} published</span>
         </div>
         <div className={styles.stat}>
@@ -161,7 +168,7 @@ export default function OverviewPage() {
               ) : qr.error ? (
                 <span className={styles.muted}>QR unavailable</span>
               ) : (
-                <Spinner />
+                <Skeleton width={150} height={150} />
               )}
             </div>
             <div style={{ flex: 1, minWidth: 200, display: 'grid', gap: 10 }}>
@@ -202,11 +209,12 @@ export default function OverviewPage() {
             }
           />
           {modes.loading && !modes.data ? (
-            <Spinner />
+            <SkeletonRows count={3} />
           ) : modes.error ? (
             <ErrorState message={modes.error} onRetry={modes.reload} />
           ) : !modes.data?.length ? (
             <EmptyState
+              first
               icon={<Layers />}
               title="No profile modes yet"
               description="Create your first professional identity — e.g. Software Developer or HR Manager."
@@ -250,11 +258,9 @@ export default function OverviewPage() {
         <CardHeader
           title="Profile completion"
           subtitle="Complete profiles get saved and shared more often."
-          action={<strong className={styles.progressValue}>{o.profileCompletion}%</strong>}
+          action={<strong className={styles.progressValue}><CountUp value={o.profileCompletion} format={percent} /></strong>}
         />
-        <div className={styles.progressTrack}>
-          <div className={styles.progressBar} style={{ width: `${o.profileCompletion}%` }} />
-        </div>
+        <Meter percent={o.profileCompletion} />
         {o.profileCompletion < 100 && (
           <p className={styles.muted} style={{ marginTop: 12 }}>
             Add your photo, contact details, summary and social links in <Link to="/dashboard/profile">My Profile</Link>.

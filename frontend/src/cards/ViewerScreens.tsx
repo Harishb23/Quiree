@@ -9,13 +9,13 @@ import { LogoMark } from '../components/ui/Logo'
 import { config } from '../config'
 import styles from './ViewerScreens.module.scss'
 
-function Avatar({ name, photoUrl }: { name: string; photoUrl: string | null }) {
+function Avatar({ name, photoUrl, opening }: { name: string; photoUrl: string | null; opening?: boolean }) {
   const [failed, setFailed] = useState(false)
   const src = assetUrl(photoUrl)
   return src && !failed ? (
-    <img className={styles.avatar} src={src} alt={name} onError={() => setFailed(true)} referrerPolicy="no-referrer" />
+    <img data-opening-face={opening || undefined} className={styles.avatar} src={src} alt={name} onError={() => setFailed(true)} referrerPolicy="no-referrer" />
   ) : (
-    <span className={[styles.avatar, styles.avatarFallback].join(' ')} role="img" aria-label={name}>
+    <span data-opening-face={opening || undefined} className={[styles.avatar, styles.avatarFallback].join(' ')} role="img" aria-label={name}>
       {initials(name) || '?'}
     </span>
   )
@@ -53,7 +53,7 @@ export function ModeChooserScreen({
           <LogoMark size={28} />
           <span>{config.appName}</span>
         </div>
-        <Avatar name={profile.fullName} photoUrl={profile.photoUrl} />
+        <Avatar opening name={profile.fullName} photoUrl={profile.photoUrl} />
         <h1 className={styles.name}>{profile.fullName}</h1>
         <p className={styles.tagline}>{tagline}</p>
 

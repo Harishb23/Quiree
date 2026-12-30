@@ -2,6 +2,7 @@ import { Check, Crown, Gem, Sparkles } from 'lucide-react'
 import type { Plan, PlanTier } from '../../types/api'
 import { formatMoney } from '../../lib/format'
 import { Button } from '../ui/Button'
+import { RollingText } from '../ui/RollingText'
 import { TIER_TAGLINE, charge, planInterval } from './plans'
 import styles from './Subscription.module.scss'
 
@@ -44,7 +45,9 @@ export function SubscriptionPlanCard({
           <strong>₹0</strong>
         ) : (
           <>
-            <strong>{formatMoney(price, plan.currency)}</strong>
+            <strong>
+              <RollingText value={formatMoney(price, plan.currency)} down={interval !== 'Yearly'} />
+            </strong>
             <span>/{interval === 'Yearly' ? 'year' : 'month'}</span>
           </>
         )}

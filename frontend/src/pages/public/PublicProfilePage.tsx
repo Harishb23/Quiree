@@ -5,18 +5,25 @@ import { ArrowLeft, Download, Share2, Smartphone, UserX } from 'lucide-react'
 import { publicApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { config } from '../../config'
+import { useProfileTurn } from '../../hooks/useProfileTurn'
+import { useSlidingPill } from '../../hooks/useSlidingPill'
 import { resolveViewerModes, viewerPreference } from '../../lib/viewerPreference'
 import { useInstallPrompt, usePublicProfilePwa } from '../../lib/pwa'
+import { hideScanScene, openScanScene, showScanScene } from '../../lib/scanScene'
 import { shareLink } from '../../lib/share'
+import { assetUrl } from '../../lib/url'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, PageLoader } from '../../components/ui/Feedback'
 import { InstallHelpModal } from '../../components/pwa/InstallHelpModal'
 import { useToast } from '../../components/ui/Toast'
-import { TemplateRenderer, isFullPageTemplate } from '../../templates'
+import { TemplateRenderer, getTemplate, isFullPageTemplate, preloadTemplate } from '../../templates'
+import { RemainingSections } from '../../templates/kit/RemainingSections'
 import { ProfileCard } from '../../cards/ProfileCard'
+import { ProfileIntro } from '../../cards/ProfileIntro'
 import { getCardTheme } from '../../cards/cardThemes'
 import { ContactSavedScreen, ModeChooserScreen } from '../../cards/ViewerScreens'
 import type { PublicMode, PublicProfile } from '../../types/api'
+import { PhotoWall } from '../../components/ui/PhotoWall'
 import styles from './PublicProfilePage.module.scss'
 
 type LoadState =
@@ -24,6 +31,12 @@ type LoadState =
   | { status: 'notFound' }
   | { status: 'error'; message: string }
   | { status: 'ready'; profile: PublicProfile }
+
+/** Who the opening scene introduces. */
+function ownerOf(profile: PublicProfile) {
+  const mode = profile.modes.find((m) => m.id === profile.defaultModeId) ?? profile.modes[0]
+  return { name: profile.fullName, line: mode?.designation, photoUrl: assetUrl(profile.photoUrl) }
+}
 
 export default function PublicProfilePage() {
   const { slug = '' } = useParams()
@@ -33,11 +46,17 @@ export default function PublicProfilePage() {
   useEffect(() => {
     let cancelled = false
     setState({ status: 'loading' })
+    showScanScene()
     publicApi
       .get(slug)
-      .then((profile) => !cancelled && setState({ status: 'ready', profile }))
+      .then(async (profile) => {
+        if (profile.modes.length) await openScanScene(ownerOf(profile), () => !cancelled)
+        else hideScanScene()
+        if (!cancelled) setState({ status: 'ready', profile })
+      })
       .catch((e) => {
         if (cancelled) return
+        hideScanScene()
         if (axios.isAxiosError(e) && e.response?.status === 404) setState({ status: 'notFound' })
         else setState({ status: 'error', message: getErrorMessage(e) })
       })
@@ -45,6 +64,9 @@ export default function PublicProfilePage() {
       cancelled = true
     }
   }, [slug, reloadKey])
+
+  // Leaving the page while the scene still plays.
+  useEffect(() => hideScanScene, [])
 
   if (state.status === 'loading')
     return (
@@ -71,7 +93,8 @@ export default function PublicProfilePage() {
 type Screen = 'choose' | 'profile' | 'saved' | 'resume'
 
 /**
- * Scan flow: (1) QR opens the permanent URL → (2) choose a profile mode → (3) profile card → (4) contact saved.
+ * Scan flow: (1) QR opens the permanent URL → (2) choose a profile mode → (3) short introduction →
+ * (4) full profile, only after "View Full Profile" → (5) contact saved.
  * Step 2 is shown only when the owner has more than one published mode and allows viewers to choose.
  * Returning viewers on the same browser skip step 2 and land on the mode(s) they picked before.
  */
@@ -116,7 +139,10 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
   const [selection, setSelection] = useState<string[]>(initial.modeIds)
   const [activeId, setActiveId] = useState(initial.modeIds[0]!)
   const [screen, setScreen] = useState<Screen>(canChoose && initial.source !== 'saved' ? 'choose' : 'profile')
+  const { full, open, close } = useProfileTurn()
+  const [openedMode, setOpenedMode] = useState<string | null>(null)
   const [installHelp, setInstallHelp] = useState(false)
+  const modeRow = useSlidingPill<HTMLDivElement>()
   const { support, promptInstall } = useInstallPrompt()
 
   const visibleModes = profile.modes.filter((m) => selection.includes(m.id))
@@ -161,8 +187,11 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
   }
 
   useEffect(() => {
-    window.scrollTo({ top: 0 })
-  }, [screen, activeId])
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [screen, activeId, full])
+
+  // The design is fetched while the introduction is read, so that it opens at once.
+  useEffect(() => preloadTemplate(mode.templateKey), [mode.templateKey])
 
   /** An explicit viewer choice is remembered in this browser (Local Storage). */
   function choose(modeIds: string[]) {
@@ -222,13 +251,14 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
 
   if (screen === 'resume') {
     return (
-      <div className={styles.viewer} onClickCapture={onTrackClick}>
+      <div key="resume" className={styles.viewer} onClickCapture={onTrackClick}>
         <header className={styles.bar}>
           <button type="button" className={styles.backBtn} onClick={() => setScreen('profile')}>
             <ArrowLeft /> Back to card
           </button>
         </header>
         <TemplateRenderer
+          key={mode.id}
           templateKey={mode.templateKey}
           fullName={profile.fullName}
           photoUrl={profile.photoUrl}
@@ -255,6 +285,58 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
     )
   }
 
+  if (!full) {
+    return (
+      <div key="intro" className={styles.introPage}>
+        <ProfileIntro
+          profile={profile}
+          mode={mode}
+          modes={visibleModes}
+          onPickMode={setActiveId}
+          onChangeMode={canChoose ? () => setScreen('choose') : undefined}
+          onAddToHome={support !== 'installed' ? onInstall : undefined}
+          onOpen={(button) => {
+            setOpenedMode(mode.id)
+            open(button)
+          }}
+        />
+        <p className={styles.powered}>
+          Powered by <Link to="/">{config.appName}</Link>
+        </p>
+        {installModal}
+      </div>
+    )
+  }
+
+  const fullBar = (
+    <header className={[styles.fullBar, (isFullPageTemplate(mode.templateKey) ? getTemplate(mode.templateKey).dark : dark) && styles.fullBarDark].filter(Boolean).join(' ')}>
+      <button type="button" className={styles.introBtn} onClick={close} aria-label="Back to introduction">
+        <ArrowLeft aria-hidden /> <span>Intro</span>
+      </button>
+      {(visibleModes.length > 1 || (canChoose && isFullPageTemplate(mode.templateKey))) && (
+        <div ref={modeRow} className={styles.fullTabs} role="tablist" aria-label="Profile modes">
+          {visibleModes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="tab"
+              aria-selected={m.id === mode.id}
+              className={[styles.tab, m.id === mode.id && styles.tabActive].filter(Boolean).join(' ')}
+              onClick={() => setActiveId(m.id)}
+            >
+              {m.modeName}
+            </button>
+          ))}
+          {canChoose && (
+            <button type="button" className={styles.tab} onClick={() => setScreen('choose')}>
+              Change
+            </button>
+          )}
+        </div>
+      )}
+    </header>
+  )
+
   const viewerActions = (
     <>
       <Button href={vcardHref} download icon={<Download />} onClick={() => setScreen('saved')}>
@@ -274,29 +356,10 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
   // Full-page templates ARE the landing page: the design renders straight away with the viewer actions inside.
   if (isFullPageTemplate(mode.templateKey)) {
     return (
-      <div className={styles.fullPage} onClickCapture={onTrackClick}>
-        {(visibleModes.length > 1 || canChoose) && (
-          <div className={styles.modeBar} role="tablist" aria-label="Profile modes">
-            {visibleModes.map((m) => (
-              <button
-                key={m.id}
-                type="button"
-                role="tab"
-                aria-selected={m.id === mode.id}
-                className={[styles.tab, m.id === mode.id && styles.tabActive].filter(Boolean).join(' ')}
-                onClick={() => setActiveId(m.id)}
-              >
-                {m.modeName}
-              </button>
-            ))}
-            {canChoose && (
-              <button type="button" className={styles.tab} onClick={() => setScreen('choose')}>
-                Change
-              </button>
-            )}
-          </div>
-        )}
+      <div key="page" className={styles.fullPage} data-opened={openedMode === mode.id || undefined} onClickCapture={onTrackClick}>
+        {fullBar}
         <TemplateRenderer
+          key={mode.id}
           templateKey={mode.templateKey}
           fullName={profile.fullName}
           photoUrl={profile.photoUrl}
@@ -304,6 +367,7 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
           mode={mode}
           actions={viewerActions}
         />
+        <RemainingSections key={`more-${mode.id}`} fullName={profile.fullName} photoUrl={profile.photoUrl} permanentUrl={profile.permanentUrl} mode={mode} />
         <footer className={styles.footerLight}>
           <span>
             Powered by <Link to="/">{config.appName}</Link>
@@ -316,25 +380,10 @@ export function ProfileViewer({ profile, preview = false }: { profile: PublicPro
   }
 
   return (
-    <div className={[styles.stage, dark && styles.stageDark].filter(Boolean).join(' ')} onClickCapture={onTrackClick}>
-      {visibleModes.length > 1 && (
-        <div className={styles.tabs} role="tablist" aria-label="Selected modes">
-          {visibleModes.map((m) => (
-            <button
-              key={m.id}
-              type="button"
-              role="tab"
-              aria-selected={m.id === mode.id}
-              className={[styles.tab, m.id === mode.id && styles.tabActive].filter(Boolean).join(' ')}
-              onClick={() => setActiveId(m.id)}
-            >
-              {m.modeName}
-            </button>
-          ))}
-        </div>
-      )}
-
+    <div key="card" className={[styles.stage, dark && styles.stageDark].filter(Boolean).join(' ')} data-opened={openedMode === mode.id || undefined} onClickCapture={onTrackClick}>
+      {fullBar}
       <ProfileCard
+        key={mode.id}
         fullName={profile.fullName}
         photoUrl={profile.photoUrl}
         permanentUrl={profile.permanentUrl}
@@ -363,6 +412,7 @@ function ProfileUnavailable({ title, text }: { title: string; text: string }) {
   return (
     <div className={`${styles.page} app-bg`}>
       <div className={styles.center}>
+        <PhotoWall variant="message" />
         <div className={styles.unavailable}>
           <UserX />
           <h1>{title}</h1>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Expand, IdCard, Monitor, ScrollText, Smartphone, Tablet, type LucideIcon } from 'lucide-react'
 import { DeviceFrame } from '../../../components/preview/DeviceFrame'
+import { useSlidingPill } from '../../../hooks/useSlidingPill'
 import { ProfileCard } from '../../../cards/ProfileCard'
 import { TemplateRenderer } from '../../../templates'
 import type { PublicMode, PublicProfile } from '../../../types/api'
@@ -55,13 +56,15 @@ export function LivePreviewPanel({
   const [device, setDevice] = useState<Device>('mobile')
   const [view, setView] = useState<View>('card')
   const spec = DEVICES[device]
+  const deviceRow = useSlidingPill<HTMLDivElement>()
+  const viewRow = useSlidingPill<HTMLDivElement>()
   const { ref, scale } = useFitScale(spec.width, spec.height)
 
   return (
     <aside className={styles.panel} aria-label="Live preview">
       <div className={styles.head}>
         <span className={styles.title}>Live preview</span>
-        <div className={styles.segment} role="radiogroup" aria-label="Preview device">
+        <div ref={deviceRow} className={styles.segment} role="radiogroup" aria-label="Preview device">
           {(Object.keys(DEVICES) as Device[]).map((key) => {
             const { label, icon: Icon } = DEVICES[key]
             return (
@@ -112,7 +115,7 @@ export function LivePreviewPanel({
       </div>
 
       <div className={styles.foot}>
-        <div className={styles.segment} role="radiogroup" aria-label="Preview screen">
+        <div ref={viewRow} className={styles.segment} role="radiogroup" aria-label="Preview screen">
           {VIEWS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}

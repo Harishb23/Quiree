@@ -1,6 +1,7 @@
 import { Mail } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { company } from '../../content/siteContent'
+import { PageHero } from './PageHero'
 import styles from './Marketing.module.scss'
 
 const titles = {
@@ -16,11 +17,11 @@ export default function LegalPage({ kind }: { kind: keyof typeof titles }) {
   const title = titles[kind]
   return (
     <>
-      <header className={styles.pageHero}>
+      <PageHero shift={8}>
         <span className={styles.eyebrow}>Legal</span>
         <h1>{title}</h1>
         <p>Our {title.toLowerCase()} is being finalised and will be published on this page.</p>
-      </header>
+      </PageHero>
       <section className={`${styles.section} ${styles.narrow}`} aria-label={title}>
         <div className={styles.note}>
           If you have any questions in the meantime, please contact us at{' '}

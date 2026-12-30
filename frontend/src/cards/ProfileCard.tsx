@@ -60,6 +60,8 @@ interface QuickAction {
   external?: boolean
 }
 
+const CONTACT_LABEL = { email: 'Email', phone: 'Phone', location: 'Location', website: 'Website' }
+
 function whatsappHref(mode: PublicMode, phone: string | null): string | undefined {
   const link = mode.socialLinks.find((l) => l.platform === 'WhatsApp')?.url
   if (link && /^https?:\/\//i.test(link)) return link
@@ -253,6 +255,7 @@ export function ProfileCard(props: ProfileCardProps) {
                     {w.title} – {w.company}
                   </strong>
                   {w.dateRange && <span className={styles.meta}>{w.dateRange}</span>}
+                  {!compact && w.description && <p className={styles.text}>{w.description}</p>}
                   {w.bullets.length > 0 && (
                     <ul className={styles.subBullets}>
                       {w.bullets.map((b) => (
@@ -276,6 +279,7 @@ export function ProfileCard(props: ProfileCardProps) {
                       <FolderKanban />
                     </span>
                     <strong>{p.title}</strong>
+                    {!compact && p.description && <span className={styles.meta}>{p.description}</span>}
                     {p.outcome && <span className={styles.meta}>{p.outcome}</span>}
                   </ProjectLink>
                 ))}
@@ -301,6 +305,7 @@ export function ProfileCard(props: ProfileCardProps) {
                 {d.projects.map((p, i) => (
                   <li key={i}>
                     <ProjectLink href={p.href}>{p.title}</ProjectLink>
+                    {!compact && p.description && <span className={styles.meta}> — {p.description}</span>}
                     {p.outcome && <span className={styles.meta}> — {p.outcome}</span>}
                   </li>
                 ))}
@@ -358,6 +363,26 @@ export function ProfileCard(props: ProfileCardProps) {
             <p className={styles.text}>{c.content}</p>
           </Section>
         ))}
+
+        {/* The other two heroes already show the contact details written out. */}
+        {!compact && theme.hero !== 'classic' && theme.hero !== 'split' && d.contact.length > 0 && (
+          <Section icon={<Phone />} title="Contact Information">
+            <ul className={styles.plainList}>
+              {d.contact.map((c) => (
+                <li key={c.kind}>
+                  <span className={styles.meta}>{CONTACT_LABEL[c.kind]}</span>
+                  {c.href ? (
+                    <a href={c.href} data-action={c.kind} className={styles.link} {...(c.kind === 'website' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+                      {c.value}
+                    </a>
+                  ) : (
+                    <span>{c.value}</span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </Section>
+        )}
 
         {d.details.some((x) => x.href) && (
           <Section icon={<Globe />} title="Links">

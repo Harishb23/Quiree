@@ -120,7 +120,7 @@ export default function ExecutiveElite(props: TemplateProps) {
                     {w.description && <p className={s.desc}>{w.description}</p>}
                     {w.bullets.length > 0 && (
                       <ul>
-                        {w.bullets.slice(0, 4).map((b, j) => (
+                        {w.bullets.slice(0, props.compact ? 4 : undefined).map((b, j) => (
                           <li key={j}>{b}</li>
                         ))}
                       </ul>

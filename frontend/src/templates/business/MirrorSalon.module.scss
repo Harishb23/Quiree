@@ -1,0 +1,306 @@
+@use '../kit/kit' as *;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$serif: 'DM Serif Display', 'Playfair Display', Georgia, serif;
+
+.page {
+  @include page-base;
+  --b-ink: #4d1f2f;
+  --b-muted: #85505f;
+  --b-text: #6a3a49;
+  --b-line: #f1dcd7;
+  --b-card: #fff;
+  --b-head: #{$serif};
+  --b-radius: 22px;
+  background: linear-gradient(#f7d5d4, #fbeae4 620px);
+  color: #4d1f2f;
+  font-family: 'DM Sans', 'Inter', system-ui, sans-serif;
+  padding-bottom: 40px;
+
+  h2 {
+    font-size: 25px;
+    font-weight: 400;
+  }
+}
+
+.top {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 34px 18px 0;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template-columns: 0.85fr 1fr;
+    gap: 64px;
+    align-items: center;
+    max-width: 1080px;
+    padding: 60px 32px 10px;
+  }
+}
+
+.mirror {
+  position: relative;
+  width: min(66%, 260px);
+  aspect-ratio: 0.715;
+  margin: 0 auto;
+  padding: 20px;
+  border-radius: 130px 130px 24px 24px;
+  background: #fff;
+  box-shadow: 0 24px 50px rgba(163, 72, 90, 0.25);
+
+  i {
+    position: absolute;
+    width: 15px;
+    height: 15px;
+    margin: -7.5px;
+    border-radius: 50%;
+    background: #fff3c9;
+    box-shadow: 0 0 12px 5px #ffd77a;
+    animation: salonOn 0.5s ease-out calc(0.4s + var(--i) * 0.09s) backwards, salonGlow 3s ease-in-out calc(2.4s + var(--i) * 0.12s) infinite;
+  }
+
+  @container (min-width: 860px) {
+    width: min(100%, 400px);
+    padding: 28px;
+    border-radius: 210px 210px 30px 30px;
+
+    i {
+      width: 20px;
+      height: 20px;
+      margin: -10px;
+    }
+  }
+}
+
+@keyframes salonOn {
+  from {
+    background: #ead9d3;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes salonGlow {
+  50% {
+    opacity: 0.72;
+  }
+}
+
+.glass {
+  position: relative;
+  height: 100%;
+  border-radius: 110px 110px 12px 12px;
+  overflow: hidden;
+
+  > :first-child {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    animation: salonLight 1.8s ease-out 0.4s backwards;
+  }
+
+  > :last-child {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.4) 50%, transparent 60%);
+    transform: translateX(-100%);
+    animation: salonSheen 7s ease-in-out 2.4s infinite;
+  }
+
+  @container (min-width: 860px) {
+    border-radius: 182px 182px 14px 14px;
+  }
+}
+
+@keyframes salonLight {
+  from {
+    filter: brightness(0.45);
+  }
+}
+
+@keyframes salonSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+
+  30%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.info {
+  text-align: center;
+
+  h1 {
+    margin: 24px 0 0;
+    font: 400 clamp(30px, min(13cqi, calc(86cqi / (var(--n) * 0.52))), 68px) / 1 $serif;
+    overflow-wrap: anywhere;
+
+    @container (min-width: 860px) {
+      margin: 0;
+      font-size: clamp(38px, calc(42cqi / (var(--n) * 0.52)), 72px);
+    }
+  }
+}
+
+.place {
+  margin: 9px 0 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.state {
+  justify-content: center;
+  margin-top: 9px !important;
+}
+
+.card {
+  margin: 20px 0 14px;
+  padding: 6px 18px 10px;
+  border: 0;
+  border-radius: 26px;
+  background: #fff;
+  text-align: left;
+  min-width: 0;
+
+  legend {
+    float: left;
+    width: 100%;
+    padding: 12px 0 8px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  label {
+    clear: both;
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 5px 0;
+    border-top: 1px solid #f1dcd7;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    animation: salonRow 0.6s $ease calc(0.9s + var(--i) * 0.1s) backwards;
+  }
+
+  input {
+    position: absolute;
+    opacity: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  b {
+    white-space: nowrap;
+  }
+}
+
+@keyframes salonRow {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.tick {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.5px solid #d9b3b3;
+  border-radius: 50%;
+  color: transparent;
+  transition: background 0.25s, transform 0.3s $ease;
+
+  input:checked + & {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  input:focus-visible + & {
+    outline: 2px solid var(--brand);
+    outline-offset: 3px;
+  }
+}
+
+.what {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 13.5px;
+    color: #85505f;
+  }
+}
+
+p + .cta {
+  margin-top: 20px;
+}
+
+.cta {
+  @include focus(#4d1f2f);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--brand);
+  color: #fff;
+  font: 700 17px/1.2 'DM Sans', 'Inter', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quick {
+  display: flex;
+  margin-top: 18px;
+}
+
+.action {
+  @include focus(var(--brand));
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+
+  svg {
+    box-sizing: border-box;
+    width: 50px;
+    height: 50px;
+    padding: 14.5px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--brand);
+    transition: transform 0.3s $ease;
+  }
+
+  &:hover svg {
+    transform: translateY(-3px);
+  }
+}
+@include calm;
+
+@container (max-width: 359px) {
+  .action {
+    font-size: 11px;
+  }
+}

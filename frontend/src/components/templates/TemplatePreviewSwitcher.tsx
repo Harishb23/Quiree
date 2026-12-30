@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Monitor, Smartphone } from 'lucide-react'
+import { useSlidingPill } from '../../hooks/useSlidingPill'
 import { DeviceFrame } from '../preview/DeviceFrame'
 import styles from './Templates.module.scss'
 
@@ -26,6 +27,7 @@ export function TemplatePreviewSwitcher({
   title: string
 }) {
   const stageRef = useRef<HTMLDivElement>(null)
+  const segments = useSlidingPill<HTMLDivElement>()
   const [available, setAvailable] = useState(800)
   useEffect(() => {
     const el = stageRef.current
@@ -43,7 +45,7 @@ export function TemplatePreviewSwitcher({
   const scale = Math.min(1, (available - chrome) / size.width)
   return (
     <div className={styles.switcher}>
-      <div className={styles.segmented} role="tablist" aria-label="Preview device">
+      <div ref={segments} className={styles.segmented} role="tablist" aria-label="Preview device">
         <button type="button" role="tab" aria-selected={device === 'mobile'} className={device === 'mobile' ? styles.segOn : undefined} onClick={() => onDeviceChange('mobile')}>
           <Smartphone aria-hidden /> Mobile
         </button>

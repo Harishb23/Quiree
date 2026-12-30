@@ -41,7 +41,7 @@ export function Button(props: ButtonProps | LinkProps | AnchorProps) {
     <>
       {icon && <span className={styles.icon}>{icon}</span>}
       {children && <span>{children}</span>}
-      {iconRight && <span className={styles.icon}>{iconRight}</span>}
+      {iconRight && <span className={styles.iconRight}>{iconRight}</span>}
     </>
   )
 
@@ -81,11 +81,15 @@ export function Button(props: ButtonProps | LinkProps | AnchorProps) {
     type = 'button',
     ...rest
   } = props as ButtonProps
+  // The spinner stands in for an icon, or for the text when there is none: the button keeps its size.
+  const spinner = <span className={styles.spinner} aria-hidden />
+  const noIcon = !icon && !iconRight
   return (
     <button type={type} className={classes(props)} disabled={disabled || loading} aria-busy={loading} {...rest}>
-      {loading ? <span className={styles.spinner} aria-hidden /> : icon && <span className={styles.icon}>{icon}</span>}
-      {children && <span>{children}</span>}
-      {!loading && iconRight && <span className={styles.icon}>{iconRight}</span>}
+      {icon && <span className={styles.icon}>{loading ? spinner : icon}</span>}
+      {children && <span className={loading && noIcon ? styles.unseen : undefined}>{children}</span>}
+      {iconRight && <span className={styles.iconRight}>{loading && !icon ? spinner : iconRight}</span>}
+      {loading && noIcon && <span className={styles.centre}>{spinner}</span>}
     </button>
   )
 }

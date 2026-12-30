@@ -1,0 +1,1 @@
+import{r as f}from"./index-DB4fI-HX.js";import{w as s}from"./idle-5l31gAXl.js";const o=1500;function c(e){f.useEffect(()=>{var t;const{connection:r}=navigator;if(!(r!=null&&r.saveData||(t=r==null?void 0:r.effectiveType)!=null&&t.includes("2g")))return s(()=>e.forEach(a=>void a().catch(()=>{})),o)},[e])}export{c as u};

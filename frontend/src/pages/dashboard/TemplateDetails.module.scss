@@ -62,6 +62,7 @@
   font-weight: $fw-semibold;
 }
 .tabs {
+  @include sliding-pill(#fff, $radius-pill, $shadow-sm);
   display: flex;
   background: $bg-soft;
   padding: 4px;
@@ -80,6 +81,7 @@
     font-weight: $fw-semibold;
     color: $text-secondary;
     cursor: pointer;
+    transition: color $dur $ease;
     svg {
       width: 16px;
     }

@@ -36,7 +36,7 @@ const base = { fullName: 'Asha Verma', photoUrl: null, permanentUrl: 'https://qu
 const fullPage = templates.filter((t) => t.fullPage)
 
 describe('full-page template collection', () => {
-  it('has six free + four premium personal designs', () => {
+  it('has six free + twenty-five premium personal designs', () => {
     expect(fullPage.map((t) => t.key)).toEqual([
       'minimal-personal',
       'professional-profile',
@@ -48,6 +48,27 @@ describe('full-page template collection', () => {
       'creator-studio',
       'portfolio-pro',
       'luxury-personal',
+      'signature-card',
+      'story-profile',
+      'boarding-pass',
+      'cover-story',
+      'vinyl',
+      'night-sky',
+      'travel-journal',
+      'bento-board',
+      'blueprint',
+      'career-metro',
+      'hello-chat',
+      'movie-premiere',
+      'grand-timepiece',
+      'royal-card',
+      'sealed-letter',
+      'neon-nights',
+      'the-summit',
+      'player-one',
+      'through-the-lens',
+      'comic-hero',
+      'art-gallery',
     ])
   })
 })

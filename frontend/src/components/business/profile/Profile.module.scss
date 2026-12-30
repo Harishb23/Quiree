@@ -590,6 +590,7 @@
 // ===========================================================================
 
 .wizard {
+  animation-name: global(q-fade-in); // no movement: the buttons at the bottom are fixed to the screen on phones
   display: grid;
   gap: 20px;
   align-items: start;
@@ -658,8 +659,9 @@
   font-weight: $fw-semibold;
   text-align: left;
   transition:
-    border-color $dur-fast $ease,
-    background $dur-fast $ease;
+    border-color $dur $ease,
+    background $dur $ease,
+    color $dur $ease;
 
   &:disabled {
     cursor: default;
@@ -695,10 +697,22 @@
   background: $bg-soft;
   color: $text-secondary;
   font-size: $fs-sm;
+  transition:
+    background $dur-slow $ease,
+    color $dur-slow $ease;
 
   svg {
     width: 15px;
     height: 15px;
+    animation: done 0.45s $ease;
+  }
+}
+
+// The tick of a finished step
+@keyframes done {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-25deg);
   }
 }
 
@@ -772,6 +786,8 @@
 // ===========================================================================
 
 .listGrid {
+  animation: none; // the cards appear by themselves
+  @include enter-children;
   display: grid;
   gap: 18px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));

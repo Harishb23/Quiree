@@ -11,7 +11,7 @@ import { mailHref, telHref } from '../../lib/url'
 import { Button } from '../../components/ui/Button'
 import { Badge, EmptyState, ErrorState, Skeleton, Spinner } from '../../components/ui/Feedback'
 import { SelectField, TextArea, TextField } from '../../components/ui/Field'
-import { Modal } from '../../components/ui/Surface'
+import { Modal, WhileOpen } from '../../components/ui/Surface'
 import { FilterTabs, Pagination } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
 import { relativeTime } from '../../components/business/insights/insightsUtils'
@@ -144,7 +144,9 @@ function Enquiries() {
         </>
       )}
 
-      {openId && <EnquiryDetailModal businessId={business.id} enquiryId={openId} onClose={() => setOpen(null)} onUpdated={onUpdated} />}
+      <WhileOpen>
+        {openId && <EnquiryDetailModal businessId={business.id} enquiryId={openId} onClose={() => setOpen(null)} onUpdated={onUpdated} />}
+      </WhileOpen>
     </>
   )
 }

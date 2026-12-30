@@ -7,9 +7,10 @@ import { formatMoney } from '../../../lib/format'
 import { assetUrl } from '../../../lib/url'
 import type { PagedResult, ProductCategory, PublicProduct } from '../../../types/business'
 import { Button } from '../../ui/Button'
+import { FadeImg } from '../../ui/FadeImg'
 import { EmptyState, ErrorState, Skeleton } from '../../ui/Feedback'
 import { TextField } from '../../ui/Field'
-import { Modal } from '../../ui/Surface'
+import { Modal, WhileOpen } from '../../ui/Surface'
 import { Pagination } from '../../ui/Widgets'
 import styles from './Storefront.module.scss'
 
@@ -44,7 +45,7 @@ export function ProductCard({ product, onOpen }: { product: PublicProduct; onOpe
   return (
     <button type="button" className={styles.productCard} onClick={() => onOpen(product)}>
       <span className={styles.productImage}>
-        {image ? <img src={image} alt="" loading="lazy" decoding="async" /> : <Package aria-hidden />}
+        {image ? <FadeImg src={image} alt="" loading="lazy" decoding="async" /> : <Package aria-hidden />}
         {product.isFeatured && (
           <span className={styles.featuredTag}>
             <Sparkles aria-hidden /> Featured
@@ -72,18 +73,17 @@ export function ProductGrid({ products, layout, onOpen }: { products: PublicProd
 }
 
 /** Product detail with image carousel, prices, stock, attributes and an enquiry shortcut. */
-export function ProductModal({
-  product,
-  onClose,
-  onEnquire,
-}: {
-  product: PublicProduct | null
+export function ProductModal({ product, ...actions }: { product: PublicProduct | null } & ProductActions) {
+  return <WhileOpen>{product && <ProductDialog key={product.id} product={product} {...actions} />}</WhileOpen>
+}
+
+interface ProductActions {
   onClose: () => void
   onEnquire: (p: PublicProduct) => void
-}) {
+}
+
+function ProductDialog({ product, onClose, onEnquire }: { product: PublicProduct } & ProductActions) {
   const [index, setIndex] = useState(0)
-  useEffect(() => setIndex(0), [product?.id])
-  if (!product) return null
   const images = product.images.map((u) => assetUrl(u)).filter(Boolean) as string[]
   const go = (delta: number) => setIndex((i) => (i + delta + images.length) % images.length)
 
@@ -93,7 +93,7 @@ export function ProductModal({
         <div className={styles.carousel}>
           {images.length ? (
             <>
-              <img src={images[index]} alt={`${product.name} — image ${index + 1} of ${images.length}`} decoding="async" />
+              <FadeImg src={images[index]} alt={`${product.name} — image ${index + 1} of ${images.length}`} decoding="async" />
               {images.length > 1 && (
                 <>
                   <button type="button" className={[styles.carouselBtn, styles.carouselPrev].join(' ')} onClick={() => go(-1)} aria-label="Previous image">

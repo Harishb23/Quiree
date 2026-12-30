@@ -5,7 +5,8 @@ import { getErrorMessage, getFieldErrors } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import type { AdminTemplate, AdminTemplateRequest } from '../../types/admin'
 import { Button } from '../../components/ui/Button'
-import { Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { SelectField, TextArea, TextField } from '../../components/ui/Field'
 import { Modal, Toggle } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
@@ -35,7 +36,7 @@ export default function AdminTemplates() {
   const [saving, setSaving] = useState(false)
 
   if (list.error) return <ErrorState message={list.error} onRetry={list.reload} />
-  if (!list.data) return <PageLoader label="Loading templates…" />
+  if (!list.data) return <PageSkeleton shape="list" label="Loading templates…" header={false} />
   const items = list.data
 
   async function save() {

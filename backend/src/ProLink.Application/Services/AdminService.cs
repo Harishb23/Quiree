@@ -53,7 +53,14 @@ public sealed class AdminService(
         "corporate", "split-layout", "neon-tech", "elegant-white",
         "minimal-personal", "professional-profile", "basic-business", "social-profile", "simple-portfolio", "contact-card",
         "executive-elite", "creator-studio", "portfolio-pro", "luxury-personal",
-        "business-signature", "restaurant-pro", "corporate-enterprise"
+        "signature-card", "story-profile", "boarding-pass",
+        "cover-story", "vinyl", "night-sky", "travel-journal", "bento-board", "blueprint", "career-metro", "hello-chat",
+        "movie-premiere", "grand-timepiece", "royal-card", "sealed-letter", "neon-nights",
+        "the-summit", "player-one", "through-the-lens", "comic-hero", "art-gallery",
+        "business-signature", "restaurant-pro", "corporate-enterprise", "living-skyline",
+        "morning-bakery", "lookbook", "jewel-vault", "mirror-salon", "fresh-market", "care-clinic", "power-gym", "dream-home",
+        "silver-cloche", "in-bloom", "slow-brew", "grand-hotel", "brass-plate",
+        "open-road", "the-unboxing", "golden-invitation", "chalkboard", "still-water"
     ];
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;

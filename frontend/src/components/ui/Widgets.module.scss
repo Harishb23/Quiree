@@ -118,6 +118,7 @@
 }
 
 .banner {
+  width: 100%; // otherwise the least height makes it 360px wide, more than a phone has
   aspect-ratio: 3 / 1;
   min-height: 120px;
 }
@@ -216,6 +217,7 @@
 // ---------- Filter tabs ----------
 
 .tabs {
+  @include sliding-pill;
   display: flex;
   gap: 4px;
   padding: 4px;

@@ -299,6 +299,7 @@ export default function ProductsPage() {
           />
         ) : (
           <EmptyState
+            first
             icon={<Package />}
             title="No products yet"
             description="Add your first product with photos, price and details — it appears on your storefront straight away."

@@ -4,18 +4,25 @@ import { createPortal } from 'react-dom'
 const SRC_DOC =
   '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
   '<meta name="viewport" content="width=device-width, initial-scale=1" /></head>' +
-  '<body><div id="preview-root"></div></body></html>'
+  '<body><div id="preview-root" style="opacity:0;transition:opacity .25s ease"></div></body></html>'
 
 const CLONE_ATTR = 'data-preview-clone'
 
-/** Copies the app's stylesheets (incl. CSS modules and Vite HMR updates) into the iframe document. */
-function syncStyles(target: Document) {
-  target.head.querySelectorAll(`[${CLONE_ATTR}]`).forEach((n) => n.remove())
+/**
+ * Copies the app's stylesheets (incl. CSS modules and Vite HMR updates) into the iframe document. Done once they
+ * have all arrived; the copies from before stay until then, so the preview never shows itself unstyled.
+ */
+async function syncStyles(target: Document) {
+  const before = target.head.querySelectorAll(`[${CLONE_ATTR}]`)
+  const arriving: Promise<unknown>[] = []
   document.head.querySelectorAll('style, link[rel="stylesheet"]').forEach((node) => {
     const clone = node.cloneNode(true) as HTMLElement
     clone.setAttribute(CLONE_ATTR, '')
+    if (clone.tagName === 'LINK') arriving.push(new Promise((done) => (clone.onload = clone.onerror = done)))
     target.head.appendChild(clone)
   })
+  await Promise.all(arriving)
+  before.forEach((n) => n.remove())
 }
 
 /**
@@ -40,7 +47,8 @@ export function DeviceFrame({
   const onLoad = useCallback(() => {
     const doc = iframeRef.current?.contentDocument
     if (!doc) return
-    syncStyles(doc)
+    const root = doc.getElementById('preview-root')
+    void syncStyles(doc).then(() => root && (root.style.opacity = '1'))
     // Keep the preview inside the frame: links (tel:, mailto:, external) must not navigate it away.
     doc.addEventListener(
       'click',
@@ -50,7 +58,7 @@ export function DeviceFrame({
       true,
     )
     doc.addEventListener('submit', (e) => e.preventDefault(), true)
-    setMountNode(doc.getElementById('preview-root'))
+    setMountNode(root)
   }, [])
 
   // Re-copy styles whenever the app adds or hot-updates a stylesheet (lazy chunks, HMR).
@@ -60,7 +68,7 @@ export function DeviceFrame({
     let frame = 0
     const observer = new MutationObserver(() => {
       cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(() => syncStyles(doc))
+      frame = requestAnimationFrame(() => void syncStyles(doc))
     })
     observer.observe(document.head, { childList: true, subtree: true, characterData: true })
     return () => {

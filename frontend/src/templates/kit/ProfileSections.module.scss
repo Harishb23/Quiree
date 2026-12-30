@@ -1,0 +1,209 @@
+@use './kit' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 12px 20px 56px;
+  display: grid;
+  gap: 44px;
+}
+
+.section {
+  @include reveal(26px);
+
+  h2 {
+    margin: 0 0 16px;
+    font: var(--k-weight, 700) 22px/1.2 var(--k-head, inherit);
+    letter-spacing: -0.01em;
+  }
+}
+
+.about {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--k-muted);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.video {
+  @include video-frame(var(--k-radius, 16px));
+
+  &[data-video-link] {
+    background: var(--k-card);
+  }
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+
+  @container (min-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  li {
+    padding: 16px 18px;
+    border-radius: var(--k-radius, 16px);
+    border: 1px solid var(--k-line);
+    background: var(--k-card);
+    overflow-wrap: anywhere;
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.35;
+  }
+
+  a {
+    @include focus(var(--k-accent));
+    color: inherit;
+  }
+
+  span {
+    display: block;
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--k-accent);
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    white-space: pre-line;
+    line-height: 1.55;
+    color: var(--k-muted);
+  }
+}
+
+.chips {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  li {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--k-line);
+    background: var(--k-card);
+    font-size: 14px;
+  }
+}
+
+// The entries follow their section, one after the other.
+.list li,
+.chips li {
+  transition:
+    opacity 0.6s $ease,
+    transform 0.6s $ease;
+}
+
+[data-reveal='out'] .list li,
+[data-reveal='out'] .chips li {
+  opacity: 0;
+  transform: translateY(22px) scale(0.97);
+}
+
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+
+  a {
+    @include focus(var(--k-accent));
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    color: inherit;
+    border: 1px solid var(--k-line);
+    background: var(--k-card);
+    transition: transform 0.3s $ease;
+
+    &:hover {
+      transform: translateY(-4px);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list li,
+  .chips li,
+  .social a {
+    transition: none;
+  }
+
+  [data-reveal='out'] .list li,
+  [data-reveal='out'] .chips li {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.contact {
+  list-style: none;
+  margin: 0;
+  padding: 4px 18px;
+  border-radius: var(--k-radius, 16px);
+  border: 1px solid var(--k-line);
+  background: var(--k-card);
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 18px;
+    padding: 13px 0;
+    overflow-wrap: anywhere;
+
+    + li {
+      border-top: 1px solid var(--k-line);
+    }
+  }
+
+  span {
+    color: var(--k-muted);
+    font-size: 14px;
+  }
+
+  a {
+    @include focus(var(--k-accent));
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+// What a design leaves out, below it.
+.more {
+  container-type: inline-size;
+  padding-top: 40px;
+  font-family: var(--tp-font, 'Inter', system-ui, sans-serif);
+  --k-head: var(--tp-font, 'Inter', system-ui, sans-serif);
+  --k-card: #fff;
+  --k-line: rgba(30, 20, 50, 0.12);
+  --k-muted: #5d5768;
+  --k-accent: var(--tp-primary, #6b3fa0);
+  background: #f8f6fb;
+  color: #1f1a29;
+
+  &[data-tone='dark'] {
+    --k-card: rgba(255, 255, 255, 0.06);
+    --k-line: rgba(255, 255, 255, 0.14);
+    --k-muted: rgba(255, 255, 255, 0.74);
+    --k-accent: var(--tp-primary, #d4af5a);
+    background: #0c0c0d;
+    color: #fff;
+  }
+}

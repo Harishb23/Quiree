@@ -1,12 +1,13 @@
 import { adminApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
-import { EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import styles from './Admin.module.scss'
 
 export default function AdminAudit() {
   const { data, error, reload } = useAsync(() => adminApi.audit())
   if (error) return <ErrorState message={error} onRetry={reload} />
-  if (!data) return <PageLoader />
+  if (!data) return <PageSkeleton shape="list" header={false} />
   return (
     <section className={styles.panel}>
       <h2>Audit log</h2>

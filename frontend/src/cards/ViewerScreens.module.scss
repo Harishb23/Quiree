@@ -32,6 +32,7 @@
   color: $text-on-light;
   text-align: center;
   @include glass-light(0.72);
+  @include enter-children(0.045s, 8);
 
   @include up(500px) {
     min-height: auto;

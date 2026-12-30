@@ -1,0 +1,190 @@
+@use '../../styles/tokens' as *;
+
+.wall {
+  overflow: hidden;
+  pointer-events: none;
+  animation: wallIn 1.2s ease both;
+}
+
+.page,
+.message {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+// Over the full width of the window, whatever the width of the parent; soft at the top and the bottom.
+.hero,
+.sides {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw);
+  z-index: -1;
+  width: 100vw;
+  height: min(100%, 1250px);
+  mask-image: linear-gradient(transparent, #000 110px, #000 calc(100% - 130px), transparent);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.hero::after {
+  background: linear-gradient(
+    90deg,
+    rgba($bg-soft, 0.3),
+    rgba($bg-soft, 0.92) max(20%, calc(50% - 460px)),
+    rgba($bg-soft, 0.92) min(80%, calc(50% + 460px)),
+    rgba($bg-soft, 0.3)
+  );
+
+  @include down($bp-md) {
+    background: rgba($bg-soft, 0.84);
+  }
+}
+
+.sides::after {
+  background: linear-gradient(
+    90deg,
+    rgba($bg-secondary, 0.3),
+    rgba($bg-secondary, 0.94) max(14%, calc(50% - 600px)),
+    rgba($bg-secondary, 0.94) min(86%, calc(50% + 600px)),
+    rgba($bg-secondary, 0.3)
+  );
+
+  @include down($bp-md) {
+    background: rgba($bg-secondary, 0.9);
+  }
+}
+
+.band {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, rgba($purple-royal, 0.97) 20%, rgba($purple-royal, 0.72) 60%, rgba($purple-deep, 0.62));
+  }
+}
+
+.columns {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(6, max(170px, 19vw));
+  gap: clamp(10px, 1vw, 18px);
+  // A quarter of the height is above the middle: the page stays covered however far a column has moved.
+  transform: translate(-50%, -25%) rotate(-7deg);
+  transform-origin: 50% 25%;
+
+  @media (max-aspect-ratio: 1/1) {
+    grid-template-columns: repeat(3, 44vw);
+  }
+}
+
+.column {
+  display: grid;
+  animation: glide 90s linear infinite;
+
+  &:nth-child(even) {
+    animation-direction: reverse;
+  }
+
+  &:nth-child(3n) {
+    animation-duration: 115s;
+  }
+
+  @media (max-aspect-ratio: 1/1) {
+    &:nth-child(n + 4) {
+      display: none;
+    }
+
+    img {
+      aspect-ratio: 1;
+    }
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    // Part of the photo, so that both halves of the column are equally long.
+    margin-bottom: clamp(10px, 1vw, 18px);
+    object-fit: cover;
+    border-radius: 20px;
+    background: $purple-light-hover;
+  }
+}
+
+.message::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba($bg-soft, 0.55);
+}
+
+.floor {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 46vh;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, #000);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba($bg-soft, 0.66);
+  }
+}
+
+.hero .columns,
+.sides .columns,
+.floor .columns,
+.band .columns {
+  top: -130px;
+  transform: translateX(-50%) rotate(-7deg);
+  transform-origin: 50% 0;
+}
+
+.band .columns {
+  grid-template-columns: repeat(6, max(150px, 14vw));
+}
+
+.sides .column,
+.floor .column,
+.band .column {
+  animation: none;
+
+  // Otherwise the photos of all columns would stand in rows.
+  &:nth-child(even) {
+    margin-top: -110px;
+  }
+}
+
+@keyframes wallIn {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes glide {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@media print {
+  .wall {
+    display: none;
+  }
+}

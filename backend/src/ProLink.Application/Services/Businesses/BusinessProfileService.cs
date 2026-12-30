@@ -53,20 +53,20 @@ public sealed class BusinessProfileService(
 
     public async Task<BusinessDetailDto> CreateAsync(Guid userId, BusinessUpsertRequest request, CancellationToken ct = default)
     {
-        var owned = await businesses.CountOwnedAsync(userId, ct);
-        if (owned >= MaxBusinessesPerOwner)
-            throw new BusinessValidationException($"You can own up to {MaxBusinessesPerOwner} business profiles.");
-        // How many business profiles a plan allows is configured per plan (SubscriptionPlans.MaxBusinesses).
-        var entitlements = await subscriptions.GetEntitlementsAsync(userId, ct);
-        if (owned >= entitlements.MaxBusinesses)
-            throw new PlanLimitException(
-                $"Your {entitlements.PlanName} plan includes {entitlements.MaxBusinesses} business profile(s). Upgrade to the Business plan to add more.");
+        await EnsureCanAddBusinessAsync(userId, ct);
 
         var business = new Business { OwnerId = userId, Slug = await UniqueSlugAsync(request.Name, null, ct), QrCode = await UniqueQrCodeAsync(ct) };
         await ApplyAsync(business, request, ct);
         business.QrGeneratedAt = clock.GetUtcNow().UtcDateTime;
         businesses.Add(business);
-        await uow.SaveChangesAsync(ct);
+        await uow.SaveWithSlugAsync(
+            slugTaken: () => businesses.SlugExistsAsync(business.Slug, business.Id, ct),
+            useNextSlug: async () =>
+            {
+                // The other request may be this owner's own (a double click), so the limits are checked again.
+                await EnsureCanAddBusinessAsync(userId, ct);
+                business.Slug = await UniqueSlugAsync(request.Name, null, ct);
+            }, ct);
 
         var access = await businesses.GetAccessAsync(business.Id, userId, ct) ?? throw new NotFoundException();
         return await DetailAsync(access, ct);
@@ -205,6 +205,18 @@ public sealed class BusinessProfileService(
     }
 
     // ---------- Helpers ----------
+
+    private async Task EnsureCanAddBusinessAsync(Guid userId, CancellationToken ct)
+    {
+        var owned = await businesses.CountOwnedAsync(userId, ct);
+        if (owned >= MaxBusinessesPerOwner)
+            throw new BusinessValidationException($"You can own up to {MaxBusinessesPerOwner} business profiles.");
+        // How many business profiles a plan allows is configured per plan (SubscriptionPlans.MaxBusinesses).
+        var entitlements = await subscriptions.GetEntitlementsAsync(userId, ct);
+        if (owned >= entitlements.MaxBusinesses)
+            throw new PlanLimitException(
+                $"Your {entitlements.PlanName} plan includes {entitlements.MaxBusinesses} business profile(s). Upgrade to the Business plan to add more.");
+    }
 
     private static BusinessMemberDto Member(BusinessMember m) =>
         new(m.UserId, m.User?.Profile?.FullName ?? m.User?.Email ?? "", m.User?.Email ?? "", m.Role, false, m.CreatedAt);

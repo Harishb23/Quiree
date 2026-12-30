@@ -53,6 +53,11 @@ export function templateTier(t: Pick<TemplateInfo, 'requiredTier' | 'isPremium'>
   return t.requiredTier ?? (t.isPremium ? 'Pro' : 'Free')
 }
 
+/** Business accounts choose from the business designs, personal accounts from the personal ones that aren't made for a company. */
+export function suitsAccount(t: Pick<TemplateInfo, 'audience' | 'category'>, isBusiness: boolean): boolean {
+  return isBusiness ? t.audience === 'Business' : t.audience !== 'Business' && t.category !== 'business'
+}
+
 export function meetsTier(have: PlanTier, need: PlanTier): boolean {
   return TIER_RANK[have] >= TIER_RANK[need]
 }

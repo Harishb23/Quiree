@@ -2,7 +2,7 @@ import styles from './Subscription.module.scss'
 
 export function BillingToggle({ value, onChange, saving }: { value: 'Monthly' | 'Yearly'; onChange: (v: 'Monthly' | 'Yearly') => void; saving: number }) {
   return (
-    <div className={styles.toggle} role="radiogroup" aria-label="Billing period">
+    <div className={value === 'Yearly' ? `${styles.toggle} ${styles.toggleYearly}` : styles.toggle} role="radiogroup" aria-label="Billing period">
       {(['Monthly', 'Yearly'] as const).map((v) => (
         <button key={v} type="button" role="radio" aria-checked={value === v} className={value === v ? styles.toggleOn : undefined} onClick={() => onChange(v)}>
           {v}

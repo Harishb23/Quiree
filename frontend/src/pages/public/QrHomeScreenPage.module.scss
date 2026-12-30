@@ -16,6 +16,7 @@
 }
 
 .card {
+  @include enter;
   width: min(100%, 440px);
   text-align: center;
 
@@ -43,6 +44,7 @@
 }
 
 .actions {
+  @include enter(0.12s);
   display: grid;
   gap: 10px;
   justify-items: center;

@@ -7,7 +7,7 @@ import { OFFER_STATES, paiseToRupees, rupeesToPaise } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
 import { TextArea, TextField } from '../../components/ui/Field'
 import { Alert, EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
-import { Modal, Toggle } from '../../components/ui/Surface'
+import { Modal, Toggle, WhileOpen } from '../../components/ui/Surface'
 import { ConfirmDialog, FilterTabs, ImageUploader } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
 import { BusinessOfferCard } from '../../components/business/catalog/BusinessOfferCard'
@@ -154,6 +154,7 @@ export default function OffersPage() {
         </div>
       ) : !list.length ? (
         <EmptyState
+          first
           icon={<Tag />}
           title="No offers yet"
           description="Run a festive sale, a weekend discount or a launch promotion. Customers see live offers at the top of your storefront."
@@ -187,21 +188,23 @@ export default function OffersPage() {
         </>
       )}
 
-      {editing && (
-        <OfferModal
-          businessId={business.id}
-          offer={editing === 'new' ? null : editing}
-          onSaved={(o) => {
-            replace(o)
-            setEditing(null)
-          }}
-          onBannerChanged={(o) => {
-            replace(o)
-            setEditing(o)
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      <WhileOpen>
+        {editing && (
+          <OfferModal
+            businessId={business.id}
+            offer={editing === 'new' ? null : editing}
+            onSaved={(o) => {
+              replace(o)
+              setEditing(null)
+            }}
+            onBannerChanged={(o) => {
+              replace(o)
+              setEditing(o)
+            }}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </WhileOpen>
 
       <ConfirmDialog open={!!toDelete} title="Delete offer?" confirmLabel="Delete" busy={deleting} onConfirm={confirmDelete} onClose={() => setToDelete(null)}>
         <p>

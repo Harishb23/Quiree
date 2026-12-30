@@ -1,11 +1,17 @@
-import { Outlet } from 'react-router-dom'
 import { BadgeCheck, QrCode, Layers } from 'lucide-react'
 import { Logo } from '../components/ui/Logo'
+import { PhotoWall } from '../components/ui/PhotoWall'
+import { PageTransition } from '../components/ui/PageTransition'
+import { usePreload } from '../hooks/usePreload'
+import { fromAuth } from '../pages/nextPages'
 import styles from './AuthLayout.module.scss'
 
 export default function AuthLayout() {
+  usePreload(fromAuth)
   return (
     <div className={`${styles.page} app-bg`}>
+      <PhotoWall />
+      <span className={styles.veil} aria-hidden />
       <aside className={styles.brandPanel}>
         <Logo />
         <div className={styles.pitch}>
@@ -30,9 +36,7 @@ export default function AuthLayout() {
         <div className={styles.mobileLogo}>
           <Logo />
         </div>
-        <div className={styles.card}>
-          <Outlet />
-        </div>
+        <PageTransition className={styles.card} />
       </main>
     </div>
   )

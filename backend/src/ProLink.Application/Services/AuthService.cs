@@ -28,31 +28,14 @@ public sealed class AuthService(
     {
         var email = request.Email.Trim();
         var normalized = Normalize(email);
-        if (await users.GetByEmailAsync(normalized, ct) is not null)
-            throw new ConflictException("An account with this email already exists.");
-
-        string slug;
-        if (!string.IsNullOrWhiteSpace(request.Username))
-        {
-            slug = request.Username.Trim().ToLowerInvariant();
-            if (!SlugRules.IsValid(slug))
-                throw new BusinessValidationException(
-                    "Username must be 3-30 characters using lowercase letters, numbers and single hyphens.");
-            if (await users.SlugExistsAsync(slug, ct))
-                throw new ConflictException("This username is already taken.");
-        }
-        else
-        {
-            slug = await GenerateUniqueSlugAsync(request.FullName, ct);
-        }
+        var slug = await CheckAndPickSlugAsync(request, normalized, ct);
 
         var user = CreateUser(email, normalized, slug, request.FullName.Trim(), request.AccountType);
         user.PasswordHash = passwordHasher.HashPassword(user, request.Password);
         user.LastLoginAt = clock.GetUtcNow().UtcDateTime;
-        users.Add(user);
-        await uow.SaveChangesAsync(ct);
+        await SaveNewUserAsync(user, () => CheckAndPickSlugAsync(request, normalized, ct), ct);
 
-        logger.LogInformation("Registered {AccountType} user {UserId} with slug {Slug}", user.AccountType, user.Id, slug);
+        logger.LogInformation("Registered {AccountType} user {UserId} with slug {Slug}", user.AccountType, user.Id, user.PublicSlug);
         return BuildAuthResponse(user);
     }
 
@@ -84,6 +67,7 @@ public sealed class AuthService(
             throw new UnauthorizedAppException("Your Google email address is not verified.");
 
         var user = await users.GetByGoogleSubjectAsync(google.Subject, ct);
+        string? newUserName = null;
         if (user is null)
         {
             var normalized = Normalize(google.Email);
@@ -101,13 +85,14 @@ public sealed class AuthService(
                 user.GoogleSubject = google.Subject;
                 if (UrlRules.IsSafeHttpUrl(google.Picture ?? string.Empty))
                     user.Profile!.PhotoUrl = google.Picture;
-                users.Add(user);
+                newUserName = name;
             }
         }
 
         PromoteConfiguredAdmin(user);
         user.LastLoginAt = clock.GetUtcNow().UtcDateTime;
-        await uow.SaveChangesAsync(ct);
+        if (newUserName is null) await uow.SaveChangesAsync(ct);
+        else await SaveNewUserAsync(user, () => GenerateUniqueSlugAsync(newUserName, ct), ct);
 
         var withProfile = await users.GetWithProfileAsync(user.Id, ct) ?? user;
         return BuildAuthResponse(withProfile);
@@ -225,6 +210,39 @@ public sealed class AuthService(
     }
 
     private string BuildPermanentUrl(string slug) => $"{_app.PublicBaseUrl.TrimEnd('/')}/p/{slug}";
+
+    /// <summary>
+    /// Adds a new account. Another sign-up can take the slug between the check and the save; then
+    /// <paramref name="pickSlug"/> runs again and now sees the other account.
+    /// </summary>
+    private async Task SaveNewUserAsync(User user, Func<Task<string>> pickSlug, CancellationToken ct)
+    {
+        users.Add(user);
+        await uow.SaveWithSlugAsync(
+            slugTaken: () => users.SlugExistsAsync(user.PublicSlug, ct),
+            useNextSlug: async () =>
+            {
+                user.PublicSlug = await pickSlug();
+                user.PublicSettings!.PermanentUrl = BuildPermanentUrl(user.PublicSlug);
+            }, ct);
+    }
+
+    /// <summary>Checks that the email is new and returns the slug: the chosen username, or one made from the name.</summary>
+    private async Task<string> CheckAndPickSlugAsync(RegisterRequest request, string normalizedEmail, CancellationToken ct)
+    {
+        if (await users.GetByEmailAsync(normalizedEmail, ct) is not null)
+            throw new ConflictException("An account with this email already exists.");
+
+        if (string.IsNullOrWhiteSpace(request.Username)) return await GenerateUniqueSlugAsync(request.FullName, ct);
+
+        var slug = request.Username.Trim().ToLowerInvariant();
+        if (!SlugRules.IsValid(slug))
+            throw new BusinessValidationException(
+                "Username must be 3-30 characters using lowercase letters, numbers and single hyphens.");
+        if (await users.SlugExistsAsync(slug, ct))
+            throw new ConflictException("This username is already taken.");
+        return slug;
+    }
 
     private async Task<string> GenerateUniqueSlugAsync(string seed, CancellationToken ct)
     {

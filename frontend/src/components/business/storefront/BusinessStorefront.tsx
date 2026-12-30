@@ -21,6 +21,7 @@ import {
   X,
 } from 'lucide-react'
 import { publicBusinessApi } from '../../../api/businessApi'
+import { useRevealOnScroll } from '../../../hooks/useRevealOnScroll'
 import { CategoryIcon } from '../CategoryIcon'
 import {
   DAYS,
@@ -38,7 +39,8 @@ import { shareLink } from '../../../lib/share'
 import { assetUrl, mailHref, safeUrl, telHref, displayUrl } from '../../../lib/url'
 import type { GalleryCategory, PublicBusiness, PublicProduct, SectionKey, TrackableEvent } from '../../../types/business'
 import { Button } from '../../ui/Button'
-import { Modal } from '../../ui/Surface'
+import { FadeImg } from '../../ui/FadeImg'
+import { Modal, WhileOpen } from '../../ui/Surface'
 import { useToast } from '../../ui/Toast'
 import { ProductBrowser, ProductGrid, ProductModal } from './StorefrontProducts'
 import { EnquiryForm, ReviewForm, type RelatedOption } from './StorefrontForms'
@@ -67,6 +69,9 @@ export function BusinessStorefront({ business: b, preview = false }: BusinessSto
   const [enquiryPreset, setEnquiryPreset] = useState<{ related: string; subject: string; nonce: number } | null>(null)
   const [extraOption, setExtraOption] = useState<RelatedOption | null>(null)
   const enquiryRef = useRef<HTMLElement>(null)
+  const rootRef = useRef<HTMLDivElement>(null)
+  useRevealOnScroll(rootRef, styles.revealReady!)
+  const reveal = preview ? undefined : ''
 
   const track = (type: TrackableEvent, productId?: string) => {
     if (!preview) publicBusinessApi.track(b.slug, type, productId)
@@ -147,7 +152,7 @@ export function BusinessStorefront({ business: b, preview = false }: BusinessSto
             <article key={o.id} className={[styles.offer, o.isFeatured && styles.offerFeatured].filter(Boolean).join(' ')}>
               {assetUrl(o.bannerUrl) && (
                 <div className={styles.offerBanner}>
-                  <img src={assetUrl(o.bannerUrl)} alt="" loading="lazy" decoding="async" />
+                  <FadeImg src={assetUrl(o.bannerUrl)} alt="" loading="lazy" decoding="async" />
                 </div>
               )}
               <div className={styles.offerBody}>
@@ -190,7 +195,7 @@ export function BusinessStorefront({ business: b, preview = false }: BusinessSto
         <div className={styles.services}>
           {b.services.map((s) => (
             <article key={s.id} className={styles.service}>
-              {assetUrl(s.imageUrl) && <img src={assetUrl(s.imageUrl)} alt="" loading="lazy" decoding="async" className={styles.serviceImage} />}
+              {assetUrl(s.imageUrl) && <FadeImg src={assetUrl(s.imageUrl)} alt="" loading="lazy" decoding="async" className={styles.serviceImage} />}
               <div className={styles.serviceBody}>
                 <h3>{s.name}</h3>
                 {s.description && <p>{s.description}</p>}
@@ -234,13 +239,13 @@ export function BusinessStorefront({ business: b, preview = false }: BusinessSto
   }
 
   return (
-    <div className={[styles.storefront, styles[`theme_${b.theme}`]].filter(Boolean).join(' ')} style={brandVars(b.brandColor)}>
+    <div ref={rootRef} className={[styles.storefront, styles[`theme_${b.theme}`]].filter(Boolean).join(' ')} style={brandVars(b.brandColor)}>
       {preview && <div className={styles.previewRibbon}>Preview — not visible to customers</div>}
 
       <header className={styles.hero}>
-        <div className={styles.cover}>{cover ? <img src={cover} alt="" decoding="async" fetchPriority="high" /> : <span className={styles.coverFallback} />}</div>
+        <div className={styles.cover}>{cover ? <FadeImg src={cover} alt="" decoding="async" fetchPriority="high" /> : <span className={styles.coverFallback} />}</div>
         <div className={styles.heroCard}>
-          <div className={styles.logo}>{logo ? <img src={logo} alt={`${b.name} logo`} decoding="async" /> : <CategoryIcon name={b.categoryIcon} size={34} />}</div>
+          <div className={styles.logo}>{logo ? <FadeImg src={logo} alt={`${b.name} logo`} decoding="async" /> : <CategoryIcon name={b.categoryIcon} size={34} />}</div>
           <div className={styles.heroText}>
             <h1>
               {b.name}
@@ -304,15 +309,21 @@ export function BusinessStorefront({ business: b, preview = false }: BusinessSto
 
       <main className={styles.sections}>
         {orderedSections(b.featuredSections).map((key) => (
-          <div key={key}>{sectionContent[key] || null}</div>
+          <div key={key} data-reveal={reveal}>
+            {sectionContent[key] || null}
+          </div>
         ))}
-        <Section id="enquire" title="Send an enquiry" icon={<Mail />} sectionRef={enquiryRef}>
-          <EnquiryForm slug={b.slug} businessName={b.name} options={enquiryOptions} preset={enquiryPreset} disabled={preview} />
-        </Section>
+        <div data-reveal={reveal}>
+          <Section id="enquire" title="Send an enquiry" icon={<Mail />} sectionRef={enquiryRef}>
+            <EnquiryForm slug={b.slug} businessName={b.name} options={enquiryOptions} preset={enquiryPreset} disabled={preview} />
+          </Section>
+        </div>
       </main>
 
       <ProductModal product={openProduct} onClose={() => setOpenProduct(null)} onEnquire={(p) => enquireAbout('product', p.id, p.name)} />
-      {lightbox !== null && <Lightbox images={b.gallery} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />}
+      <WhileOpen>
+        {lightbox !== null && <Lightbox images={b.gallery} index={lightbox} onChange={setLightbox} onClose={() => setLightbox(null)} />}
+      </WhileOpen>
     </div>
   )
 }
@@ -369,7 +380,7 @@ function GalleryGrid({ images, onOpen }: { images: PublicBusiness['gallery']; on
       <div className={styles.gallery}>
         {shown.map(({ img, index }) => (
           <button key={img.url} type="button" className={styles.galleryItem} onClick={() => onOpen(index)} aria-label={img.caption ?? `Open photo ${index + 1}`}>
-            <img src={assetUrl(img.url)} alt={img.caption ?? ''} loading="lazy" decoding="async" />
+            <FadeImg src={assetUrl(img.url)} alt={img.caption ?? ''} loading="lazy" decoding="async" />
           </button>
         ))}
       </div>
@@ -392,7 +403,7 @@ function Lightbox({
   return (
     <Modal open title={img.caption ?? galleryLabel(img.category)} size="xl" onClose={onClose}>
       <div className={styles.lightbox}>
-        <img src={assetUrl(img.url)} alt={img.caption ?? ''} decoding="async" />
+        <FadeImg src={assetUrl(img.url)} alt={img.caption ?? ''} decoding="async" />
         {images.length > 1 && (
           <div className={styles.lightboxNav}>
             <Button variant="secondary" size="sm" onClick={() => onChange((index - 1 + images.length) % images.length)}>

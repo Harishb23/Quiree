@@ -16,24 +16,34 @@
   text-decoration: none;
   cursor: pointer;
   transition:
-    transform $dur-fast $ease,
+    transform $dur $ease,
+    scale $dur-fast $ease,
     box-shadow $dur $ease,
     background-color $dur $ease,
     border-color $dur $ease,
     color $dur $ease,
     opacity $dur-fast;
 
-  &:hover:not(:disabled) {
-    transform: translateY(-1px);
+  @media (hover: hover) {
+    &:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    &:hover:not(:disabled) .iconRight {
+      transform: translateX(3px);
+    }
   }
 
-  &:active:not(:disabled) {
-    transform: translateY(0);
-  }
+  @include press(0.975);
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  &[aria-busy='true'] {
+    opacity: 0.8;
+    cursor: progress;
   }
 }
 
@@ -136,7 +146,8 @@
   }
 }
 
-.icon {
+.icon,
+.iconRight {
   display: inline-flex;
 
   svg {
@@ -145,13 +156,30 @@
   }
 }
 
+.iconRight {
+  transition: transform $dur $ease;
+}
+
+.unseen {
+  opacity: 0;
+}
+
+.centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
 .spinner {
-  width: 1em;
-  height: 1em;
+  width: 1.1em;
+  height: 1.1em;
   border: 2px solid currentColor;
   border-right-color: transparent;
   border-radius: 50%;
-  animation: spin 0.7s linear infinite;
+  animation:
+    spin 0.7s linear infinite,
+    global(q-fade-in) $dur ease;
 }
 
 @keyframes spin {

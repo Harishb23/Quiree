@@ -8,7 +8,29 @@ namespace ProLink.Infrastructure.Repositories;
 
 public sealed class UnitOfWork(AppDbContext db) : IUnitOfWork
 {
+    private const int MaxSlugAttempts = 5;
+
     public Task<int> SaveChangesAsync(CancellationToken ct = default) => db.SaveChangesAsync(ct);
+
+    public async Task SaveWithSlugAsync(Func<Task<bool>> slugTaken, Func<Task> useNextSlug, CancellationToken ct = default)
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return;
+            }
+            catch (DbUpdateException) when (attempt < MaxSlugAttempts)
+            {
+                // Asking the database is safer than reading the error text, which differs between SQL Server and SQLite.
+                if (!await slugTaken()) throw;
+            }
+            // Nothing was saved and the new record is still pending, so it only needs another slug.
+            await useNextSlug();
+        }
+    }
+
     public void Remove<T>(T entity) where T : class => db.Set<T>().Remove(entity);
     public void RemoveRange<T>(IEnumerable<T> entities) where T : class => db.Set<T>().RemoveRange(entities);
 }

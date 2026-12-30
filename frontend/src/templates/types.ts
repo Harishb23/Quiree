@@ -17,6 +17,11 @@ export interface TemplateProps {
   compact?: boolean
 }
 
+/** Parts of a profile a design may have no place for. `duties`: job texts and responsibilities, `responsibilities`: only the latter. */
+export type OmittedPart =
+  | 'services' | 'projects' | 'experience' | 'duties' | 'responsibilities' | 'achievements' | 'education' | 'certifications' | 'skills'
+  | 'custom' | 'contact'
+
 export interface TemplateDefinition {
   key: string
   name: string
@@ -26,4 +31,8 @@ export interface TemplateDefinition {
    * layouts shown behind the mobile profile card.
    */
   fullPage?: boolean
+  /** Shown below a full-page design (RemainingSections), so that the full profile is always complete. */
+  omits?: OmittedPart[]
+  /** Light text on a dark page. */
+  dark?: boolean
 }

@@ -1,4 +1,6 @@
 @use 'tokens' as *;
+@use 'scan-scene';
+@use 'shop-scene';
 
 // Runtime design tokens (mirrors _tokens.scss) for inline styles and third-party widgets.
 :root {
@@ -134,7 +136,76 @@ input[type='radio'] {
 @keyframes q-fade-up {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(12px);
+  }
+}
+
+@keyframes q-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes q-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes q-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+// Loader: the Q of the logo, its ring turning around the gold tail. It is a global style because index.html
+// shows it as well, until the app has arrived. It keeps back at first, so that it doesn't flash on quick pages.
+.q-loader {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  min-height: 50vh;
+  color: $text-secondary;
+  text-align: center;
+  animation: q-fade-in 0.3s ease 0.2s backwards;
+
+  #root > & {
+    min-height: 100vh;
+  }
+
+  &[data-now] {
+    animation: none;
+  }
+
+  > span {
+    position: relative;
+    width: 46px;
+    height: 46px;
+
+    &::before {
+      $ring: radial-gradient(farthest-side, transparent calc(100% - 6.5px), #000 calc(100% - 6px));
+      content: '';
+      position: absolute;
+      inset: 0 5px 5px 0;
+      border-radius: 50%;
+      background: conic-gradient($purple-light 12%, $purple-primary 88%);
+      -webkit-mask: $ring;
+      mask: $ring;
+      animation: q-turn 1s linear infinite;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      top: 30px;
+      left: 23px;
+      width: 20px;
+      height: 6px;
+      border-radius: 3px;
+      background: $gold-primary;
+      transform: rotate(45deg);
+    }
   }
 }
 
@@ -143,9 +214,21 @@ input[type='radio'] {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
+  }
+}
+
+// On paper nothing is in the middle of a movement.
+@media print {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
 

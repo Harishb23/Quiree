@@ -5,8 +5,11 @@ import { getErrorMessage } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import { useAutoRefresh } from '../../hooks/useAutoRefresh'
 import { formatDate } from '../../lib/format'
+import { stagger } from '../../lib/motion'
+import { whenSeen } from '../../lib/whenSeen'
 import { Button } from '../../components/ui/Button'
-import { Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Badge, EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { TextArea } from '../../components/ui/Field'
 import { GlassCard } from '../../components/ui/Surface'
 import { ConfirmDialog, FilterTabs } from '../../components/ui/Widgets'
@@ -35,7 +38,7 @@ export default function ReviewsPage() {
   const [toDelete, setToDelete] = useState<Review | null>(null)
   const canModerate = can('Manager')
 
-  if (reviews.loading && !reviews.data) return <PageLoader label="Loading reviews…" />
+  if (reviews.loading && !reviews.data) return <PageSkeleton shape="list" label="Loading reviews…" />
   if (reviews.error || !reviews.data) return <ErrorState message={reviews.error ?? 'Unknown error'} onRetry={reviews.reload} />
 
   const all = reviews.data
@@ -97,11 +100,11 @@ export default function ReviewsPage() {
               {summary.count} approved review{summary.count === 1 ? '' : 's'}
             </span>
           </div>
-          <ul className={styles.distribution} aria-label="Rating distribution">
-            {[5, 4, 3, 2, 1].map((star) => {
+          <ul ref={whenSeen} className={styles.distribution} aria-label="Rating distribution">
+            {[5, 4, 3, 2, 1].map((star, i) => {
               const n = summary.distribution[star - 1]!
               return (
-                <li key={star}>
+                <li key={star} style={stagger(i)}>
                   <span>{star} ★</span>
                   <span className={styles.distTrack}>
                     <span style={{ width: summary.count ? `${(n / summary.count) * 100}%` : 0 }} />

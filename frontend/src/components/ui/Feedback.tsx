@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { AlertTriangle, RefreshCw } from 'lucide-react'
 import { Button } from './Button'
+import { Illustration } from './Illustration'
+import { useTakesOver } from '../../hooks/useTakesOver'
+import { prefersReducedMotion } from '../../lib/motion'
 import styles from './Feedback.module.scss'
 
 export function Spinner({ size = 28, label = 'Loading' }: { size?: number; label?: string }) {
@@ -9,10 +12,12 @@ export function Spinner({ size = 28, label = 'Loading' }: { size?: number; label
   )
 }
 
+/** The Q of the logo with a turning ring (`.q-loader` in global.scss). */
 export function PageLoader({ label = 'Loading…' }: { label?: string }) {
+  const takesOver = useTakesOver()
   return (
-    <div className={styles.pageLoader}>
-      <Spinner size={36} label={label} />
+    <div className="q-loader" data-now={takesOver || undefined} role="status">
+      <span aria-hidden />
       <p>{label}</p>
     </div>
   )
@@ -23,15 +28,26 @@ export function EmptyState({
   title,
   description,
   action,
+  first,
 }: {
   icon?: ReactNode
   title: string
   description?: ReactNode
   action?: ReactNode
+  /** Nothing has been created here yet: the icon gets a card drawn around it. */
+  first?: boolean
 }) {
+  const chip = icon && <div className={styles.stateIcon}>{icon}</div>
   return (
     <div className={styles.state}>
-      {icon && <div className={styles.stateIcon}>{icon}</div>}
+      {first && !prefersReducedMotion() ? (
+        <div className={styles.stateArt} aria-hidden>
+          <Illustration name="firstCard" />
+          {chip}
+        </div>
+      ) : (
+        chip
+      )}
       <h3>{title}</h3>
       {description && <p>{description}</p>}
       {action && <div className={styles.stateAction}>{action}</div>}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="quiree_widget_name">My QR code</string>
+    <string name="quiree_widget_about">Your Quiree code, always ready to be scanned.</string>
+    <string name="quiree_widget_described">QR code of %1$s. Tap to show it on the whole screen.</string>
+    <string name="quiree_widget_empty">Tap here to show your QR code</string>
+    <string name="quiree_shortcut_code">My QR code</string>
+    <string name="quiree_shortcut_scan">Scan a code</string>
+    <color name="quiree_shortcut_background">#EDE4FA</color>
+</resources>

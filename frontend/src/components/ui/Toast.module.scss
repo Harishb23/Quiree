@@ -23,13 +23,21 @@
   border: 1px solid $border;
   border-left: 4px solid $purple-primary;
   box-shadow: $shadow-lg;
-  animation: slide 0.3s $ease;
+  animation: slide 0.4s $ease;
+
+  // With less motion a message simply disappears when its time is up.
+  @media (prefers-reduced-motion: no-preference) {
+    animation:
+      slide 0.4s $ease,
+      leave 0.25s $ease-leave calc(var(--stay) - 0.25s) forwards;
+  }
 
   svg {
     flex-shrink: 0;
     width: 19px;
     height: 19px;
     margin-top: 1px;
+    animation: tick 0.4s $ease 0.12s backwards;
   }
 }
 
@@ -56,6 +64,20 @@
 @keyframes slide {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(16px) scale(0.97);
+  }
+}
+
+@keyframes leave {
+  to {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes tick {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
   }
 }

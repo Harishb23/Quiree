@@ -4,6 +4,7 @@ import { assetUrl, displayUrl } from '../../lib/url'
 import { EnquiryForm } from '../../components/business/storefront/StorefrontForms'
 import { cx } from '../kit/parts'
 import { type BusinessTemplateProps, useBusinessView } from './shared'
+import { FadeImg } from '../../components/ui/FadeImg'
 import s from './CorporateEnterprise.module.scss'
 
 /**
@@ -41,7 +42,7 @@ export default function CorporateEnterprise(props: BusinessTemplateProps) {
             </h1>
           </div>
         </div>
-        {v.cover && <img src={v.cover} alt="" className={s.bandImg} />}
+        {v.cover && <FadeImg src={v.cover} alt="" className={s.bandImg} />}
       </header>
 
       <div className={s.facts}>
@@ -125,7 +126,7 @@ export default function CorporateEnterprise(props: BusinessTemplateProps) {
             <div className={s.gallery}>
               {b.gallery.slice(0, 6).map((g, i) => (
                 <figure key={i}>
-                  <img src={assetUrl(g.url)} alt={g.caption ?? ''} loading="lazy" />
+                  <FadeImg src={assetUrl(g.url)} alt={g.caption ?? ''} loading="lazy" />
                   {g.caption && <figcaption>{g.caption}</figcaption>}
                 </figure>
               ))}

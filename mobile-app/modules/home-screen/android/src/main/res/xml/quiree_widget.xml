@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Two by two fields, and any size. Redrawn when the app changes the code. Android also asks for it twice a day, in case
+    it was cut short before, e.g. on a small phone that was just switched on.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/quiree_widget_about"
+    android:initialLayout="@layout/quiree_widget_start"
+    android:minWidth="110dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="80dp"
+    android:minResizeHeight="80dp"
+    android:previewImage="@drawable/quiree_widget_preview"
+    android:previewLayout="@layout/quiree_widget_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="2"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="43200000"
+    android:widgetCategory="home_screen|keyguard" />

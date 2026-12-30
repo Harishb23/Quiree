@@ -96,7 +96,7 @@
     letter-spacing: -0.03em;
     color: $text-primary;
   }
-  span {
+  > span {
     color: $text-secondary;
     font-weight: $fw-semibold;
   }
@@ -116,6 +116,15 @@
   font-weight: $fw-bold;
   padding: 1px 8px;
   border-radius: $radius-pill;
+  animation: savePop 0.5s 0.2s $ease both;
+}
+@keyframes savePop {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.18);
+  }
 }
 .promo {
   color: $danger;
@@ -153,14 +162,29 @@
 
 // ---------- Billing toggle
 .toggle {
+  position: relative;
+  isolation: isolate;
   justify-self: center;
-  display: inline-flex;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: $radius-pill;
   background: $bg-soft;
+  // White pill that slides under the chosen period
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 4px 50% 4px 4px;
+    border-radius: $radius-pill;
+    background: #fff;
+    box-shadow: $shadow-sm;
+    transition: transform 0.45s $ease;
+  }
   button {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
     border: 0;
     background: transparent;
@@ -172,10 +196,11 @@
     cursor: pointer;
   }
 }
+.toggleYearly::before {
+  transform: translateX(100%);
+}
 .toggleOn {
-  background: #fff !important;
   color: $purple-royal !important;
-  box-shadow: $shadow-sm;
 }
 .toggleSave {
   font-size: 11px;
@@ -449,8 +474,14 @@
   }
 }
 
+// Printing a receipt prints nothing else. Only while one is open: these styles are loaded on other pages too,
+// and those have to print normally.
 @media print {
-  :global(body *) {
+  // The page behind takes up no paper either: the receipt would come again on every sheet of it.
+  :global(body:has(#printable-receipt) > :not(:has(#printable-receipt))) {
+    display: none;
+  }
+  :global(body:where(:has(#printable-receipt)) *) {
     visibility: hidden;
   }
   :global(#printable-receipt),

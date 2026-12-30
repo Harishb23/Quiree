@@ -5,6 +5,7 @@ import type { PublicBusiness } from '../../types/business'
 import { templateTier } from '../../lib/entitlements'
 import { assetUrl } from '../../lib/url'
 import { Button } from '../ui/Button'
+import { FadeImg } from '../ui/FadeImg'
 import { PremiumBadge } from './PremiumBadge'
 import { TemplateThumb, type PreviewSource } from './TemplateLivePreview'
 import styles from './Templates.module.scss'
@@ -61,7 +62,7 @@ export function TemplateCard({
       <div ref={ref} className={styles.thumb} data-device={device}>
         <button type="button" className={styles.thumbHit} onClick={onDetails} aria-label={`View details of ${template.name}`} />
         {image ? (
-          <img src={image} alt="" className={styles.thumbImg} loading="lazy" />
+          <FadeImg src={image} alt="" className={styles.thumbImg} loading="lazy" />
         ) : near ? (
           device === 'mobile' ? (
             <div className={styles.miniPhone}>

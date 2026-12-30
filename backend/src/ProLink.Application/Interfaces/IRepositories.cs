@@ -5,6 +5,12 @@ namespace ProLink.Application.Interfaces;
 public interface IUnitOfWork
 {
     Task<int> SaveChangesAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// Saves a new record whose slug was free a moment ago. If another request took the slug in between (unique index),
+    /// <paramref name="useNextSlug"/> runs and the save is repeated, a few times at most. Other errors are thrown as usual.
+    /// </summary>
+    Task SaveWithSlugAsync(Func<Task<bool>> slugTaken, Func<Task> useNextSlug, CancellationToken ct = default);
     void Remove<T>(T entity) where T : class;
     void RemoveRange<T>(IEnumerable<T> entities) where T : class;
 }

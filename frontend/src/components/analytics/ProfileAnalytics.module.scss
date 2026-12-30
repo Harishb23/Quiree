@@ -1,6 +1,7 @@
 @use '../../styles/tokens' as *;
 
 .range {
+  @include sliding-pill(#fff, $radius-pill, $shadow-xs);
   display: inline-flex;
   background: $bg-soft;
   padding: 3px;
@@ -15,6 +16,10 @@
     font-weight: $fw-semibold;
     color: $text-secondary;
     cursor: pointer;
+    transition: color $dur $ease;
+    &:hover {
+      color: $purple-royal;
+    }
     &[aria-pressed='true'] {
       background: #fff;
       color: $purple-royal;
@@ -33,6 +38,10 @@
   padding: 14px;
   border-radius: $radius-md;
   background: $bg-secondary;
+  // The tile takes the place of its grey box; only what is in it fades in.
+  > * {
+    animation: global(q-fade-in) 0.4s $ease backwards;
+  }
   strong {
     font-size: 24px;
     color: $text-primary;

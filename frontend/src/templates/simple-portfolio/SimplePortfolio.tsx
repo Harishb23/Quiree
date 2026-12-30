@@ -2,6 +2,7 @@ import { ArrowUpRight } from 'lucide-react'
 import type { TemplateProps } from '../types'
 import { useProfileView } from '../kit/useProfileView'
 import { Portrait, QuickActions, SocialIcons, cx } from '../kit/parts'
+import { FadeImg } from '../../components/ui/FadeImg'
 import s from './SimplePortfolio.module.scss'
 
 /** Free · Simple Portfolio — header bar, one-line intro, a numbered project grid and compact experience rows. */
@@ -27,7 +28,7 @@ export default function SimplePortfolio(props: TemplateProps) {
         <section className={s.intro}>
           <p className={s.kicker}>{v.designation}</p>
           <h1>{v.data.summary ? firstSentence(v.data.summary) : `Hi, I’m ${v.firstName}.`}</h1>
-          {v.cover && <img src={v.cover} alt="" className={s.cover} />}
+          {v.cover && <FadeImg src={v.cover} alt="" className={s.cover} />}
         </section>
 
         {v.show('projects') && data.projects.length > 0 && (

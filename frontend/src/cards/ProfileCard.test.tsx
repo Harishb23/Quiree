@@ -91,6 +91,6 @@ describe('profile card designs', () => {
 
   it('omits empty sections', () => {
     render(<ProfileCard fullName="Solo" photoUrl={null} permanentUrl="https://x/p/s" mode={makeMode({ id: 'e', modeName: 'Empty', skills: [], summary: null })} />)
-    expect(screen.queryByRole('heading', { level: 2 })).toBeNull()
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Contact Information'])
   })
 })

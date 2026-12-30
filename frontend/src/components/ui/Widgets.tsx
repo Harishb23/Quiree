@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import { ChevronLeft, ChevronRight, ImagePlus, Trash2, UploadCloud, X } from 'lucide-react'
 import { Button } from './Button'
 import { Modal } from './Surface'
+import { useSlidingPill } from '../../hooks/useSlidingPill'
 import { assetUrl } from '../../lib/url'
 import { getErrorMessage } from '../../api/client'
 import { ACCEPTED_IMAGES, optimizeImage, validateImageFile } from '../../lib/business'
@@ -342,8 +343,9 @@ export function FilterTabs<T extends string>({
   onChange: (value: T) => void
   label: string
 }) {
+  const row = useSlidingPill<HTMLDivElement>()
   return (
-    <div className={styles.tabs} role="tablist" aria-label={label}>
+    <div ref={row} className={styles.tabs} role="tablist" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.value}

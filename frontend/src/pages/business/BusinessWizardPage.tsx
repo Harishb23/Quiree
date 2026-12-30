@@ -4,9 +4,12 @@ import { ArrowLeft, ArrowRight, Check, Eye, Rocket, Save } from 'lucide-react'
 import { businessApi, businessCategoriesApi } from '../../api/businessApi'
 import { getErrorMessage, getFieldErrors } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
+import { useStepSlide } from '../../hooks/useStepSlide'
 import { emptyBusinessForm, toBusinessForm } from '../../lib/business'
+import { celebrate } from '../../lib/celebrate'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { GlassCard, Modal } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import { BusinessProfileForm } from '../../components/business/profile/BusinessProfileForm'
@@ -88,13 +91,14 @@ function BusinessWizard({ business, onSaved }: { business: BusinessDetail | null
 
   const isCreate = !business
   const step: WizardStep = isCreate ? 1 : parseStep(params.get('step'))
+  const stepRef = useStepSlide<HTMLDivElement>(step)
 
   const preview = useMemo(
     () => buildPreview(form, { business: current, saved: saved.data, categories: categories.data }),
     [form, current, saved.data, categories.data],
   )
 
-  if (categories.loading && !categories.data) return <PageLoader label="Loading categories…" />
+  if (categories.loading && !categories.data) return <PageSkeleton shape="form" label="Loading categories…" />
   if (categories.error) return <ErrorState message={categories.error} onRetry={categories.reload} />
 
   function set(patch: Partial<BusinessUpsertRequest>) {
@@ -193,6 +197,7 @@ function BusinessWizard({ business, onSaved }: { business: BusinessDetail | null
       const published = updated.status === 'Published' ? updated : await businessApi.publish(updated.id)
       updateBusiness(published)
       toast.success(updated.status === 'Published' ? 'Changes saved and live.' : `${published.name} is now live! Share your QR code with customers.`)
+      if (updated.status !== 'Published') celebrate()
       navigate(`/dashboard/business/${published.id}`)
     } catch (e) {
       // The changes are saved; only publishing failed (e.g. missing contact details or city).
@@ -255,30 +260,32 @@ function BusinessWizard({ business, onSaved }: { business: BusinessDetail | null
 
       <div className={[styles.wizard, step === 5 && styles.wizardWithPreview].filter(Boolean).join(' ')}>
         <GlassCard>
-          <div className={styles.stepCaption}>
-            <h2>
-              Step {step} of 5 · {meta.title}
-            </h2>
-            <p>{STEP_HELP[step]}</p>
-          </div>
-
-          {serverError && (
-            <div style={{ marginBottom: 18 }}>
-              <Alert tone="error">{serverError}</Alert>
+          <div ref={stepRef}>
+            <div className={styles.stepCaption}>
+              <h2>
+                Step {step} of 5 · {meta.title}
+              </h2>
+              <p>{STEP_HELP[step]}</p>
             </div>
-          )}
 
-          <BusinessProfileForm
-            step={step}
-            form={form}
-            set={set}
-            errors={errors}
-            categories={categories.data ?? []}
-            business={current}
-            onBusinessChange={updateBusiness}
-            pendingImages={pendingImages}
-            onPendingImagesChange={setPendingImages}
-          />
+            {serverError && (
+              <div style={{ marginBottom: 18 }}>
+                <Alert tone="error">{serverError}</Alert>
+              </div>
+            )}
+
+            <BusinessProfileForm
+              step={step}
+              form={form}
+              set={set}
+              errors={errors}
+              categories={categories.data ?? []}
+              business={current}
+              onBusinessChange={updateBusiness}
+              pendingImages={pendingImages}
+              onPendingImagesChange={setPendingImages}
+            />
+          </div>
 
           <div className={styles.actions}>
             {step > 1 && (

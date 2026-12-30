@@ -1,4 +1,5 @@
 import { CalendarDays, Pencil, Star, Trash2 } from 'lucide-react'
+import { FadeImg } from '../../ui/FadeImg'
 import { Badge } from '../../ui/Feedback'
 import { Toggle } from '../../ui/Surface'
 import { assetUrl } from '../../../lib/url'
@@ -40,7 +41,7 @@ export function BusinessOfferCard({
   return (
     <article className={[styles.itemCard, offer.isFeatured && styles.featuredCard].filter(Boolean).join(' ')}>
       <div className={styles.offerBanner}>
-        {banner ? <img src={banner} alt="" loading="lazy" /> : <span className={styles.offerHeadline}>{discount ?? offer.title}</span>}
+        {banner ? <FadeImg src={banner} alt="" loading="lazy" /> : <span className={styles.offerHeadline}>{discount ?? offer.title}</span>}
         <span className={styles.mediaBadges}>
           <Badge tone={state.tone}>{state.label}</Badge>
           {offer.isFeatured && (

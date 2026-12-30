@@ -1,0 +1,16 @@
+@use '../../styles/tokens' as *;
+
+.track {
+  height: 10px;
+  border-radius: $radius-pill;
+  background: $purple-light;
+  overflow: hidden;
+}
+
+.fill {
+  @include grow-x;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, $purple-primary, $purple-hover);
+  transition: width 0.6s $ease;
+}

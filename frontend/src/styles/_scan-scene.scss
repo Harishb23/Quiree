@@ -1,0 +1,427 @@
+@use 'tokens' as *;
+
+// The opening scene of a profile: photos and signs of what a profile holds circle in space, gather in the middle and
+// become its owner; the owner then moves to their place on the page while the light opens it. It stands in
+// index.html, next to the app, so that it is there before the app. Shown by `html[data-scan]`, see lib/scanScene.ts.
+
+$round: 9s;
+$count: 10;
+$soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+.q-open {
+  --radius: min(40vw, 29vh, 290px);
+  --tile: min(24vw, 15vh, 128px);
+  --face: min(38vw, 25vh, 184px);
+  --middle: 43%;
+
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  overflow: hidden;
+  color: $text-white;
+  background:
+    radial-gradient(closest-side, rgba($purple-hover, 0.85), transparent) 50% 42% / 130vmax 100vmax no-repeat,
+    linear-gradient(160deg, $purple-royal, $purple-deep 55%, #2b1245);
+
+  html[data-scan] & {
+    display: block;
+  }
+
+  // A phone held sideways.
+  @media (max-height: 480px) {
+    --middle: 37%;
+  }
+}
+
+.q-open-stage {
+  position: absolute;
+  top: var(--middle);
+  left: 50%;
+  width: 0;
+  height: 0;
+  // One space for the ring and the owner: what is in front passes in front.
+  transform-style: preserve-3d;
+  perspective: 900px;
+  animation: openGrow 0.9s $soft both;
+}
+
+.q-open-ring {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  transform: rotateX(-9deg);
+  transform-style: preserve-3d;
+  animation: openTurn $round linear infinite;
+
+  li,
+  div {
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-style: preserve-3d;
+  }
+
+  // Always towards the visitor, wherever it is on its way.
+  div {
+    transform: rotateY(calc(var(--at) * -1)) rotateX(9deg);
+    animation: openFace $round linear infinite;
+  }
+
+  b {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: var(--tile);
+    height: calc(var(--tile) * 1.28);
+    margin: calc(var(--tile) * -0.64) 0 0 calc(var(--tile) * -0.5);
+    border-radius: 20px;
+    background-color: $bg-primary;
+    box-shadow: 0 18px 34px -14px rgba(#1d0a31, 0.75);
+
+    // What is far away lies in the shade.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: inherit;
+      background: $purple-deep;
+      opacity: 0;
+      animation: openDepth $round linear infinite;
+    }
+  }
+
+  li:nth-child(even) b {
+    width: calc(var(--tile) * 0.74);
+    height: calc(var(--tile) * 0.74);
+    margin: calc(var(--tile) * -0.37) 0 0 calc(var(--tile) * -0.37);
+    border-radius: 50%;
+  }
+
+  svg {
+    width: 42%;
+    fill: none;
+    stroke: $purple-primary;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @for $i from 1 through $count {
+    li:nth-child(#{$i}) {
+      --at: #{($i - 1) * 360deg / $count};
+
+      --up: calc(var(--radius) * #{if($i % 2 == 1, -0.66, 0.7) + 0.07 * (($i * 3) % 5 - 2)});
+
+      transform: translateY(var(--up)) rotateY(var(--at)) translateZ(var(--radius));
+
+      b::after {
+        animation-delay: $round * (($i - 1) / $count - 1);
+      }
+    }
+  }
+}
+
+.q-open-photo {
+  border: 3px solid $bg-primary;
+  background: $purple-light url('/icons/opening-tiles.webp') 0 0 / 500% 100%;
+
+  @for $i from 1 through 4 {
+    li:nth-child(#{$i * 2 + 1}) & {
+      background-position-x: 25% * $i;
+    }
+  }
+}
+
+.q-open-face {
+  position: absolute;
+  width: var(--face);
+  height: var(--face);
+  margin: calc(var(--face) / -2) 0 0 calc(var(--face) / -2);
+  border-radius: 50%;
+  background: linear-gradient(160deg, $purple-light, #cdb4ec);
+  box-shadow:
+    0 0 0 5px $bg-primary,
+    0 0 0 8px $gold-primary,
+    0 0 70px 14px rgba($gold-primary, 0.35);
+
+  > svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    fill: rgba($purple-primary, 0.42);
+    animation: openBreathe 1.8s ease-in-out infinite alternate;
+  }
+
+  > span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    background: linear-gradient(150deg, $purple-hover, $purple-deep);
+    font-size: calc(var(--face) * 0.36);
+    font-weight: $fw-bold;
+    opacity: 0;
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  // A ring of light when everything has come together.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border: 3px solid $gold-primary;
+    border-radius: 50%;
+    opacity: 0;
+  }
+}
+
+.q-open-text {
+  position: absolute;
+  top: calc(var(--middle) + var(--radius) * 0.7 + var(--tile) * 0.6 + 58px);
+  left: 50%;
+  width: min(86vw, 640px);
+  margin-left: calc(min(86vw, 640px) / -2);
+  text-align: center;
+
+  p {
+    position: absolute;
+    inset: 0 0 auto;
+    margin: 0;
+    font-size: 17px;
+    font-weight: $fw-semibold;
+    animation: openIn 0.7s $soft 0.12s both;
+
+    &::before {
+      content: 'Opening profile';
+    }
+  }
+
+  strong,
+  em {
+    display: block;
+    opacity: 0;
+    font-style: normal;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+  }
+
+  strong {
+    font-size: clamp(27px, 7.4vw, 44px);
+    font-weight: $fw-bold;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+
+    @media (max-height: 480px) {
+      font-size: 26px;
+    }
+  }
+
+  em {
+    margin-top: 8px;
+    font-size: 17px;
+    color: $gold-light;
+  }
+}
+
+.q-open-light {
+  position: absolute;
+  top: var(--from-y, 42%);
+  left: var(--from-x, 50%);
+  width: var(--reach, 0);
+  height: var(--reach, 0);
+  margin: calc(var(--reach, 0px) / -2) 0 0 calc(var(--reach, 0px) / -2);
+  border-radius: 50%;
+  background: $bg-secondary;
+  transform: scale(0);
+}
+
+html:is([data-scan='meet'], [data-scan='open']) {
+  .q-open-ring b {
+    animation: openGather 0.75s cubic-bezier(0.6, 0, 0.4, 1) forwards;
+  }
+
+  // One after the other into the middle.
+  @for $i from 1 through $count {
+    .q-open-ring li:nth-child(#{$i}) {
+      animation: openInward 0.75s cubic-bezier(0.6, 0, 0.4, 1) #{$i * 22ms} forwards;
+
+      b {
+        animation-delay: #{$i * 22ms};
+      }
+    }
+  }
+
+  .q-open-face {
+    > span {
+      animation: openMeet 0.6s $soft 0.55s both;
+    }
+
+    &::after {
+      animation: openPulse 0.9s ease-out 0.6s both;
+    }
+  }
+
+  .q-open-text {
+    p {
+      animation: openAway 0.25s ease forwards;
+    }
+
+    strong {
+      animation: openName 0.6s $soft 0.62s both;
+    }
+
+    em {
+      animation: openName 0.6s $soft 0.74s both;
+    }
+  }
+}
+
+html[data-scan='open'] {
+  .q-open {
+    pointer-events: none;
+    animation: openAway 0.32s ease 0.46s forwards;
+  }
+
+  .q-open-light {
+    animation: openLight 0.52s cubic-bezier(0.55, 0, 0.3, 1) both;
+  }
+
+  .q-open-stage {
+    animation: none;
+  }
+
+  .q-open-face {
+    animation: openMove 0.68s cubic-bezier(0.5, 0, 0.15, 1) forwards;
+  }
+
+  .q-open-text {
+    animation: openAway 0.2s ease forwards;
+  }
+}
+
+html[data-scan='off'] .q-open {
+  animation: openAway 0.25s ease forwards;
+}
+
+@keyframes openIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+}
+
+@keyframes openGrow {
+  from {
+    transform: scale(0.6);
+  }
+}
+
+@keyframes openTurn {
+  from {
+    transform: rotateX(-9deg);
+  }
+
+  to {
+    transform: rotateX(-9deg) rotateY(-360deg);
+  }
+}
+
+@keyframes openFace {
+  from {
+    transform: rotateY(calc(var(--at) * -1)) rotateX(9deg);
+  }
+
+  to {
+    transform: rotateY(calc(360deg - var(--at))) rotateX(9deg);
+  }
+}
+
+@keyframes openDepth {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes openBreathe {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes openInward {
+  to {
+    transform: translateY(0) rotateY(var(--at)) translateZ(0);
+  }
+}
+
+@keyframes openGather {
+  70% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.25);
+  }
+}
+
+@keyframes openMeet {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes openPulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(1.75);
+  }
+}
+
+@keyframes openName {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes openLight {
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes openMove {
+  to {
+    transform: translate(var(--to-dx), var(--to-dy)) scale(var(--to-scale));
+  }
+}
+
+@keyframes openAway {
+  to {
+    opacity: 0;
+  }
+}

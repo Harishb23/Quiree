@@ -7,6 +7,9 @@
   margin: 0 auto;
   padding: 56px 20px;
   scroll-margin-top: 80px;
+  // For the photos behind it (PhotoWall).
+  position: relative;
+  isolation: isolate;
 
   @include up($bp-md) {
     padding: 80px 24px;
@@ -18,6 +21,12 @@
     box-shadow: 0 0 0 100vmax $bg-secondary;
     clip-path: inset(0 -100vmax);
   }
+}
+
+// A part of the page in front of photos.
+.photoArea {
+  position: relative;
+  isolation: isolate;
 }
 
 .narrow {
@@ -78,6 +87,40 @@
   border-radius: $radius-lg;
 }
 
+// ---------- Motion shared by all public pages ----------
+
+.revealReady {
+  @include scroll-reveal;
+}
+
+@keyframes pageIn {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+}
+
+// A QR code that builds itself: every dot waits for its turn (`--at`, see DecorativeQr).
+.qrWaiting > * {
+  opacity: 0;
+}
+
+.qrBuilding > * {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: qrDot 0.45s ease-out both;
+  animation-delay: calc(var(--qr-start, 0.2s) + var(--at, 0s));
+}
+
+@keyframes qrDot {
+  from {
+    transform: scale(0);
+  }
+  55% {
+    transform: scale(1.35);
+  }
+}
+
 // ---------- Page hero (inner pages) ----------
 
 .pageHero {
@@ -101,6 +144,239 @@
 
   @include down($bp-sm) {
     padding-top: 40px;
+  }
+
+  // The lines come in one after the other when a page opens.
+  > *,
+  > div:first-child > * {
+    animation: pageIn 0.7s $ease both;
+  }
+
+  > div:first-child {
+    animation: none;
+  }
+
+  > :nth-child(2),
+  > div:first-child > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+
+  > :nth-child(3),
+  > div:first-child > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+}
+
+// Text on the left, a picture on the right (stacked on phones).
+.pageHeroSplit {
+  display: grid;
+  gap: 36px;
+  align-items: center;
+
+  @include up($bp-md) {
+    grid-template-columns: 1.2fr 1fr;
+    gap: 48px;
+    max-width: 1200px;
+    padding: 64px 24px 40px;
+    text-align: left;
+
+    p {
+      margin-left: 0;
+    }
+  }
+}
+
+// ---------- Turning card (Features) ----------
+
+.turnStage {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  perspective: 1100px;
+}
+
+// Leans towards the pointer (`--rx` / `--ry` from usePointerTilt).
+.turnTilt {
+  width: min(100%, 380px);
+  aspect-ratio: 380 / 228;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx, 0) * -9deg)) rotateY(calc(var(--ry, 0) * 12deg));
+  transition: transform 0.35s $ease;
+}
+
+.turnCard {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: cardTurn 9s 0.8s infinite;
+}
+
+.turnFront,
+.turnBack {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 24px;
+  backface-visibility: hidden;
+}
+
+.turnFront {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 28px 26px;
+  text-align: left;
+  color: $text-white;
+  background: linear-gradient(135deg, $purple-hover, $purple-deep);
+
+  // Thin gold rings, like on a printed card
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    right: -84px;
+    top: -100px;
+    width: 200px;
+    height: 200px;
+    border: 1.5px solid rgba($gold-primary, 0.75);
+    border-radius: 50%;
+  }
+
+  &::after {
+    right: -54px;
+    top: -132px;
+    border-color: rgba($text-white, 0.2);
+  }
+}
+
+.turnPerson {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  > span:last-child {
+    display: grid;
+    gap: 4px;
+  }
+
+  strong {
+    font-family: $font-app;
+    font-size: 25px;
+    line-height: 1.1;
+  }
+
+  strong + span {
+    font-size: $fs-base;
+    color: rgba($text-white, 0.82);
+  }
+}
+
+.turnAvatar {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 68px;
+  height: 68px;
+  border: 2px solid $gold-primary;
+  border-radius: 50%;
+  background: rgba($text-white, 0.14);
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.turnActions {
+  display: flex;
+  gap: 10px;
+
+  span {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: rgba($text-white, 0.16);
+  }
+
+  svg {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.turnBack {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  text-align: left;
+  color: $text-secondary;
+  background: $bg-primary;
+  border: 1px solid $border;
+  transform: rotateY(180deg);
+
+  > span {
+    display: grid;
+    gap: 3px;
+    font-size: $fs-sm;
+  }
+
+  > span > svg {
+    width: 26px;
+    height: 26px;
+    margin-bottom: 4px;
+    color: $gold-premium;
+  }
+
+  strong {
+    font-family: $font-app;
+    font-size: 24px;
+    line-height: 1.1;
+    color: $purple-deep;
+  }
+}
+
+// Soft shadow on the ground, thin while the card is seen from the side.
+.turnShadow {
+  width: min(76%, 290px);
+  height: 22px;
+  margin-top: 20px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba($purple-deep, 0.34), transparent);
+  animation: cardShadow 9s 0.8s infinite;
+}
+
+@keyframes cardTurn {
+  0%,
+  36% {
+    transform: rotateY(0);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  49%,
+  85% {
+    transform: rotateY(180deg);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.25, 1);
+  }
+  98%,
+  100% {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes cardShadow {
+  0%,
+  36%,
+  49%,
+  85%,
+  98%,
+  100% {
+    transform: none;
+  }
+  42%,
+  91% {
+    transform: scaleX(0.2);
   }
 }
 
@@ -449,6 +725,15 @@
   @include card-hover;
   padding: 24px;
   border-radius: $radius-lg;
+  overflow: hidden;
+
+  // The icon sits on the lower edge of the photo.
+  .featureIcon {
+    position: relative;
+    display: grid;
+    margin-top: -48px;
+    border: 3px solid $bg-primary;
+  }
 
   h3 {
     margin-top: 16px;
@@ -460,6 +745,30 @@
     margin-top: 8px;
     font-size: $fs-base;
     color: $text-secondary;
+  }
+}
+
+.featurePhoto {
+  display: block;
+  width: calc(100% + 48px);
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  margin: -24px -24px 0;
+  margin-bottom: 24px;
+  object-fit: cover;
+}
+
+// Fills the rest of the column next to the enquiry form.
+.contactPhoto {
+  display: none;
+
+  @include up($bp-md) {
+    display: block;
+    flex: 1 1 0;
+    width: 100%;
+    min-height: 0;
+    border-radius: $radius-lg;
+    object-fit: cover;
   }
 }
 
@@ -1056,8 +1365,12 @@
     }
   }
 
-  details[open] summary svg {
+  details[open]:not([data-closing]) summary svg {
     transform: rotate(180deg);
+  }
+
+  .answer {
+    overflow: hidden;
   }
 
   details p {
@@ -1135,7 +1448,15 @@
 
 // ---------- CTA ----------
 
+// Grows to its full size while it scrolls into view (home page, see scrollEffects.ts).
+@property --grow {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 .cta {
+  transform: scale(calc(0.93 + var(--grow, 1) * 0.07));
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1161,6 +1482,52 @@
     padding: 24px;
     text-align: center;
     justify-content: center;
+  }
+}
+
+// With the turning card: text and buttons on the left, the card on the right (below on small screens).
+.ctaWithVisual {
+  overflow: hidden;
+
+  @include up($bp-md) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 24px 48px;
+    padding: 44px 56px;
+  }
+}
+
+.ctaVisual {
+  width: 340px;
+
+  @include down($bp-md) {
+    margin: 12px auto 0;
+  }
+
+  transform: translateX(calc((1 - var(--grow, 1)) * 160px)) rotate(calc(5deg + (1 - var(--grow, 1)) * 16deg));
+
+  @include up($bp-md) {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+
+  @include down($bp-sm) {
+    zoom: 0.72;
+  }
+
+  .turnFront {
+    color: $purple-deep;
+    background: linear-gradient(135deg, #fff, $purple-light-hover);
+  }
+
+  .turnPerson strong + span {
+    color: $text-secondary;
+  }
+
+  .turnAvatar,
+  .turnActions span {
+    background: rgba($purple-royal, 0.12);
   }
 }
 
@@ -1300,6 +1667,55 @@
   }
 }
 
+// The message is on its way: the fields step back, the button turns green and the plane leaves.
+.formSent {
+  pointer-events: none;
+
+  > :not(:last-child) {
+    opacity: 0.35;
+    transition: opacity 0.6s $ease;
+  }
+
+  > button:last-child {
+    background: $success;
+    box-shadow: none;
+  }
+}
+
+.paperPlane {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 2;
+  width: 26px;
+  height: 26px;
+  margin: -13px 0 0 -13px;
+  animation: planeAway 1.4s both;
+}
+
+@keyframes planeAway {
+  0% {
+    transform: translateX(-52px) scale(0.8);
+    animation-timing-function: ease-out;
+  }
+  16% {
+    transform: translate(-64px, 6px) scale(0.95) rotate(-8deg);
+    color: $text-white;
+    animation-timing-function: ease-in;
+  }
+  24% {
+    color: $purple-primary;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(min(34vw, 300px), -460px) scale(1.9) rotate(16deg);
+    color: $purple-primary;
+    opacity: 0;
+  }
+}
+
 .formRow {
   display: grid;
   gap: 16px;
@@ -1316,6 +1732,7 @@
   gap: 10px;
   padding: 40px 20px;
   text-align: center;
+  scroll-margin: 100px 0 24px; // clear of the sticky header
 
   svg {
     width: 54px;
@@ -1330,6 +1747,23 @@
 
   p {
     color: $text-secondary;
+  }
+
+  > * {
+    animation: pageIn 0.5s 0.15s $ease both;
+  }
+
+  > svg {
+    animation: checkPop 0.5s $ease both;
+  }
+}
+
+@keyframes checkPop {
+  from {
+    transform: scale(0);
+  }
+  60% {
+    transform: scale(1.2);
   }
 }
 
@@ -1346,6 +1780,16 @@
     font-weight: 800;
     line-height: 1;
     @include gradient-text(linear-gradient(135deg, $purple-primary, $purple-deep));
+    display: flex;
+    justify-content: center;
+
+    // Instead of the 0: a code that is scanned without finding anything.
+    span {
+      display: grid;
+      place-items: center;
+      width: 0.86em;
+      height: 1em;
+    }
   }
 
   h1 {
@@ -1453,4 +1897,43 @@
     justify-content: center;
     width: 100%;
   }
+}
+
+// ---------- Display typography (large headlines with highlighted words) ----------
+
+@mixin display {
+  font-family: $font-app;
+  font-weight: $fw-bold;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.sectionHeading h2,
+.heroCopy h1,
+.pageHero h1,
+.cta h2 {
+  @include display;
+}
+
+.mark {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.18em;
+  margin: 0 -0.04em;
+  border-radius: 0.22em;
+  color: $purple-royal;
+  background: linear-gradient(180deg, $purple-light 0%, $purple-light-hover 100%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.markGold {
+  color: $gold-dark;
+  background: linear-gradient(180deg, $gold-light 0%, rgba($gold-primary, 0.32) 100%);
+}
+
+.cta .mark {
+  color: $text-white;
+  background: rgba($text-white, 0.16);
 }

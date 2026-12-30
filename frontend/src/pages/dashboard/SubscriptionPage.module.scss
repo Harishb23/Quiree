@@ -33,6 +33,8 @@
 }
 
 .plans {
+  animation: none; // the cards appear by themselves
+  @include enter-children(0.08s, 4);
   display: grid;
   gap: 18px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));

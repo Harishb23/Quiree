@@ -57,6 +57,7 @@
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr));
 }
 .kpi {
+  @include card-hover;
   display: grid;
   gap: 2px;
   padding: 18px;
@@ -64,6 +65,10 @@
   background: #fff;
   border: 1px solid $border;
   box-shadow: $shadow-xs;
+  // The tile takes the place of its grey box; only what is in it fades in.
+  > * {
+    animation: global(q-fade-in) 0.4s $ease backwards;
+  }
   strong {
     font-size: 26px;
     color: $text-primary;
@@ -168,6 +173,7 @@
   background: $bg-soft;
   overflow: hidden;
   i {
+    @include grow-x;
     display: block;
     height: 100%;
     border-radius: inherit;

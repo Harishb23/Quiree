@@ -1,0 +1,1 @@
+import{p as s}from"./index-DB4fI-HX.js";function o(e){if(!e||typeof IntersectionObserver>"u"||s())return;e.setAttribute("data-wait","");const t=new IntersectionObserver(n=>{n.some(r=>r.isIntersecting)&&(e.setAttribute("data-seen",""),t.disconnect())});return t.observe(e),()=>t.disconnect()}export{o as w};

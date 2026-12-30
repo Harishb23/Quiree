@@ -4,14 +4,17 @@ import { ArrowLeft, Eye, Lock, Save } from 'lucide-react'
 import { modesApi, profileApi, templatesApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
+import { celebrate } from '../../lib/celebrate'
 import { modeTypeOptions, modeTypes } from '../../lib/modeTypes'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextArea, TextField } from '../../components/ui/Field'
-import { Alert, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard, Modal, Toggle } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import { SocialLinksEditor } from '../../components/forms/SocialLinksEditor'
 import { DEFAULT_TEMPLATE_KEY } from '../../templates'
+import { suitsAccount } from '../../lib/entitlements'
 import type { ModeType, Profile, TemplateInfo } from '../../types/api'
 import { emptyModeForm, formFromDetail, previewModeFromForm, toPayload, validateMode, type ModeForm } from './modeEditor/modeForm'
 import {
@@ -60,6 +63,8 @@ export default function ModeEditorPage() {
   const [templates, setTemplates] = useState<TemplateInfo[]>([])
   const [profile, setProfile] = useState<Profile>()
   const [previewOpen, setPreviewOpen] = useState(false)
+  // Whether the saved mode is online already: only going online is celebrated, not every save.
+  const [online, setOnline] = useState(false)
 
   useEffect(() => {
     let cancelled = false
@@ -68,7 +73,13 @@ export default function ModeEditorPage() {
     const load = isNew
       ? Promise.resolve(emptyModeForm(typeParam && typeParam in modeTypes ? typeParam : 'General'))
       : modesApi.get(modeId!).then(formFromDetail)
-    load.then((f) => !cancelled && setForm(f)).catch((e) => !cancelled && setLoadError(getErrorMessage(e)))
+    load
+      .then((f) => {
+        if (cancelled) return
+        setForm(f)
+        setOnline(!isNew && f.isPublished)
+      })
+      .catch((e) => !cancelled && setLoadError(getErrorMessage(e)))
     templatesApi.list().then((t) => !cancelled && setTemplates(t)).catch(() => {})
     profileApi.get().then((p) => !cancelled && setProfile(p)).catch(() => {})
     return () => {
@@ -82,7 +93,7 @@ export default function ModeEditorPage() {
   )
 
   if (loadError) return <ErrorState message={loadError} onRetry={() => navigate(0)} />
-  if (!form) return <PageLoader label="Loading mode…" />
+  if (!form) return <PageSkeleton shape="form" label="Loading mode…" />
 
   const meta = modeTypes[form.modeType]
   const patch = (p: Partial<ModeForm>) => setForm((f) => (f ? { ...f, ...p } : f))
@@ -108,11 +119,14 @@ export default function ModeEditorPage() {
       if (isNew) {
         const created = await modesApi.create(payload)
         toast.success(`${created.modeName} created.`)
+        if (created.isPublished) celebrate()
         navigate(`/dashboard/modes/${created.id}`, { replace: true })
       } else {
         const saved = await modesApi.update(modeId!, payload)
         setForm(formFromDetail(saved))
         toast.success('Changes saved. Your QR code is unchanged.')
+        if (saved.isPublished && !online) celebrate()
+        setOnline(saved.isPublished)
       }
     } catch (err) {
       setError(getErrorMessage(err))
@@ -204,7 +218,7 @@ export default function ModeEditorPage() {
                   onChange={(e) => patch({ templateId: e.target.value ? Number(e.target.value) : null })}
                   options={[
                     { value: '', label: 'Default (Modern Glass)' },
-                    ...templates.map((t) => ({ value: String(t.id), label: `${t.name}${t.isLocked ? ' 🔒 Premium' : ''}` })),
+                    ...templates.filter((t) => suitsAccount(t, false)).map((t) => ({ value: String(t.id), label: `${t.name}${t.isLocked ? ' 🔒 Premium' : ''}` })),
                   ]}
                 />
               )}

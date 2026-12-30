@@ -1,16 +1,23 @@
-import { useState, type FormEvent } from 'react'
-import { CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react'
+import { useEffect, useState, type FormEvent } from 'react'
+import { Check, CheckCircle2, Clock, Mail, MapPin, Phone, Send } from 'lucide-react'
 import { Button } from '../../components/ui/Button'
 import { TextArea, TextField } from '../../components/ui/Field'
 import { Alert } from '../../components/ui/Feedback'
 import { enquiryApi } from '../../api/endpoints'
 import { getErrorMessage, getFieldErrors } from '../../api/client'
+import { contactPhoto } from '../../content/photos'
 import { company } from '../../content/siteContent'
+import { prefersReducedMotion } from '../../lib/motion'
 import type { EnquiryRequest } from '../../types/api'
+import { RevealPage } from './shared'
+import { PageHero } from './PageHero'
 import styles from './Marketing.module.scss'
 
 type FormState = Required<EnquiryRequest>
 type Errors = Partial<Record<keyof FormState, string>>
+
+/** How long the paper plane is on its way before the thank-you note replaces the form. */
+const FLIGHT_MS = 1500
 
 const empty: FormState = { name: '', email: '', phone: '', subject: '', message: '' }
 
@@ -31,12 +38,21 @@ export function validateEnquiry(v: FormState): Errors {
   return errors
 }
 
+/** The form is much taller than the thank-you note, so on phones the note would appear above the screen. */
+const bringIntoView = (el: HTMLElement | null) => el?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+
 export default function ContactPage() {
   const [values, setValues] = useState<FormState>(empty)
   const [errors, setErrors] = useState<Errors>({})
   const [submitting, setSubmitting] = useState(false)
   const [serverError, setServerError] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
+  const [sent, setSent] = useState<{ message: string; flying: boolean } | null>(null)
+
+  useEffect(() => {
+    if (!sent?.flying) return
+    const timer = window.setTimeout(() => setSent({ ...sent, flying: false }), FLIGHT_MS)
+    return () => window.clearTimeout(timer)
+  }, [sent])
 
   const set = (field: keyof FormState) => (e: { target: { value: string } }) => {
     setValues((v) => ({ ...v, [field]: e.target.value }))
@@ -45,6 +61,7 @@ export default function ContactPage() {
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
+    if (sent) return
     setServerError(null)
     const found = validateEnquiry(values)
     setErrors(found)
@@ -59,7 +76,7 @@ export default function ContactPage() {
         subject: values.subject.trim(),
         message: values.message.trim(),
       })
-      setSuccessMessage(res.message || 'Thank you! We will get back to you shortly.')
+      setSent({ message: res.message || 'Thank you! We will get back to you shortly.', flying: !prefersReducedMotion() })
       setValues(empty)
     } catch (err) {
       setErrors(getFieldErrors(err) as Errors)
@@ -70,18 +87,18 @@ export default function ContactPage() {
   }
 
   return (
-    <>
-      <header className={styles.pageHero}>
+    <RevealPage>
+      <PageHero shift={6}>
         <span className={styles.eyebrow}>Contact Us</span>
         <h1>
           Let’s <span className={styles.gradientText}>talk</span>
         </h1>
         <p>Questions about plans, partnerships or bulk onboarding for your team? Send us an enquiry.</p>
-      </header>
+      </PageHero>
 
       <section className={styles.section}>
         <div className={styles.contactGrid}>
-          <div className={styles.contactInfo}>
+          <div className={styles.contactInfo} data-reveal="group">
             <div className={styles.contactItem}>
               <span className={styles.featureIcon}>
                 <Mail />
@@ -118,21 +135,28 @@ export default function ContactPage() {
                 <p>{company.hours}</p>
               </div>
             </div>
+            <img className={styles.contactPhoto} src={contactPhoto} alt="" loading="lazy" decoding="async" />
           </div>
 
-          {successMessage ? (
+          {sent && !sent.flying ? (
             <div className={styles.form}>
-              <div className={styles.success} role="status">
+              <div ref={bringIntoView} className={styles.success} role="status">
                 <CheckCircle2 aria-hidden />
                 <h3>Message sent</h3>
-                <p>{successMessage}</p>
-                <Button variant="secondary" onClick={() => setSuccessMessage(null)}>
+                <p>{sent.message}</p>
+                <Button variant="secondary" onClick={() => setSent(null)}>
                   Send another message
                 </Button>
               </div>
             </div>
           ) : (
-            <form className={styles.form} onSubmit={onSubmit} noValidate aria-label="Enquiry form">
+            <form
+              className={sent ? `${styles.form} ${styles.formSent}` : styles.form}
+              onSubmit={onSubmit}
+              noValidate
+              aria-label="Enquiry form"
+              data-reveal=""
+            >
               {serverError && <Alert>{serverError}</Alert>}
               <div className={styles.formRow}>
                 <TextField
@@ -189,13 +213,14 @@ export default function ContactPage() {
                 maxLength={3000}
                 hint={`${values.message.trim().length}/3000`}
               />
-              <Button type="submit" size="lg" loading={submitting} icon={<Send />}>
-                Send enquiry
+              <Button type="submit" size="lg" loading={submitting} icon={sent ? <Check /> : <Send />}>
+                {sent ? 'Sent' : 'Send enquiry'}
+                {sent && <Send className={styles.paperPlane} aria-hidden />}
               </Button>
             </form>
           )}
         </div>
       </section>
-    </>
+    </RevealPage>
   )
 }

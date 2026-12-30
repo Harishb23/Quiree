@@ -3,11 +3,16 @@ const VERSION = 'v3'
 const STATIC_CACHE = `prolink-static-${VERSION}`
 const RUNTIME_CACHE = `prolink-runtime-${VERSION}`
 
+// Fetched again whenever this file changes, so new icons replace the saved ones. Don't raise VERSION for
+// that: it also deletes the page files and profiles that visitors saved for offline use.
+// Icons last changed: 2026-12-28.
+const ICONS = ['/icons/icon-192.png', '/icons/icon-512.png', '/icons/icon-maskable-512.png']
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(['/icons/icon-192.png', '/icons/icon-512.png']))
+      .then((cache) => cache.addAll(ICONS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   )
 })

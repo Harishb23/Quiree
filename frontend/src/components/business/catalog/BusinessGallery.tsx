@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-react'
 import { Button } from '../../ui/Button'
+import { FadeImg } from '../../ui/FadeImg'
 import { Modal } from '../../ui/Surface'
 import { assetUrl } from '../../../lib/url'
 import { galleryLabel } from '../../../lib/business'
@@ -37,7 +38,7 @@ export function BusinessGallery({
         {images.map((img, i) => (
           <figure key={img.id} className={styles.galleryTile} style={{ margin: '0 0 14px' }}>
             <button type="button" onClick={() => setIndex(i)} aria-label={`View ${img.caption || galleryLabel(img.category)} photo`}>
-              <img src={assetUrl(img.url)} alt={img.caption ?? ''} loading="lazy" />
+              <FadeImg src={assetUrl(img.url)} alt={img.caption ?? ''} loading="lazy" />
             </button>
             <figcaption className={styles.galleryInfo}>
               <div>
@@ -63,7 +64,7 @@ export function BusinessGallery({
       <Modal open={!!current} title={current?.caption || (current ? galleryLabel(current.category) : '')} size="xl" onClose={() => setIndex(null)}>
         {current && (
           <div className={styles.lightbox}>
-            <img src={assetUrl(current.url)} alt={current.caption ?? ''} />
+            <FadeImg src={assetUrl(current.url)} alt={current.caption ?? ''} />
             <div className={styles.lightboxNav}>
               <Button
                 variant="outline"

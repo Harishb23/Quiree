@@ -10,7 +10,8 @@ import { copyToClipboard, downloadBlob, shareLink } from '../../lib/share'
 import { BrandedQr } from '../../components/qr/BrandedQr'
 import { HomeWidgetCard } from '../../components/qr/HomeWidgetCard'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard, Toggle } from '../../components/ui/Surface'
 import { ConfirmDialog } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
@@ -28,7 +29,7 @@ export default function BusinessQrPage() {
   const [busy, setBusy] = useState(false)
   const canManage = can('Manager')
 
-  if (qr.loading && !qr.data) return <PageLoader label="Loading QR code…" />
+  if (qr.loading && !qr.data) return <PageSkeleton shape="split" label="Loading QR code…" />
   if (qr.error || !qr.data) return <ErrorState message={qr.error ?? 'Unknown error'} onRetry={qr.reload} />
   const q = qr.data
   const file = business.slug

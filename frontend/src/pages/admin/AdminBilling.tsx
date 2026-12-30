@@ -6,7 +6,8 @@ import { useAsync } from '../../hooks/useAsync'
 import { formatDate, formatMoney } from '../../lib/format'
 import type { AdminSubscription } from '../../types/admin'
 import { Button } from '../../components/ui/Button'
-import { Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Badge, EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { TextArea } from '../../components/ui/Field'
 import { Modal } from '../../components/ui/Surface'
 import { FilterTabs, Pagination } from '../../components/ui/Widgets'
@@ -81,7 +82,7 @@ export function AdminSubscriptions() {
       {data.error ? (
         <ErrorState message={data.error} onRetry={data.reload} />
       ) : !data.data ? (
-        <PageLoader />
+        <PageSkeleton shape="list" header={false} />
       ) : data.data.items.length === 0 ? (
         <EmptyState title="Nothing here" description="No subscriptions match this view." />
       ) : (
@@ -182,7 +183,7 @@ export function AdminPayments() {
       {data.error ? (
         <ErrorState message={data.error} onRetry={data.reload} />
       ) : !data.data ? (
-        <PageLoader />
+        <PageSkeleton shape="list" header={false} />
       ) : data.data.items.length === 0 ? (
         <EmptyState title="No payments" description="Nothing matches this filter." />
       ) : (
@@ -242,7 +243,7 @@ export function AdminUsers() {
       {data.error ? (
         <ErrorState message={data.error} onRetry={data.reload} />
       ) : !data.data ? (
-        <PageLoader />
+        <PageSkeleton shape="list" header={false} />
       ) : (
         <>
           <div className={styles.tableWrap}>

@@ -50,11 +50,18 @@
   padding: 16px;
   background: rgba(48, 36, 61, 0.42);
   backdrop-filter: blur(4px);
-  animation: fade 0.2s ease;
+  animation: global(q-fade-in) $dur ease-out;
+  transition: opacity 0.2s $ease-leave;
 
   @include down($bp-sm) {
     align-items: flex-end;
     padding: 0;
+  }
+
+  &[data-leaving] {
+    opacity: 0;
+    pointer-events: none;
+    animation: none;
   }
 }
 
@@ -69,17 +76,28 @@
   border: 1px solid $border;
   box-shadow: $shadow-lg;
   color: $text-primary;
-  animation: pop 0.28s $ease;
+  animation: pop 0.35s $ease;
+  transition: transform 0.2s $ease-leave;
 
   &:focus {
     outline: none;
+  }
+
+  [data-leaving] > & {
+    transform: translateY(8px) scale(0.98);
+    animation: none;
   }
 
   // Bottom sheet on phones
   @include down($bp-sm) {
     max-height: 92dvh;
     border-radius: $radius-xl $radius-xl 0 0;
-    animation: sheet 0.3s $ease;
+    animation-name: sheet;
+    animation-duration: 0.45s;
+
+    [data-leaving] > & {
+      transform: translateY(60%);
+    }
   }
 }
 
@@ -176,7 +194,10 @@
   border: 0;
   border-radius: $radius-pill;
   background: $border-strong;
-  transition: background $dur $ease;
+  transition:
+    background $dur $ease,
+    scale $dur-fast $ease;
+  @include press(0.94);
 
   &:disabled {
     opacity: 0.5;
@@ -204,22 +225,15 @@
   }
 }
 
-@keyframes fade {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes pop {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.98);
+    transform: translateY(16px) scale(0.97);
   }
 }
 
 @keyframes sheet {
   from {
-    transform: translateY(40px);
-    opacity: 0;
+    transform: translateY(100%);
   }
 }

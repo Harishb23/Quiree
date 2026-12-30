@@ -4,12 +4,15 @@ import { businessCatalogApi, qrCampaignsApi } from '../../api/businessApi'
 import { getErrorMessage, getFieldErrors } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import { formatDate } from '../../lib/format'
+import { stagger } from '../../lib/motion'
+import { whenSeen } from '../../lib/whenSeen'
 import { svgToPng } from '../../lib/qrCard'
 import { copyToClipboard, downloadBlob } from '../../lib/share'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, EmptyState, ErrorState, PageLoader, Skeleton } from '../../components/ui/Feedback'
+import { Alert, Badge, EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { SelectField, TextField } from '../../components/ui/Field'
-import { CardHeader, GlassCard, Modal, Toggle } from '../../components/ui/Surface'
+import { CardHeader, GlassCard, Modal, Toggle, WhileOpen } from '../../components/ui/Surface'
 import { ConfirmDialog, FilterTabs } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
 import { StyledQr } from '../../components/business/qr/StyledQr'
@@ -79,7 +82,7 @@ export default function QrCampaignsPage() {
     void stats.reload()
   }
 
-  if (campaigns.loading && !campaigns.data) return <PageLoader label="Loading QR campaigns…" />
+  if (campaigns.loading && !campaigns.data) return <PageSkeleton shape="cards" label="Loading QR campaigns…" />
   if (campaigns.error) return <ErrorState message={campaigns.error} onRetry={campaigns.reload} />
   const list = campaigns.data ?? []
 
@@ -154,6 +157,7 @@ export default function QrCampaignsPage() {
 
         {list.length === 0 ? (
           <EmptyState
+            first
             icon={<ScanLine />}
             title="No campaigns yet"
             description="Create a code for each place you put a QR — e.g. “Table 1–20”, “Packaging”, “Festive poster” — and see which one brings customers."
@@ -181,31 +185,35 @@ export default function QrCampaignsPage() {
         )}
       </div>
 
-      {editing && (
-        <CampaignEditor
-          businessId={business.id}
-          logoUrl={business.logoUrl}
-          campaign={editing === 'new' ? null : editing}
-          onClose={() => setEditing(null)}
-          onSaved={(c) => {
-            saved([c])
-            setEditing(null)
-            toast.success(editing === 'new' ? `${c.name} created.` : `${c.name} updated — the printed code now opens the new destination.`)
-          }}
-        />
-      )}
-      {bulkOpen && (
-        <BulkCreator
-          businessId={business.id}
-          logoUrl={business.logoUrl}
-          onClose={() => setBulkOpen(false)}
-          onSaved={(created) => {
-            saved(created)
-            setBulkOpen(false)
-            toast.success(`${created.length} QR codes created.`)
-          }}
-        />
-      )}
+      <WhileOpen>
+        {editing && (
+          <CampaignEditor
+            businessId={business.id}
+            logoUrl={business.logoUrl}
+            campaign={editing === 'new' ? null : editing}
+            onClose={() => setEditing(null)}
+            onSaved={(c) => {
+              saved([c])
+              setEditing(null)
+              toast.success(editing === 'new' ? `${c.name} created.` : `${c.name} updated — the printed code now opens the new destination.`)
+            }}
+          />
+        )}
+      </WhileOpen>
+      <WhileOpen>
+        {bulkOpen && (
+          <BulkCreator
+            businessId={business.id}
+            logoUrl={business.logoUrl}
+            onClose={() => setBulkOpen(false)}
+            onSaved={(created) => {
+              saved(created)
+              setBulkOpen(false)
+              toast.success(`${created.length} QR codes created.`)
+            }}
+          />
+        )}
+      </WhileOpen>
       <ConfirmDialog
         open={!!toDelete}
         title="Delete this QR campaign?"
@@ -230,9 +238,9 @@ function ComparisonBars({ items }: { items: { campaignId: string | null; name: s
   const total = items.reduce((s, i) => s + i.scans, 0)
   if (total === 0) return <p className={dash.muted}>No scans in this period yet. Scans appear here as soon as customers use your codes.</p>
   return (
-    <ul className={styles.bars} aria-label="Scans per QR code">
+    <ul ref={whenSeen} className={styles.bars} aria-label="Scans per QR code">
       {items.map((i, index) => (
-        <li key={i.campaignId ?? 'main'} className={styles.barRow}>
+        <li key={i.campaignId ?? 'main'} className={styles.barRow} style={stagger(Math.min(index, 8))}>
           <span className={styles.barName} title={i.name}>
             {i.name}
           </span>

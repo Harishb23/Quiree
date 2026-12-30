@@ -1,0 +1,41 @@
+@use '../../styles/tokens' as *;
+
+// The old value leaves while the new one follows, both cut off at the top and bottom edge.
+// clip-path (instead of overflow) keeps the text on the baseline of its neighbours.
+.roll {
+  position: relative;
+  display: inline-block;
+  clip-path: inset(0 -0.3em);
+
+  > span {
+    display: inline-block;
+    animation: rollIn 0.6s $ease both;
+  }
+
+  &::before {
+    content: attr(data-previous);
+    position: absolute;
+    top: 0;
+    left: 0;
+    animation: rollOut 0.6s $ease both;
+  }
+}
+
+.down {
+  --from: -100%;
+  --to: 100%;
+}
+
+@keyframes rollIn {
+  from {
+    transform: translateY(var(--from, 100%));
+  }
+}
+
+// Hidden at the end, so screen readers don't read the old value.
+@keyframes rollOut {
+  to {
+    transform: translateY(var(--to, -100%));
+    visibility: hidden;
+  }
+}

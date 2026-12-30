@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import TemplatesPage, { filterTemplates } from './TemplatesPage'
 import { modesApi, templatesApi } from '../../api/endpoints'
+import { businessApi } from '../../api/businessApi'
 import type { ModeSummary, TemplateInfo } from '../../types/api'
 
 vi.mock('../../api/endpoints', () => ({
@@ -12,7 +13,8 @@ vi.mock('../../api/endpoints', () => ({
   subscriptionApi: { status: vi.fn().mockRejectedValue(new Error('n/a')) },
 }))
 vi.mock('../../api/businessApi', () => ({ businessApi: { mine: vi.fn(), preview: vi.fn() } }))
-vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { accountType: 'Personal', role: 'User' } }) }))
+const account = vi.hoisted(() => ({ type: 'Personal' }))
+vi.mock('../../context/AuthContext', () => ({ useAuth: () => ({ user: { accountType: account.type, role: 'User' } }) }))
 // Thumbnails are covered by template tests; keep this suite fast.
 vi.mock('../../components/templates/TemplateLivePreview', () => ({ TemplateThumb: () => null, TemplateLivePreview: () => <div>live preview</div> }))
 
@@ -33,6 +35,7 @@ const catalogue = [
   T(11, 'minimal-personal', 'Minimal Personal', 'Free', 'personal'),
   T(15, 'simple-portfolio', 'Simple Portfolio', 'Free', 'portfolio'),
   T(17, 'executive-elite', 'Executive Elite', 'Pro', 'professional', true),
+  T(13, 'basic-business', 'Basic Business Profile', 'Free', 'business'),
   T(22, 'restaurant-pro', 'Restaurant Pro', 'Business', 'restaurant', true, 'Business'),
 ]
 
@@ -61,7 +64,7 @@ function renderPage() {
 
 describe('filterTemplates', () => {
   it('filters by free / premium / category and search text', () => {
-    expect(filterTemplates(catalogue, 'free', '').map((t) => t.key)).toEqual(['minimal-personal', 'simple-portfolio'])
+    expect(filterTemplates(catalogue, 'free', '').map((t) => t.key)).toEqual(['minimal-personal', 'simple-portfolio', 'basic-business'])
     expect(filterTemplates(catalogue, 'premium', '').map((t) => t.key)).toEqual(['executive-elite', 'restaurant-pro'])
     expect(filterTemplates(catalogue, 'restaurant', '').map((t) => t.key)).toEqual(['restaurant-pro'])
     expect(filterTemplates(catalogue, 'all', 'portfolio').map((t) => t.key)).toEqual(['simple-portfolio'])
@@ -70,23 +73,42 @@ describe('filterTemplates', () => {
 
 describe('Template marketplace', () => {
   beforeEach(() => {
+    account.type = 'Personal'
+    vi.mocked(businessApi.mine).mockResolvedValue([])
     vi.mocked(templatesApi.list).mockResolvedValue(catalogue)
     vi.mocked(modesApi.list).mockResolvedValue([mode])
     vi.mocked(modesApi.preview).mockRejectedValue(new Error('no preview'))
     vi.mocked(modesApi.assignTemplate).mockReset()
   })
 
-  it('shows the heading, all templates, badges and category filters', async () => {
+  it('shows the heading, the templates, badges and category filters', async () => {
     renderPage()
     expect(screen.getByRole('heading', { name: 'Create Your Digital Identity' })).toBeInTheDocument()
     expect(screen.getByText('Choose a design that represents your personality, profession, and business.')).toBeInTheDocument()
     expect(await screen.findByRole('heading', { name: 'Executive Elite' })).toBeInTheDocument()
-    expect(screen.getAllByRole('article')).toHaveLength(4)
+    expect(screen.getAllByRole('article')).toHaveLength(3)
 
     await userEvent.click(screen.getByRole('tab', { name: /^Premium/ }))
-    expect(screen.getAllByRole('article')).toHaveLength(2)
+    expect(screen.getAllByRole('article')).toHaveLength(1)
     await userEvent.click(screen.getByRole('tab', { name: /^Portfolio/ }))
     expect(screen.getAllByRole('article')).toHaveLength(1)
+  })
+
+  it('a personal account sees no business templates or categories', async () => {
+    renderPage()
+    await screen.findByRole('heading', { name: 'Executive Elite' })
+    expect(screen.queryByRole('heading', { name: 'Restaurant Pro' })).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Basic Business Profile' })).toBeNull()
+    expect(screen.queryByRole('tab', { name: /Restaurant|Business/ })).toBeNull()
+  })
+
+  it('a business account sees only business templates', async () => {
+    account.type = 'Business'
+    renderPage()
+    expect(await screen.findByRole('heading', { name: 'Restaurant Pro' })).toBeInTheDocument()
+    expect(screen.getAllByRole('article')).toHaveLength(1)
+    expect(screen.getByRole('tab', { name: /^Restaurant/ })).toBeInTheDocument()
+    expect(screen.queryByRole('tab', { name: /Personal|Portfolio|Professional|Free/ })).toBeNull()
   })
 
   it('search with no results shows an empty state', async () => {

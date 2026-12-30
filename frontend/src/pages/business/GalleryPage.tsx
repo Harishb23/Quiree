@@ -7,7 +7,7 @@ import { GALLERY_CATEGORIES } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
 import { SelectField, TextField } from '../../components/ui/Field'
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/Feedback'
-import { CardHeader, GlassCard, Modal } from '../../components/ui/Surface'
+import { CardHeader, GlassCard, Modal, WhileOpen } from '../../components/ui/Surface'
 import { ConfirmDialog, FilterTabs, ImageUploader } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
 import { BusinessGallery } from '../../components/business/catalog/BusinessGallery'
@@ -104,7 +104,7 @@ export default function GalleryPage() {
           ))}
         </div>
       ) : !images.length ? (
-        <EmptyState icon={<Images />} title="No photos yet" description="Upload photos of your shop front, interiors, best-selling products and team." />
+        <EmptyState first icon={<Images />} title="No photos yet" description="Upload photos of your shop front, interiors, best-selling products and team." />
       ) : (
         <>
           <div className={styles.toolbarRow}>
@@ -118,17 +118,19 @@ export default function GalleryPage() {
         </>
       )}
 
-      {editing && (
-        <EditPhotoModal
-          businessId={business.id}
-          image={editing}
-          onSaved={(img) => {
-            gallery.setData((prev) => (prev ?? []).map((i) => (i.id === img.id ? img : i)))
-            setEditing(null)
-          }}
-          onClose={() => setEditing(null)}
-        />
-      )}
+      <WhileOpen>
+        {editing && (
+          <EditPhotoModal
+            businessId={business.id}
+            image={editing}
+            onSaved={(img) => {
+              gallery.setData((prev) => (prev ?? []).map((i) => (i.id === img.id ? img : i)))
+              setEditing(null)
+            }}
+            onClose={() => setEditing(null)}
+          />
+        )}
+      </WhileOpen>
 
       <ConfirmDialog open={!!toDelete} title="Delete photo?" confirmLabel="Delete" busy={deleting} onConfirm={confirmDelete} onClose={() => setToDelete(null)}>
         <p>This photo will be permanently removed from your gallery and storefront.</p>

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { CheckCircle2, Info, XCircle } from 'lucide-react'
 import styles from './Toast.module.scss'
 
@@ -17,13 +17,17 @@ interface ToastApi {
 
 const ToastContext = createContext<ToastApi | null>(null)
 
+/** How long a message stays; the styles let it fade out just before. */
+const STAY_MS = 4200
+const stay = { '--stay': `${STAY_MS}ms` } as CSSProperties
+
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([])
 
   const push = useCallback((tone: Tone, message: string) => {
     const id = Date.now() + Math.random()
     setItems((prev) => [...prev.slice(-3), { id, tone, message }])
-    setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), 4200)
+    setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), STAY_MS)
   }, [])
 
   const api = useMemo<ToastApi>(
@@ -40,7 +44,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className={styles.stack} aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={[styles.toast, styles[t.tone]].join(' ')} role="status">
+          <div key={t.id} className={[styles.toast, styles[t.tone]].join(' ')} role="status" style={stay}>
             {t.tone === 'success' ? <CheckCircle2 /> : t.tone === 'error' ? <XCircle /> : <Info />}
             <span>{t.message}</span>
           </div>

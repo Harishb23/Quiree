@@ -1,0 +1,257 @@
+@use '../kit/kit' as *;
+@use '../kit/stage' as *;
+$font: 'Chakra Petch', 'Space Grotesk', 'Inter', sans-serif;
+
+.page {
+  @include page-base;
+  --b-ink: #fff;
+  --b-muted: #b4bfd2;
+  --b-text: #d6ddea;
+  --b-line: #34405a;
+  --b-card: #1f2636;
+  --b-head: #{$font};
+  --b-radius: 12px;
+  --b-on-brand: #180900;
+  --b-form: #c24c00;
+  background: linear-gradient(#10131a, #1b202c 420px, #10131a 1000px) #10131a;
+  color: #fff;
+  font-family: $font;
+  padding-bottom: 40px;
+}
+
+.top {
+  overflow: hidden;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template: 'title info' auto 'dash info' auto / 1fr 1fr;
+    gap: 0 56px;
+    padding: 48px max(32px, calc(50cqi - 510px)) 0;
+  }
+}
+
+.title,
+.info {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px;
+
+  @container (min-width: 860px) {
+    grid-area: title;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.title {
+  padding: 28px 22px 0;
+
+  @container (min-width: 860px) {
+    padding: 0;
+  }
+
+  h1 {
+    @include fit-name(54px, 0.6);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+  }
+
+  p {
+    margin: 12px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+    color: #aab6cb;
+  }
+}
+
+.state {
+  margin-top: 8px !important;
+}
+
+.dash {
+  position: relative;
+  width: min(100%, 460px);
+  margin: 14px auto 0;
+
+  @container (min-width: 860px) {
+    grid-area: dash;
+  }
+
+  svg {
+    position: relative;
+    display: block;
+    width: 100%;
+    overflow: visible;
+  }
+}
+// Evening light behind the hills.
+.glow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 200cqi;
+  height: 55%;
+  margin-left: -100cqi;
+  background: linear-gradient(transparent, rgba(255, 107, 10, 0.72));
+  animation: roadGlow 1.6s ease-out backwards;
+}
+
+@keyframes roadGlow {
+  from {
+    opacity: 0;
+  }
+}
+
+.lines path {
+  --y: calc(212px + var(--i) * 34px);
+  transform: translate(195px, var(--y)) scale(calc(1 + var(--i) * 1.4));
+  animation: roadMove 2.8s linear calc(var(--i) * -0.7s) infinite;
+}
+
+@keyframes roadMove {
+  from {
+    transform: translate(195px, 200px) scale(0.6);
+  }
+
+  to {
+    transform: translate(195px, 350px) scale(6);
+  }
+}
+
+.arc {
+  stroke-dasharray: var(--share) 2;
+  animation: roadArc 1.8s $ease 0.4s backwards;
+}
+
+@keyframes roadArc {
+  from {
+    stroke-dasharray: 0 2;
+  }
+}
+
+.needle {
+  transform-origin: 195px 156px;
+  transform: rotate(var(--to));
+  animation: roadNeedle 1.8s $ease 0.4s backwards;
+}
+
+@keyframes roadNeedle {
+  from {
+    transform: rotate(-125deg);
+  }
+}
+
+.info {
+  position: relative;
+  padding-top: 10px;
+
+  @container (min-width: 860px) {
+    grid-area: info;
+    align-self: center;
+  }
+}
+
+.cars {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+
+  li {
+    animation: roadCar 0.8s $ease calc(0.8s + var(--i) * 0.14s) backwards;
+  }
+
+  button {
+    @include focus(var(--brand));
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    width: 100%;
+    min-height: 66px;
+    padding: 9px 15px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #2b3345, #1c2230);
+    color: inherit;
+    font: 600 17px/1.2 $font;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  button > span:not([class]) {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    display: block;
+    margin-top: 2px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #aab6cb;
+  }
+
+  b {
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    color: var(--brand);
+  }
+}
+
+@keyframes roadCar {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+.car,
+.picture {
+  flex: none;
+  width: 66px;
+}
+
+.picture {
+  height: 48px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+.cta {
+  @include focus(#fff);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 20px;
+  border: 0;
+  border-radius: 12px;
+  background: #ff6b0a;
+  color: #180900;
+  font: 700 18px/1.2 $font;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quick {
+  @include quick;
+  margin-top: 9px;
+}
+
+.action {
+  @include quick-item(90px, 54px, var(--brand));
+  flex: 1 1 0;
+  border-radius: 12px;
+  background: #2b3345;
+  color: #fff;
+}
+
+@include calm;

@@ -1,0 +1,317 @@
+@use '../kit/kit' as *;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$font: 'Bricolage Grotesque', 'Inter', system-ui, sans-serif;
+
+.page {
+  @include page-base;
+  --b-ink: #2b2347;
+  --b-muted: #655b82;
+  --b-text: #483f66;
+  --b-line: #f0e2d5;
+  --b-card: #fff;
+  --b-radius: 22px;
+  background: #fff7ef;
+  color: #2b2347;
+  font-family: $font;
+  padding-bottom: 40px;
+
+  h2 {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+}
+
+.scene {
+  position: relative;
+  min-height: clamp(420px, 113cqi, 500px);
+  overflow: hidden;
+  background: linear-gradient(#3a2a72, #c2527c 50%, #ff9a62 82%, #ffc98a);
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+
+    @container (min-width: 600px) {
+      transform: translateX(19cqi);
+    }
+  }
+
+  @container (min-width: 860px) {
+    min-height: 560px;
+  }
+}
+// Afternoon, fading into the evening behind it.
+.day {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#5aa7e0, #bfe2f5 60%, #ffe6bf);
+  opacity: 0;
+  animation: homeDay 3.4s ease-in 0.2s backwards;
+}
+
+@keyframes homeDay {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0;
+  }
+}
+
+.sun {
+  animation: homeSun 3.6s cubic-bezier(0.4, 0, 0.3, 1) backwards;
+}
+
+@keyframes homeSun {
+  from {
+    transform: translate(-40px, -170px);
+  }
+}
+
+.lit {
+  animation: homeLit 0.5s ease-out calc(2.4s + var(--i) * 0.4s) backwards;
+}
+
+.lamp {
+  opacity: 0.75;
+  animation: homeLit 0.8s ease-out 4.1s backwards;
+}
+
+@keyframes homeLit {
+  from {
+    opacity: 0;
+  }
+}
+
+.name {
+  position: relative;
+  padding: 30px 22px min(75cqi, 330px);
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(40, 20, 70, 0.45);
+
+  h1 {
+    margin: 0;
+    max-width: 11ch;
+    font: 800 clamp(28px, min(11.5cqi, calc(86cqi / (var(--n) * 0.58))), 68px) / 0.98 $font;
+    letter-spacing: -0.045em;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 10px 0 0;
+    font-size: 16px;
+    font-weight: 500;
+  }
+
+  @container (min-width: 860px) {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 70px 32px 60px;
+  }
+}
+
+.state {
+  margin-top: 8px !important;
+}
+
+.info {
+  position: relative;
+  margin-top: -30px;
+
+  @container (min-width: 860px) {
+    max-width: 1040px;
+    margin: -40px auto 0;
+    padding: 0 14px;
+  }
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin: 0 18px;
+  padding: 8px;
+  border-radius: 22px;
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(43, 35, 71, 0.15);
+
+  button {
+    @include focus(var(--brand));
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 46px;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    font: 700 15.5px/1.2 $font;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  [aria-pressed='true'] {
+    background: #2b2347;
+    color: #fff;
+  }
+}
+
+.cards {
+  list-style: none;
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 18px 18px 22px;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding: 18px;
+  scrollbar-width: none;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    overflow: visible;
+  }
+
+  li {
+    flex: 0 0 min(222px, 64cqi);
+    scroll-snap-align: start;
+    animation: homeCard 0.6s $ease calc(var(--i) * 0.09s) backwards;
+  }
+
+  button {
+    @include focus(var(--brand));
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    padding: 9px 9px 15px;
+    border: 0;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 8px 20px rgba(43, 35, 71, 0.11);
+    color: inherit;
+    font-family: $font;
+    font-size: 15px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.35s $ease;
+
+    &:hover {
+      transform: translateY(-5px);
+    }
+  }
+
+  img,
+  svg {
+    display: block;
+    width: 100%;
+    height: 146px;
+    border-radius: 17px;
+    object-fit: cover;
+  }
+
+  b,
+  strong,
+  span {
+    display: block;
+    margin: 0 7px;
+    overflow-wrap: anywhere;
+  }
+
+  b {
+    margin-top: 12px;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  strong {
+    margin-top: 3px;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: color-mix(in srgb, var(--brand) 90%, #000);
+  }
+
+  span {
+    margin-top: 4px;
+    line-height: 1.4;
+    color: #5f567b;
+    font-weight: 500;
+  }
+}
+
+.info > .cards:first-child {
+  padding-top: 0;
+}
+
+@keyframes homeCard {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 0 18px;
+
+  @container (min-width: 860px) {
+    max-width: 640px;
+  }
+}
+
+.cta {
+  @include focus(#2b2347);
+  flex: 1 1 170px;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--brand);
+  color: #fff;
+  font: 700 18px/1.2 $font;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quick {
+  flex: 1 1 220px;
+  display: flex;
+  gap: 9px;
+}
+
+.action {
+  @include focus(var(--brand));
+  flex: 1 1 44px;
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 5px 14px rgba(43, 35, 71, 0.1);
+  color: inherit;
+  transition: transform 0.3s $ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}
+
+.info:not(:has(.tabs, .cards)) {
+  margin-top: 0;
+  padding-top: 20px;
+}
+@include calm;

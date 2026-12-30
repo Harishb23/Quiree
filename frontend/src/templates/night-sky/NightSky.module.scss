@@ -1,0 +1,287 @@
+@use '../kit/kit' as *;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #3b4fae);
+  --second: var(--tp-secondary, #5d2f86);
+  --k-card: rgba(255, 255, 255, 0.07);
+  --k-line: rgba(255, 255, 255, 0.15);
+  --k-muted: #c9cef2;
+  --k-accent: #ffe9a6;
+  --k-head: var(--tp-font, 'Cormorant Garamond', Georgia, serif);
+  --k-radius: var(--tp-radius, 18px);
+  background: radial-gradient(max(500px, 46vw) 480px at 82% 60px, var(--main), transparent 72%), radial-gradient(max(420px, 40vw) 460px at 0 480px, var(--second), transparent 72%), linear-gradient(#0a1033, #130a2c 900px);
+  color: #eef0ff;
+  font-family: var(--tp-font, 'Inter', system-ui, sans-serif);
+
+  h2 {
+    font-size: 28px;
+  }
+}
+
+.sky {
+  position: relative;
+  padding: 40px 16px 34px;
+  overflow: hidden;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template: 'who stage' 1fr 'glass stage' auto / minmax(0, 1fr) minmax(0, 1.15fr);
+    gap: 34px 24px;
+    align-items: center;
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 70px 32px 60px;
+    overflow: visible;
+  }
+}
+
+.stars {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+
+  circle {
+    animation: skyTwinkle 3.4s ease-in-out infinite;
+  }
+
+  @for $n from 1 through 4 {
+    [data-n='#{$n}'] {
+      animation-delay: #{$n * -0.7}s;
+    }
+  }
+
+  @container (min-width: 860px) {
+    left: 50%;
+    width: 100cqi;
+    margin-left: -50cqi;
+  }
+}
+
+@keyframes skyTwinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.shooting {
+  position: absolute;
+  left: 70%;
+  top: 16%;
+  width: 110px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #fff, transparent);
+  opacity: 0;
+  rotate: -24deg;
+  animation: skyShoot 9s ease-in 2.5s infinite;
+}
+
+@keyframes skyShoot {
+  0% {
+    opacity: 0;
+    transform: translateX(120px);
+  }
+
+  3% {
+    opacity: 0.9;
+  }
+
+  9%,
+  100% {
+    opacity: 0;
+    transform: translateX(-330px);
+  }
+}
+
+.who {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 0 10px;
+
+  > div {
+    min-width: 0;
+  }
+
+  h1 {
+    margin: 0;
+    font: 600 clamp(28px, min(12cqi, calc(54cqi / (var(--n) * 0.5))), 62px) / 0.98 var(--tp-font, 'Cormorant Garamond', Georgia, serif);
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
+
+  p {
+    margin: 12px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #c9cef2;
+  }
+
+  @container (min-width: 860px) {
+    grid-area: who;
+    max-width: none;
+    margin: 0;
+    justify-content: flex-start;
+    flex-direction: row-reverse;
+    gap: 28px;
+    align-self: end;
+  }
+}
+
+.moon {
+  flex: none;
+  width: 122px;
+  height: 122px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 14%;
+  box-shadow: 0 0 0 1.5px #ffe9a6, 0 0 0 6px rgba(255, 246, 216, 0.14), 0 0 60px 14px rgba(255, 233, 166, 0.4);
+  animation: skyMoon 1.6s $ease backwards;
+  @include portrait-fallback(radial-gradient(circle at 35% 30%, #fffbe8, #ecd9a0), #2b2350);
+
+  &[data-initials] {
+    font-size: 34px;
+  }
+
+  @container (min-width: 860px) {
+    width: 156px;
+    height: 156px;
+  }
+}
+
+@keyframes skyMoon {
+  from {
+    opacity: 0;
+    transform: translate(26px, 70px);
+  }
+}
+
+.stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  margin: 26px auto 8px;
+  overflow: visible;
+
+  path {
+    stroke: #ffe9a6;
+    stroke-width: 1.2;
+    stroke-dasharray: 1;
+    animation: skyLine 0.6s ease-out calc(0.5s + var(--i) * 0.42s) backwards;
+  }
+
+  text {
+    fill: #fff;
+    font: 600 14px 'Inter', system-ui, sans-serif;
+  }
+
+  @container (min-width: 860px) {
+    grid-area: stage;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+}
+
+@keyframes skyLine {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.star {
+  animation: skyStar 0.7s $ease calc(0.75s + var(--i) * 0.42s) backwards;
+
+  circle {
+    fill: #fff3c4;
+  }
+
+  .halo {
+    fill: rgba(255, 233, 166, 0.22);
+  }
+}
+
+@keyframes skyStar {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+}
+
+.glass {
+  position: relative;
+  max-width: 460px;
+  margin: 26px auto 0;
+  padding: 22px 20px;
+  border-radius: 28px;
+  background: rgba(42, 32, 92, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+
+  > p {
+    margin: 0 0 18px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: #e2e5ff;
+  }
+
+  @container (min-width: 860px) {
+    grid-area: glass;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    align-self: start;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 4px;
+  margin-bottom: 20px;
+}
+
+.action {
+  @include focus(#ffe9a6);
+  flex: 1 1 54px;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  color: #d3d8fb;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+
+  svg {
+    box-sizing: border-box;
+    width: 50px;
+    height: 50px;
+    padding: 14px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.11);
+    color: #ffe9a6;
+    transition: background 0.3s, transform 0.3s $ease;
+  }
+
+  &:hover svg {
+    background: rgba(255, 233, 166, 0.24);
+    transform: translateY(-3px);
+  }
+}
+
+.actions {
+  @include viewer-buttons(linear-gradient(100deg, #ffe9a6, #ffc97a), #1a1240, var(--tp-radius, 99px));
+}
+@include calm;

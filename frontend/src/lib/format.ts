@@ -29,6 +29,9 @@ export function formatYearRange(start?: number | null, end?: number | null): str
   return String(start ?? end ?? '')
 }
 
+/** 70 → "70%" */
+export const percent = (value: number) => `${value}%`
+
 export function formatMoney(paise: number, currency = 'INR'): string {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

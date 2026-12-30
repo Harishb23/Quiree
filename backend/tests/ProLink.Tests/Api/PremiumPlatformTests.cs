@@ -64,6 +64,51 @@ public sealed class PremiumPlatformTests(TestApp app) : IClassFixture<TestApp>
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/modes/{modeId}/template", new { templateId = RestaurantPro })).StatusCode);
     }
 
+    [Theory]
+    [InlineData(24, "signature-card")]
+    [InlineData(25, "story-profile")]
+    [InlineData(26, "boarding-pass")]
+    [InlineData(28, "cover-story")]
+    [InlineData(35, "hello-chat")]
+    public async Task Animated_premium_templates_need_pro_and_are_then_shown_to_visitors(int templateId, string key)
+    {
+        var (client, auth) = await app.RegisterAsync();
+        var modeId = await CreateModeAsync(client);
+        var url = $"/api/modes/{modeId}/template";
+        Assert.Equal(HttpStatusCode.PaymentRequired, (await client.PutAsJsonAsync(url, new { templateId })).StatusCode);
+
+        await BuyAsync(client, ProMonthly);
+        Assert.Equal(HttpStatusCode.OK, (await client.PutAsJsonAsync(url, new { templateId })).StatusCode);
+
+        var visitor = await app.CreateClient().GetFromJsonAsync<PublicProfileDto>($"/api/public/{auth.User.PublicSlug}", TestApp.Json);
+        Assert.Equal(key, visitor!.Modes[0].TemplateKey);
+    }
+
+    [Fact]
+    public async Task Themed_collection_is_offered_to_the_right_accounts_and_plans()
+    {
+        var (client, _) = await app.RegisterAsync();
+        var templates = (await client.GetFromJsonAsync<List<TemplateDto>>("/api/templates", TestApp.Json))!;
+        string[] personal = ["cover-story", "vinyl", "night-sky", "travel-journal", "bento-board", "blueprint", "career-metro", "hello-chat",
+            "movie-premiere", "grand-timepiece", "royal-card", "sealed-letter", "neon-nights", "the-summit", "player-one", "through-the-lens", "comic-hero", "art-gallery"];
+        string[] business = ["morning-bakery", "lookbook", "jewel-vault", "mirror-salon", "fresh-market", "care-clinic", "power-gym", "dream-home",
+            "silver-cloche", "in-bloom", "slow-brew", "grand-hotel", "brass-plate", "open-road", "the-unboxing", "golden-invitation", "chalkboard", "still-water"];
+        Assert.All(personal, key => Assert.Contains(templates, t => t.Key == key && t is { Audience: "Personal", RequiredTier: PlanTier.Pro, IsPremium: true, IsLocked: true }));
+        Assert.All(business, key => Assert.Contains(templates, t => t.Key == key && t is { Audience: "Business", RequiredTier: PlanTier.Business, IsPremium: true, IsLocked: true }));
+    }
+
+    [Fact]
+    public async Task Living_skyline_is_a_storefront_of_the_business_plan()
+    {
+        var (client, _) = await app.RegisterAsync();
+        var modeId = await CreateModeAsync(client);
+        await BuyAsync(client, ProMonthly);
+
+        var templates = (await client.GetFromJsonAsync<List<TemplateDto>>("/api/templates", TestApp.Json))!;
+        Assert.Contains(templates, t => t is { Key: "living-skyline", Audience: "Business", RequiredTier: PlanTier.Business, IsLocked: true });
+        Assert.Equal(HttpStatusCode.BadRequest, (await client.PutAsJsonAsync($"/api/modes/{modeId}/template", new { templateId = 27 })).StatusCode);
+    }
+
     [Fact]
     public async Task Pro_unlocks_pro_templates_and_advanced_customization_but_not_business_templates()
     {

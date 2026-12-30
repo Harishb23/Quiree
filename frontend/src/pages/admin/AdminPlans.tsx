@@ -5,7 +5,8 @@ import { getErrorMessage, getFieldErrors } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import type { AdminPlanRequest } from '../../types/admin'
 import { Button } from '../../components/ui/Button'
-import { Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { SelectField, TextArea, TextField } from '../../components/ui/Field'
 import { Modal, Toggle } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
@@ -44,7 +45,7 @@ export default function AdminPlans() {
   const [saving, setSaving] = useState(false)
 
   if (plans.error) return <ErrorState message={plans.error} onRetry={plans.reload} />
-  if (!plans.data) return <PageLoader label="Loading plans…" />
+  if (!plans.data) return <PageSkeleton shape="list" label="Loading plans…" header={false} />
   const list = plans.data
   const set = (patch: Partial<AdminPlanRequest>) => setEditing((e) => (e ? { ...e, form: { ...e.form, ...patch } } : e))
 

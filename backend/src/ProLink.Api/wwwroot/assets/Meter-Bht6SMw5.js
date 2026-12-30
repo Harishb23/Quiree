@@ -1,0 +1,1 @@
+import{j as t}from"./index-DB4fI-HX.js";import{w as r}from"./whenSeen-CqiL48L3.js";const l="_track_1t32e_1",i="_fill_1t32e_8",s={track:l,fill:i};function n({percent:e}){return t.jsx("div",{ref:r,className:s.track,children:t.jsx("div",{className:s.fill,style:{width:`${e}%`}})})}export{n as M};

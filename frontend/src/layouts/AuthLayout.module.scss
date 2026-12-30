@@ -1,12 +1,24 @@
 @use '../styles/tokens' as *;
 
 .page {
+  position: relative;
   min-height: 100vh;
   display: grid;
   grid-template-columns: 1fr;
 
   @include up($bp-md) {
     grid-template-columns: minmax(380px, 0.9fr) 1.1fr;
+  }
+}
+
+// Over the photos: closed behind the words on the left, open towards the form.
+.veil {
+  position: fixed;
+  inset: 0;
+  background: rgba($bg-soft, 0.6);
+
+  @include up($bp-md) {
+    background: linear-gradient(97deg, rgba($bg-soft, 0.97) 0%, rgba($bg-soft, 0.95) 530px, rgba($bg-soft, 0.5) 800px, rgba($purple-light, 0.24) 1050px, rgba($purple-light, 0.36) 100%);
   }
 }
 
@@ -18,18 +30,18 @@
   justify-content: space-between;
   padding: 40px 48px;
   overflow: hidden;
-  border-right: 1px solid $border;
-  background:
-    radial-gradient(520px 420px at 100% 0%, rgba($purple-light-hover, 0.85), transparent 70%),
-    radial-gradient(420px 360px at 0% 100%, rgba($gold-light, 0.9), transparent 70%),
-    $bg-soft;
 
+  // Stays where it is while the form next to it changes its length or scrolls.
   @include up($bp-md) {
     display: flex;
+    position: sticky;
+    top: 0;
+    height: 100vh;
   }
 }
 
 .pitch {
+  @include enter-children(0.09s, 3);
   position: relative;
   z-index: 1;
   max-width: 440px;
@@ -43,6 +55,7 @@
   }
 
   ul {
+    @include enter-children(0.09s, 3);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -93,8 +106,9 @@
   align-items: center;
   justify-content: center;
   gap: 24px;
+  position: relative;
   padding: 32px 16px;
-  background: $bg-secondary;
+
 }
 
 .mobileLogo {
@@ -109,8 +123,8 @@
   max-width: 460px;
   padding: 36px 32px;
   border-radius: $radius-xl;
-  box-shadow: $shadow-md;
-  animation: q-fade-up 0.35s $ease;
+  box-shadow: 0 40px 90px -30px rgba($purple-deep, 0.6);
+  @include enter;
 
   @include down($bp-sm) {
     padding: 26px 18px;

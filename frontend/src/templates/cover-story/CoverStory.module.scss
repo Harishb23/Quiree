@@ -1,0 +1,308 @@
+@use '../kit/kit' as *;
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+$serif: 'Playfair Display', Georgia, serif;
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #c8102e);
+  --k-card: #fff;
+  --k-line: rgba(28, 26, 32, 0.14);
+  --k-muted: #55515c;
+  --k-accent: var(--main);
+  --k-head: var(--tp-font, #{$serif});
+  --k-radius: var(--tp-radius, 4px);
+  background: #f5f2ed var(--tp-bg-image, none) center / cover;
+  color: #1c1a20;
+  font-family: var(--tp-font, 'Inter', system-ui, sans-serif);
+}
+
+.cover {
+  position: relative;
+  max-width: 560px;
+  margin: 0 auto;
+  background: #c9ccd4;
+  overflow: hidden;
+  perspective: 1400px;
+
+  @container (min-width: 820px) {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+}
+
+.art {
+  position: relative;
+  height: clamp(540px, 164cqi, 780px);
+  overflow: hidden;
+  isolation: isolate;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 42% 0 0;
+    z-index: 1;
+    background: linear-gradient(transparent, #14121c 72%);
+  }
+
+  &[data-bare] {
+    height: clamp(420px, 120cqi, 640px);
+  }
+
+  @container (min-width: 820px) {
+    height: 740px;
+  }
+}
+
+.issue {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 14px 20px 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: #33323a;
+}
+
+.mast {
+  position: relative;
+  margin: 4px 0 0;
+  padding: 0 16px;
+  text-align: center;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: var(--main);
+  font: 900 min(calc(94cqi / (var(--n) * 0.8)), 150px) / 1.05 $serif;
+  letter-spacing: -0.045em;
+  animation: coverMast 1s $ease backwards;
+
+  @container (min-width: 820px) {
+    font-size: min(calc(51cqi / (var(--n) * 0.8)), 190px);
+  }
+}
+
+@keyframes coverMast {
+  from {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+.portrait {
+  position: absolute;
+  inset: 92px 0 0;
+  width: 100%;
+  height: calc(100% - 210px);
+  object-fit: cover;
+  object-position: 50% 12%;
+  mask: linear-gradient(transparent, #000 64px);
+  animation: coverPhoto 1.6s $ease backwards;
+  @include portrait-fallback(linear-gradient(#c9ccd4, #6d7080), rgba(255, 255, 255, 0.9));
+
+  &[data-initials] {
+    font: 900 min(46cqi, 260px) / 1 $serif;
+    padding-bottom: 130px;
+  }
+
+  @container (min-width: 820px) {
+    inset: 120px 0 0;
+    height: calc(100% - 200px);
+  }
+}
+
+@keyframes coverPhoto {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(1.06);
+  }
+}
+
+.lines {
+  position: absolute;
+  z-index: 2;
+  left: 20px;
+  right: 20px;
+  bottom: 84px;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.5);
+
+  p {
+    margin: 0;
+  }
+
+  @container (min-width: 820px) {
+    bottom: 44px;
+    left: 36px;
+    right: 90px;
+  }
+}
+
+.number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  animation: coverLine 0.8s $ease 0.7s backwards;
+
+  b {
+    font: 900 44px/1 $serif;
+    font-feature-settings: 'lnum';
+    color: #ffd84d;
+  }
+}
+
+.topics {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 0;
+  font-size: 14px;
+  font-weight: 600;
+  animation: coverLine 0.8s $ease 0.85s backwards;
+
+  li + li::before {
+    content: '/';
+    margin: 0 9px;
+    color: #ffd84d;
+  }
+}
+
+.headline {
+  margin-top: 12px !important;
+  font: 700 clamp(23px, 6.6cqi, 32px) / 1.12 var(--tp-font, #{$serif});
+  text-wrap: balance;
+  animation: coverLine 0.9s $ease 1s backwards;
+}
+
+@keyframes coverLine {
+  from {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+}
+
+.foot {
+  position: relative;
+  z-index: 3;
+  margin-top: -48px;
+  padding: 74px 20px 28px;
+  background: var(--main);
+  color: #fff;
+  clip-path: polygon(0 48px, 100% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 100%;
+  animation: coverTurn 1.1s $ease 0.35s backwards;
+
+  @container (min-width: 820px) {
+    margin: 0 0 0 -70px;
+    padding: 60px 56px 60px 122px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    clip-path: polygon(70px 0, 100% 0, 100% 100%, 0 100%);
+    transform-origin: 100% 50%;
+    animation-name: coverTurnSide;
+  }
+}
+// The page turns over.
+@keyframes coverTurn {
+  from {
+    transform: rotateX(-82deg);
+  }
+}
+
+@keyframes coverTurnSide {
+  from {
+    transform: rotateY(-82deg);
+  }
+}
+
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+
+  h1 {
+    margin: 0;
+    font: 900 clamp(20px, min(10cqi, calc(62cqi / (var(--n) * 0.62))), 54px) / 1.02 var(--tp-font, #{$serif});
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 10px 0 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  img {
+    flex: none;
+    width: 88px;
+    height: 88px;
+    border: 5px solid #fff;
+  }
+
+  > div {
+    min-width: 0;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 22px 0 18px;
+}
+
+.action {
+  @include focus(#fff);
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  border-radius: 50%;
+  color: #fff;
+  transition: transform 0.3s $ease, background 0.3s;
+
+  &:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.16);
+  }
+}
+
+.actions {
+  @include viewer-buttons(#fff, var(--main), var(--tp-radius, 4px));
+}
+
+.story {
+  padding-top: 48px;
+}
+@include calm;
+
+// Small phones: keep the face free.
+@container (max-width: 359px) {
+  .topics {
+    display: none;
+  }
+
+  .headline {
+    font-size: 20px;
+  }
+
+  .quick {
+    gap: 8px;
+  }
+
+  .action {
+    width: 48px;
+    height: 48px;
+  }
+}

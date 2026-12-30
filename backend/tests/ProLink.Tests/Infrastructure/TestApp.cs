@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using ProLink.Application.DTOs;
@@ -29,6 +30,7 @@ public class TestApp : WebApplicationFactory<Program>
     public FakeEmailSender Emails { get; } = new();
     public FakeRazorpayClient Razorpay { get; } = new();
     public FakeGoogleValidator Google { get; } = new();
+    public BeforeSaveHook BeforeSave { get; } = new();
 
     public static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
     {
@@ -60,7 +62,7 @@ public class TestApp : WebApplicationFactory<Program>
         {
             services.RemoveAll<DbContextOptions<AppDbContext>>();
             services.RemoveAll<AppDbContext>();
-            services.AddDbContext<AppDbContext>(o => o.UseSqlite(_connection));
+            services.AddDbContext<AppDbContext>(o => o.UseSqlite(_connection).AddInterceptors(BeforeSave));
 
             // Uploaded test files go to a throwaway folder, never the real wwwroot/uploads.
             services.Configure<StorageOptions>(o => o.RootPath = _uploads);
@@ -93,12 +95,12 @@ public class TestApp : WebApplicationFactory<Program>
         RegisterAsync(username, email, "Business");
 
     public async Task<(HttpClient Client, AuthResponse Auth)> RegisterAsync(string? username = null, string? email = null,
-        string accountType = "Personal")
+        string accountType = "Personal", string fullName = "Harish Baskar")
     {
         var client = CreateClient();
         var response = await client.PostAsJsonAsync("/api/auth/register", new
         {
-            fullName = "Harish Baskar",
+            fullName,
             email = email ?? $"user{Guid.NewGuid():N}@example.com",
             password = "Passw0rd!",
             username,
@@ -118,6 +120,25 @@ public class TestApp : WebApplicationFactory<Program>
             _connection.Dispose();
             try { if (Directory.Exists(_uploads)) Directory.Delete(_uploads, recursive: true); } catch (IOException) { }
         }
+    }
+}
+
+/// <summary>
+/// Runs a test's own step right before the API saves. Two requests at the same moment can't be timed reliably in a test;
+/// with this hook the other request lands exactly between the API's check and its save.
+/// </summary>
+public sealed class BeforeSaveHook : SaveChangesInterceptor
+{
+    /// <summary>Runs once, before the next save. Saves made by the step itself don't start it again.</summary>
+    public Func<AppDbContext, Task>? Next { get; set; }
+
+    public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData,
+        InterceptionResult<int> result, CancellationToken cancellationToken = default)
+    {
+        var step = Next;
+        Next = null;
+        if (step is not null) await step((AppDbContext)eventData.Context!);
+        return result;
     }
 }
 

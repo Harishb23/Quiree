@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { AxiosError, AxiosHeaders } from 'axios'
@@ -33,7 +33,14 @@ function openPermanentUrl(slug = 'harish') {
 }
 
 const chooserHeading = () => screen.findByRole('heading', { name: /choose a profile mode/i })
-const card = () => screen.findByRole('article')
+const fullProfileButton = () => screen.queryByRole('button', { name: 'View Full Profile' })
+/** The full profile card, opened from the introduction when that is still on screen. */
+const card = async () => {
+  await waitFor(() => expect(fullProfileButton() ?? screen.queryByRole('article')).toBeTruthy())
+  const button = fullProfileButton()
+  if (button) await userEvent.click(button)
+  return screen.findByRole('article')
+}
 const saveContact = () => screen.getByRole('link', { name: /save contact/i })
 const option = (name: RegExp) => screen.getByRole('checkbox', { name })
 
@@ -133,6 +140,7 @@ describe('Public profile scan flow', () => {
     const tabs = await screen.findByRole('tablist')
     expect(within(tabs).getAllByRole('tab').map((t) => t.textContent)).toEqual(['HR Manager', 'Software Developer'])
     await userEvent.click(within(tabs).getByRole('tab', { name: 'Software Developer' }))
+    await card()
     expect(saveContact()).toHaveAttribute('href', '/api/public/harish/vcard?modeId=dev')
   })
 
@@ -187,6 +195,62 @@ describe('Public profile scan flow', () => {
   })
 })
 
+describe('Short introduction after a scan', () => {
+  const sentence = 'Builds calm and reliable products for people who are in a hurry every day.'
+  const rich = () =>
+    makeProfile({
+      allowViewerModeSelection: false,
+      defaultModeId: 'dev',
+      modes: [
+        makeMode({
+          id: 'dev',
+          modeName: 'Software Developer',
+          summary: `${sentence} ${'Has a long story to tell about each and every one of them. '.repeat(5)}`,
+          skills: ['A1', 'B2', 'C3', 'D4', 'E5', 'F6', 'G7'].map((name) => ({ name })),
+          workExperiences: [{ title: 'Lead', company: 'Acme', isCurrent: true, responsibilities: 'Runs the team' }],
+          projects: [{ title: 'Apollo' }],
+        }),
+      ],
+    })
+
+  beforeEach(() => {
+    localStorage.clear()
+    getProfile.mockReset()
+    getProfile.mockResolvedValue(rich())
+  })
+
+  it('shows who it is, a short summary and a few skills, and nothing else of the profile', async () => {
+    openPermanentUrl()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Harish Baskar' })).toBeInTheDocument()
+    expect(screen.getByRole('img', { name: 'Harish Baskar' })).toBeInTheDocument()
+    expect(screen.getByText('Software Developer Designation')).toBeInTheDocument()
+    expect(screen.getByText(new RegExp(`^${sentence}`)).textContent!.length).toBeLessThanOrEqual(171)
+    expect(within(screen.getByRole('list', { name: 'Key skills' })).getAllByRole('listitem')).toHaveLength(5)
+    for (const hidden of ['F6', 'Runs the team', 'Apollo', 'owner@example.com']) expect(screen.queryByText(hidden)).toBeNull()
+    expect(screen.queryByRole('link', { name: /save contact|call|email/i })).toBeNull()
+  })
+
+  it('opens the full profile on request and comes back to the introduction', async () => {
+    openPermanentUrl()
+    await card()
+    expect(screen.getByText('Runs the team')).toBeInTheDocument()
+    expect(screen.getByText('Apollo')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Back to introduction' }))
+    await waitFor(() => expect(fullProfileButton()).toBeInTheDocument())
+    expect(screen.queryByText('Runs the team')).toBeNull()
+  })
+
+  it('leaves out what the owner has hidden', async () => {
+    const profile = rich()
+    profile.modes[0]!.appearance = { hiddenSections: ['about', 'skills'] }
+    getProfile.mockResolvedValue(profile)
+    openPermanentUrl()
+    await waitFor(() => expect(fullProfileButton()).toBeInTheDocument())
+    expect(screen.queryByText(new RegExp(sentence))).toBeNull()
+    expect(screen.queryByRole('list', { name: 'Key skills' })).toBeNull()
+  })
+})
+
 describe('Full-page templates and visitor analytics', () => {
   beforeEach(() => {
     localStorage.clear()
@@ -194,14 +258,15 @@ describe('Full-page templates and visitor analytics', () => {
     vi.mocked(publicApi.track).mockReset()
   })
 
-  it('a full-page template is the landing page (no card step) and records one view, flagged direct for QR opens', async () => {
+  it('a full-page template is the full profile (no card step) and records one view, flagged direct for QR opens', async () => {
     getProfile.mockResolvedValue(
       makeProfile({ allowViewerModeSelection: false, defaultModeId: 'x', modes: [makeMode({ id: 'x', modeName: 'Executive', templateKey: 'executive-elite' })] }),
     )
     openPermanentUrl()
     expect(await screen.findByRole('heading', { level: 1, name: 'Harish Baskar' })).toBeInTheDocument()
+    await userEvent.click(fullProfileButton()!)
     expect(screen.queryByRole('article')).toBeNull()
-    expect(screen.getByRole('link', { name: /save contact/i })).toHaveAttribute('href', '/api/public/harish/vcard?modeId=x')
+    expect(await screen.findByRole('link', { name: /save contact/i })).toHaveAttribute('href', '/api/public/harish/vcard?modeId=x')
     expect(publicApi.track).toHaveBeenCalledTimes(1)
     expect(publicApi.track).toHaveBeenCalledWith('harish', 'ProfileView', { modeId: 'x', direct: true })
   })

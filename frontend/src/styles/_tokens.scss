@@ -100,10 +100,12 @@ $control-sm: 34px;
 $control-md: 42px;
 $control-lg: 50px;
 
-// Motion
+// Motion: one curve and three speeds for the whole site
 $ease: cubic-bezier(0.22, 1, 0.36, 1);
+$ease-leave: cubic-bezier(0.4, 0, 1, 1); // for things that go away
 $dur-fast: 0.15s;
 $dur: 0.25s;
+$dur-slow: 0.45s; // first appearance of a block
 
 // Breakpoints
 $bp-xs: 400px;
@@ -171,17 +173,170 @@ $shadow-card-light: 0 18px 50px -24px rgba(40, 20, 120, 0.35);
   box-shadow: $shadow-sm;
 }
 
-// Subtle lift on hover for interactive cards
+// Subtle lift on hover for interactive cards. Only for a real pointer: on a touch screen the card
+// would stay lifted after a tap.
 @mixin card-hover {
   transition:
     transform $dur $ease,
     box-shadow $dur $ease,
     border-color $dur $ease;
 
-  &:hover {
-    transform: translateY(-2px);
-    border-color: $border-strong;
-    box-shadow: $shadow-md;
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-3px) scale(1.008);
+      border-color: $border-strong;
+      box-shadow: $shadow-md;
+    }
+  }
+}
+
+// Gives way a little while it is pressed. Put `scale` into the element's own transition.
+@mixin press($scale: 0.97) {
+  &:active:not(:disabled) {
+    scale: $scale;
+  }
+}
+
+// Animations named q-… live in global.scss; inside a module they are only found as global(q-…).
+
+// First appearance of a block: it fades in while rising a little. Nothing stays on the element
+// afterwards, so hover effects and fixed parts inside it keep working.
+@mixin enter($delay: 0s) {
+  animation: global(q-fade-up) $dur-slow $ease $delay backwards;
+}
+
+// The items of a grid or list appear one after the other, the last ones together.
+@mixin enter-children($step: 0.05s, $count: 7) {
+  > * {
+    @include enter($step * $count);
+  }
+
+  @for $n from 1 through $count {
+    > :nth-child(#{$n}) {
+      animation-delay: $step * ($n - 1);
+    }
+  }
+}
+
+// Holds an animation at its first frame until its chart is on the screen (see whenSeen).
+@mixin until-seen {
+  @media screen {
+    :where([data-wait]:not([data-seen])) & {
+      animation-play-state: paused;
+    }
+  }
+
+  @media print {
+    animation: none;
+  }
+}
+
+// A bar that grows from the left; `--i` is its place in the list.
+@mixin grow-x($duration: 0.9s) {
+  transform-origin: left;
+  animation: global(q-grow-x) $duration $ease calc(0.12s + var(--i, 0) * 60ms) backwards;
+  @include until-seen;
+}
+
+// One highlight for a whole row of links or tabs that glides to the selected one (see useSlidingPill,
+// which measures the place). Until it is placed, the items keep their own background.
+@mixin sliding-pill($color: $purple-light, $radius: $radius-sm, $shadow: none) {
+  position: relative;
+  isolation: isolate;
+
+  &[data-pill]
+    > :is([aria-current='page'], [aria-selected='true'], [aria-checked='true'], [aria-pressed='true']) {
+    background: none;
+    box-shadow: none;
+  }
+
+  &::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: 0;
+    width: var(--pill-w);
+    height: var(--pill-h);
+    border-radius: $radius;
+    background: $color;
+    box-shadow: $shadow;
+    transform: translate(var(--pill-x), var(--pill-y));
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity $dur $ease;
+  }
+
+  &[data-pill='on']::before {
+    opacity: 1;
+    transition:
+      transform 0.35s $ease,
+      width 0.35s $ease,
+      height 0.35s $ease,
+      opacity $dur $ease;
+  }
+}
+
+// Everything marked `data-reveal` slides in once it scrolls into view; the children of
+// `data-reveal='group'` come one after the other. See useRevealOnScroll: its class is only set when
+// motion is allowed, so nothing is ever hidden for visitors without it.
+@mixin scroll-reveal {
+  $reveal-dur: 0.8s;
+
+  [data-reveal=''],
+  [data-reveal='group'] > * {
+    transition-property: opacity, translate, scale, transform, box-shadow, border-color;
+    transition-duration: $reveal-dur, $reveal-dur, $reveal-dur, $dur, $dur, $dur;
+    transition-timing-function: $ease;
+    transition-delay: calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), calc(var(--i, 0) * 90ms), 0s, 0s, 0s;
+  }
+
+  @for $n from 2 through 6 {
+    [data-reveal='group'] > :nth-child(#{$n}) {
+      --i: #{$n - 1};
+    }
+  }
+
+  // Phones mostly show one column: a card that scrolls into view must not wait for the ones above it.
+  @include down($bp-sm) {
+    [data-reveal=''] {
+      transition-delay: 0s;
+    }
+  }
+
+  // Headlines come in word by word, then the highlight is drawn behind the word that matters.
+  [data-word] {
+    display: inline-block;
+    transition:
+      opacity 0.6s $ease,
+      translate 0.6s $ease;
+    transition-delay: calc(0.1s + var(--i, 0) * 45ms);
+  }
+
+  [data-mark] {
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    transition: background-size 0.8s $ease 0.45s;
+  }
+
+  // Not on paper: a printed page has to be complete.
+  @media screen {
+    [data-reveal='']:not([data-shown]),
+    [data-reveal='group']:not([data-shown]) > * {
+      opacity: 0;
+      translate: 0 32px;
+    }
+
+    [data-reveal]:not([data-shown]) {
+      [data-word] {
+        opacity: 0;
+        translate: 0 0.5em;
+      }
+
+      [data-mark] {
+        background-size: 0% 100%;
+      }
+    }
   }
 }
 
@@ -224,7 +379,9 @@ $shadow-card-light: 0 18px 50px -24px rgba(40, 20, 120, 0.35);
   transition:
     color $dur-fast $ease,
     background $dur-fast $ease,
-    border-color $dur-fast $ease;
+    border-color $dur-fast $ease,
+    scale $dur-fast $ease;
+  @include press(0.92);
 
   &:hover:not(:disabled) {
     color: $purple-royal;
@@ -240,6 +397,13 @@ $shadow-card-light: 0 18px 50px -24px rgba(40, 20, 120, 0.35);
   svg {
     width: 16px;
     height: 16px;
+    transition: transform $dur $ease;
+  }
+
+  @media (hover: hover) {
+    &:hover:not(:disabled) svg {
+      transform: scale(1.1);
+    }
   }
 }
 
@@ -247,7 +411,7 @@ $shadow-card-light: 0 18px 50px -24px rgba(40, 20, 120, 0.35);
 @mixin skeleton {
   background: linear-gradient(110deg, $bg-soft 30%, $purple-light 50%, $bg-soft 70%);
   background-size: 200% 100%;
-  animation: q-shimmer 1.4s linear infinite;
+  animation: global(q-shimmer) 1.4s linear infinite;
 }
 
 @mixin focus-ring($color: $purple-primary) {

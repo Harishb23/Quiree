@@ -79,3 +79,56 @@
     -webkit-tap-highlight-color: transparent;
   }
 }
+
+// Save Contact, Share … in the look of a design. The first button is the main one.
+@mixin viewer-buttons($bg, $fg, $radius: 14px) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  > *:nth-child(n) {
+    @include focus(currentColor);
+    flex: 1 1 130px;
+    min-height: 50px;
+    border: 1.5px solid color-mix(in srgb, currentColor 34%, transparent);
+    border-radius: $radius;
+    font-family: inherit;
+    font-weight: 700;
+
+    &,
+    &:hover {
+      background: transparent;
+      color: inherit;
+      box-shadow: none;
+    }
+  }
+
+  > *:first-child {
+    flex-basis: 100%;
+    border-color: transparent;
+
+    &,
+    &:hover {
+      background: $bg;
+      color: $fg;
+    }
+  }
+}
+
+// Miniatures and visitors who asked for less motion see the finished picture.
+@mixin calm {
+  .still *,
+  .still *::before,
+  .still *::after {
+    animation: none !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .page *,
+    .page *::before,
+    .page *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

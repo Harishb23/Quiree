@@ -31,7 +31,7 @@ export default function MinimalPersonal(props: TemplateProps) {
           <section className={s.section}>
             <h2>Now &amp; before</h2>
             <ul className={s.plain}>
-              {data.experiences.slice(0, 4).map((w, i) => (
+              {data.experiences.slice(0, props.compact ? 4 : undefined).map((w, i) => (
                 <li key={i}>
                   <strong>{w.title}</strong>, {w.company}
                   {w.dateRange && <span className={s.muted}> · {w.dateRange}</span>}

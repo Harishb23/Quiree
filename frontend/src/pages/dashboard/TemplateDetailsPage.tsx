@@ -1,15 +1,17 @@
 import { useEffect, useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, Check, Crown, Lock, Palette, QrCode, Wand2 } from 'lucide-react'
 import { modesApi, templatesApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
+import { useSlidingPill } from '../../hooks/useSlidingPill'
 import { useSubscription } from '../../hooks/useSubscription'
 import { useTemplateWorkspace } from '../../hooks/useTemplateWorkspace'
 import { templateTier } from '../../lib/entitlements'
 import type { ModeAppearance } from '../../types/api'
 import { Button } from '../../components/ui/Button'
 import { SelectField } from '../../components/ui/Field'
-import { ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { AppearanceEditor } from '../../components/templates/AppearanceEditor'
 import { PremiumBadge } from '../../components/templates/PremiumBadge'
 import { CATEGORY_LABELS } from '../../components/templates/TemplateCard'
@@ -28,6 +30,7 @@ export default function TemplateDetailsPage() {
   const [device, setDevice] = useState<PreviewDevice>('mobile')
   const [upgrade, setUpgrade] = useState(false)
   const [tab, setTab] = useState<'about' | 'customize'>('about')
+  const tabsRow = useSlidingPill<HTMLDivElement>()
   const [appearance, setAppearance] = useState<ModeAppearance>({})
 
   // Load the selected mode's saved appearance into the editor.
@@ -47,11 +50,13 @@ export default function TemplateDetailsPage() {
     return tab === 'customize' ? { ...base, mode: { ...base.mode, appearance } } : base
   }, [t, ws, tab, appearance])
 
-  if (template.loading && !t) return <PageLoader label="Loading template…" />
+  if (template.loading && !t) return <PageSkeleton shape="split" label="Loading template…" />
   if (template.error || !t || !source) return <ErrorState message={template.error ?? 'Template not found.'} onRetry={template.reload} />
 
   const tier = templateTier(t)
   const isBusinessTemplate = t.audience === 'Business'
+  // An old link to a design of the other kind of account.
+  if (isBusinessTemplate !== ws.isBusiness) return <Navigate to="/dashboard/templates" replace />
   const inUse = t.key === (ws.isBusiness ? ws.selectedBusinessKey : ws.selectedKey)
   const canCustomize = !ws.isBusiness && !isBusinessTemplate && !!ws.targetId
 
@@ -87,7 +92,7 @@ export default function TemplateDetailsPage() {
           </div>
 
           {canCustomize && (
-            <div className={styles.tabs} role="tablist">
+            <div ref={tabsRow} className={styles.tabs} role="tablist">
               <button type="button" role="tab" aria-selected={tab === 'about'} onClick={() => setTab('about')}>
                 Overview
               </button>

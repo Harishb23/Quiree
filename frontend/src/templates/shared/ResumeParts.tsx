@@ -17,6 +17,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { BrandIcon } from '../../components/ui/BrandIcon'
+import { FadeImg } from '../../components/ui/FadeImg'
 import { assetUrl } from '../../lib/url'
 import { initials } from '../../lib/format'
 import type { ContactKind, ResumeData } from './useResumeData'
@@ -76,7 +77,7 @@ export function Avatar({
   className?: string
 }) {
   const src = assetUrl(photoUrl)
-  if (src) return <img className={cx(s.avatar, className)} src={src} alt={name} loading="lazy" />
+  if (src) return <FadeImg className={cx(s.avatar, className)} src={src} alt={name} loading="lazy" />
   return (
     <div className={cx(s.avatar, s.avatarFallback, className)} role="img" aria-label={name}>
       {initials(name)}

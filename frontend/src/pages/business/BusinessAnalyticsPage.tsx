@@ -3,7 +3,8 @@ import { Globe, MapPin, MessageCircle, Phone, Share2, ShieldCheck } from 'lucide
 import { businessApi } from '../../api/businessApi'
 import { useAsync } from '../../hooks/useAsync'
 import { formatDate } from '../../lib/format'
-import { ErrorState, PageLoader, Spinner } from '../../components/ui/Feedback'
+import { ErrorState, Spinner } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard } from '../../components/ui/Surface'
 import { FilterTabs } from '../../components/ui/Widgets'
 import { BusinessAnalyticsCard } from '../../components/business/insights/BusinessAnalyticsCard'
@@ -46,9 +47,9 @@ export default function BusinessAnalyticsPage() {
       {state.error ? (
         <ErrorState message={state.error} onRetry={state.reload} />
       ) : !a ? (
-        <PageLoader label="Loading analytics…" />
+        <PageSkeleton shape="dashboard" label="Loading analytics…" header={false} />
       ) : (
-        <div aria-busy={state.loading}>
+        <div className={styles.blocks} aria-busy={state.loading}>
           {state.loading && (
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 8 }}>
               <Spinner size={18} label="Updating" />

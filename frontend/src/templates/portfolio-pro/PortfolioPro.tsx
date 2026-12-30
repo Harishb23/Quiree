@@ -2,6 +2,7 @@ import { ArrowUpRight, Quote } from 'lucide-react'
 import type { TemplateProps } from '../types'
 import { useProfileView } from '../kit/useProfileView'
 import { Portrait, QuickActions, Reveal, SocialIcons, VideoBlock, cx } from '../kit/parts'
+import { FadeImg } from '../../components/ui/FadeImg'
 import s from './PortfolioPro.module.scss'
 
 const TESTIMONIAL = /testimonial|review|feedback|client|said|recommend/i
@@ -34,7 +35,7 @@ export default function PortfolioPro(props: TemplateProps) {
           {v.show('about') && data.summary && <p className={s.lede}>{data.summary}</p>}
         </div>
         <div className={s.heroMedia}>
-          {v.cover ? <img src={v.cover} alt="" className={s.coverImg} /> : <div className={s.coverFill} aria-hidden />}
+          {v.cover ? <FadeImg src={v.cover} alt="" className={s.coverImg} /> : <div className={s.coverFill} aria-hidden />}
           <Portrait v={v} className={s.photo} />
         </div>
       </header>
@@ -102,7 +103,7 @@ export default function PortfolioPro(props: TemplateProps) {
             <Reveal className={s.section} disabled={still}>
               <h2 className={s.h2}>Capabilities</h2>
               <ul className={s.meters}>
-                {skills.slice(0, 10).map((k) => (
+                {skills.slice(0, props.compact ? 10 : undefined).map((k) => (
                   <li key={k.name}>
                     <span>{k.name}</span>
                     <span className={s.bar}>

@@ -20,7 +20,7 @@ public sealed class UnlockAllFeaturesTests(UnlockedTestApp app) : IClassFixture<
         var status = await client.GetFromJsonAsync<SubscriptionStatusDto>("/api/subscription", TestApp.Json);
         Assert.True(status!.Entitlements.AllFeaturesUnlocked);
         Assert.True(status.Entitlements.AllowsPremiumTemplates);
-        Assert.Equal(10, status.Entitlements.MaxModes);
+        Assert.Equal(20, status.Entitlements.MaxModes); // the Business plans allow the most
         Assert.False(status.Entitlements.IsPaid); // stays truthful: they haven't paid
 
         var templates = await client.GetFromJsonAsync<List<TemplateDto>>("/api/templates", TestApp.Json);

@@ -4,10 +4,12 @@ import { Eye, Layers, Pencil, Plus, Star, Trash2 } from 'lucide-react'
 import { modesApi, subscriptionApi } from '../../api/endpoints'
 import { getErrorMessage } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
+import { celebrate } from '../../lib/celebrate'
 import { modeTypes } from '../../lib/modeTypes'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
-import { GlassCard, Modal, Toggle } from '../../components/ui/Surface'
+import { Alert, Badge, EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
+import { GlassCard, Modal, Toggle, WhileOpen } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import { ModePreviewModal } from './ModePreviewModal'
 import type { ModeSummary } from '../../types/api'
@@ -22,7 +24,7 @@ export default function ModesPage() {
   const [toDelete, setToDelete] = useState<ModeSummary | null>(null)
   const [previewId, setPreviewId] = useState<string | null>(null)
 
-  if (modes.loading && !modes.data) return <PageLoader label="Loading profile modes…" />
+  if (modes.loading && !modes.data) return <PageSkeleton shape="cards" label="Loading profile modes…" />
   if (modes.error || !modes.data) return <ErrorState message={modes.error ?? 'Unknown error'} onRetry={modes.reload} />
 
   const list = modes.data
@@ -45,6 +47,7 @@ export default function ModesPage() {
       const updated = await modesApi.setPublished(m.id, value)
       modes.setData(list.map((x) => (x.id === updated.id ? updated : x)))
       toast.success(value ? `${m.modeName} is now visible to viewers.` : `${m.modeName} is hidden from viewers.`)
+      if (value) celebrate()
     })
 
   const makeDefault = (m: ModeSummary) =>
@@ -94,6 +97,7 @@ export default function ModesPage() {
 
       {list.length === 0 ? (
         <EmptyState
+          first
           icon={<Layers />}
           title="Create your first professional identity"
           description="For example: Software Developer, HR Manager, Entrepreneur or Digital Marketer. Each mode gets its own resume and template."
@@ -184,7 +188,7 @@ export default function ModesPage() {
         </p>
       </Modal>
 
-      {previewId && <ModePreviewModal modeId={previewId} onClose={() => setPreviewId(null)} />}
+      <WhileOpen>{previewId && <ModePreviewModal modeId={previewId} onClose={() => setPreviewId(null)} />}</WhileOpen>
     </>
   )
 }

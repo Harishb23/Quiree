@@ -13,6 +13,7 @@ import { openRazorpayCheckout } from '../../lib/razorpay'
 import type { CheckoutQuote, Plan, PlanTier } from '../../types/api'
 import { Button } from '../../components/ui/Button'
 import { Alert, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { PageSkeleton, SkeletonRows } from '../../components/ui/PageSkeleton'
 import { TextArea } from '../../components/ui/Field'
 import { CardHeader, GlassCard, Modal } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
@@ -48,7 +49,7 @@ export default function SubscriptionPage() {
   const saving = Math.max(0, ...groups.map(yearlySaving))
   const focus = params.get('plan')
 
-  if ((status.loading && !status.data) || (plans.loading && !plans.data)) return <PageLoader label="Loading plans…" />
+  if ((status.loading && !status.data) || (plans.loading && !plans.data)) return <PageSkeleton shape="billing" label="Loading plans…" />
   if (status.error || plans.error || !status.data) {
     return <ErrorState message={status.error ?? plans.error ?? 'Unknown error'} onRetry={() => (void status.reload(), void plans.reload())} />
   }
@@ -191,7 +192,7 @@ export default function SubscriptionPage() {
           {payments.error ? (
             <ErrorState message={payments.error} onRetry={payments.reload} />
           ) : !payments.data ? (
-            <PageLoader label="Loading payments…" />
+            <SkeletonRows count={3} />
           ) : (
             <PaymentHistory payments={payments.data} customer={user ? { name: user.fullName, email: user.email } : undefined} />
           )}

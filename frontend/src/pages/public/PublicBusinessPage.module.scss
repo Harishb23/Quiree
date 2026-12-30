@@ -6,6 +6,8 @@
 }
 
 .footer {
+  // Pulled up into the storefront's empty bottom space, so it has to be painted above the storefront.
+  position: relative;
   display: flex;
   justify-content: center;
   // Clears the fixed quick-action bar on phones.
@@ -43,6 +45,7 @@
 
 .missing {
   @include card;
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 12px;

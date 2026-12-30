@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Eye, EyeOff, Package, Pencil, Star, Trash2 } from 'lucide-react'
+import { FadeImg } from '../../ui/FadeImg'
 import { Badge } from '../../ui/Feedback'
 import { assetUrl } from '../../../lib/url'
 import { formatMoney } from '../../../lib/format'
@@ -40,7 +41,7 @@ export function BusinessProductCard({
   return (
     <article className={styles.productCard}>
       <Link to={editTo} className={styles.productMedia} aria-label={`Edit ${product.name}`}>
-        {cover ? <img src={cover} alt="" loading="lazy" /> : <Package aria-hidden />}
+        {cover ? <FadeImg src={cover} alt="" loading="lazy" /> : <Package aria-hidden />}
         <span className={styles.mediaBadges}>
           {product.isFeatured && (
             <Badge tone="gold">

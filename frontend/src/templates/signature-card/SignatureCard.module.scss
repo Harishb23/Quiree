@@ -1,0 +1,363 @@
+@use '../kit/kit' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.page {
+  @include page-base;
+  --foil-1: var(--tp-primary, #8fd3ff);
+  --foil-2: var(--tp-secondary, #d9a7ff);
+  --foil-3: color-mix(in srgb, var(--foil-1) 35%, #ffe3b0);
+  --foil-4: color-mix(in srgb, var(--foil-2) 30%, #c9fff0);
+  --k-card: rgba(255, 255, 255, 0.07);
+  --k-line: rgba(255, 255, 255, 0.14);
+  --k-muted: rgba(255, 255, 255, 0.76);
+  --k-accent: #ffdca3;
+  --k-head: var(--tp-font, 'Space Grotesk', 'Inter', sans-serif);
+  --k-radius: var(--tp-radius, 18px);
+  position: relative;
+  background: #120c22 var(--tp-bg-image, none) center / cover;
+  color: #fff;
+  font-family: var(--tp-font, 'Inter', system-ui, sans-serif);
+}
+
+// Light of the foil on the wall behind the card.
+.glow {
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  width: 760px;
+  height: 640px;
+  margin-left: -380px;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--foil-2) 42%, transparent), transparent);
+  pointer-events: none;
+}
+
+.top {
+  position: relative;
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 64px 22px 40px;
+}
+
+.scene {
+  --rx: 0;
+  --ry: 0;
+  position: relative;
+  aspect-ratio: 1.586;
+  perspective: 1100px;
+  touch-action: pan-y;
+}
+
+.rise {
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: rise 1.5s $ease 0.35s backwards;
+}
+
+.card {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(calc(var(--rx) * -13deg)) rotateY(calc(var(--ry) * 17deg + var(--turn, 0deg)));
+  transition: transform 0.8s $ease;
+
+  &[data-turned] {
+    --turn: 180deg;
+  }
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 22px;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #241a3d;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.36),
+    0 34px 60px -26px rgba(0, 0, 0, 0.85);
+}
+
+.foil {
+  position: absolute;
+  inset: -62%;
+  background: repeating-linear-gradient(118deg, var(--foil-1) 0, var(--foil-2) 9%, var(--foil-3) 17%, var(--foil-4) 25%, var(--foil-1) 33%);
+  opacity: 0.95;
+  // The foil runs against the card, as light does on a real one.
+  transform: translate(calc(var(--ry) * 16%), calc(var(--rx) * 16%)) rotate(calc(var(--ry) * 42deg));
+  transition: transform 0.9s ease-out;
+  animation: shimmer 14s ease-in-out infinite alternate;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(112deg, rgba(18, 12, 34, 0.84) 12%, rgba(18, 12, 34, 0.5) 52%, rgba(18, 12, 34, 0) 88%);
+}
+
+.front {
+  position: absolute;
+  inset: 0;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  h1 {
+    margin: 0;
+    max-width: 88%;
+    font: 700 clamp(25px, 8cqi, 36px) / 1.04 var(--k-head);
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 8px 0 0;
+    font-size: 14px;
+    color: rgba(255, 255, 255, 0.88);
+  }
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.company {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.portrait {
+  flex: none;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.75);
+  @include portrait-fallback(rgba(18, 12, 34, 0.72), #fff);
+}
+
+.back {
+  transform: rotateY(180deg);
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 24px;
+
+  img {
+    position: relative;
+    height: 100%;
+    max-width: 52%;
+    border-radius: 14px;
+    object-fit: contain;
+  }
+
+  div {
+    position: relative;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    margin: 6px 0 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.88);
+  }
+}
+
+.turn {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: 22px;
+  background: none;
+  cursor: pointer;
+  @include focus(#fff);
+}
+
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 20px 0 24px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+// The envelope is there only while the card comes out of it.
+.envelopeBack,
+.envelopeFront {
+  position: absolute;
+  left: -3%;
+  right: -3%;
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+  animation: envelope 1.9s ease-in;
+}
+
+.envelopeBack {
+  top: 22%;
+  bottom: -14%;
+  background: #3b2c60;
+}
+
+.envelopeFront {
+  top: 44%;
+  bottom: -14%;
+  background: linear-gradient(170deg, #6a52a3, #4a3878);
+  clip-path: polygon(0 0, 50% 42%, 100% 0, 100% 100%, 0 100%);
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(46%) rotateX(-18deg) scale(0.88);
+    opacity: 0;
+  }
+
+  25% {
+    opacity: 1;
+  }
+}
+
+@keyframes envelope {
+  0% {
+    opacity: 0;
+    translate: 0 26px;
+  }
+
+  18%,
+  58% {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  100% {
+    opacity: 0;
+    translate: 0 150px;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    rotate: -16deg;
+  }
+
+  to {
+    rotate: 24deg;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.action {
+  @include focus(#fff);
+  flex: 1 1 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 4px;
+  border-radius: var(--k-radius);
+  border: 1px solid var(--k-line);
+  background: var(--k-card);
+  color: #fff;
+  font-size: 13px;
+  text-decoration: none;
+  animation: up 0.7s $ease backwards;
+  transition:
+    transform 0.3s $ease,
+    background-color 0.3s ease;
+
+  @container (min-width: 440px) {
+    flex-basis: 64px;
+  }
+
+  svg {
+    color: var(--k-accent);
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  @for $i from 1 through 5 {
+    &:nth-child(#{$i}) {
+      animation-delay: #{1.1 + $i * 0.09}s;
+    }
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+  animation: up 0.7s $ease 1.6s backwards;
+}
+
+@keyframes up {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
+
+.still {
+  .rise,
+  .foil,
+  .envelopeBack,
+  .envelopeFront,
+  .action,
+  .actions {
+    animation: none;
+  }
+
+  .card {
+    transform: rotateX(5deg) rotateY(-12deg);
+  }
+}
+
+// Shown in the phone of the homepage: the card sways by itself there.
+:global([data-live]) .still {
+  .card {
+    animation: sway 6s ease-in-out infinite alternate;
+  }
+
+  .foil {
+    animation: shimmer 6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: rotateX(7deg) rotateY(-19deg);
+  }
+
+  to {
+    transform: rotateX(-4deg) rotateY(17deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation: none !important;
+  }
+
+  .card,
+  .foil,
+  .action {
+    transition: none;
+  }
+}

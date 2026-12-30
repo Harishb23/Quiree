@@ -1,0 +1,348 @@
+@use '../kit/kit' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.page {
+  @include page-base;
+  background: #f6f4fb;
+  color: #1c1730;
+  font-family: 'Inter', system-ui, sans-serif;
+  padding-bottom: 40px;
+}
+
+.sky {
+  --top: #6db5ea;
+  --low: #d9eefb;
+  --back: #9fb9d8;
+  --front: #4b5f8a;
+  --road: #33415f;
+  --lit: 0.12;
+  position: relative;
+  height: 540px;
+  overflow: hidden;
+  background: linear-gradient(var(--top), var(--low) 78%);
+  color: #14203c;
+
+  &[data-sky='dawn'] {
+    --top: #8fa8e0;
+    --low: #ffd9b8;
+    --back: #c39fb9;
+    --front: #6b4f7d;
+    --road: #46355a;
+    --lit: 0.45;
+  }
+
+  &[data-sky='dusk'] {
+    --top: #4a3a86;
+    --low: #ffab7a;
+    --back: #9a5f86;
+    --front: #3d2a5c;
+    --road: #291c42;
+    --lit: 0.9;
+    color: #fff;
+  }
+
+  &[data-sky='night'] {
+    --top: #0b0f2b;
+    --low: #2c2f66;
+    --back: #23275a;
+    --front: #14163a;
+    --road: #0c0d26;
+    --lit: 1;
+    color: #fff;
+  }
+}
+
+.light {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: 74px;
+  height: 74px;
+  margin: -37px;
+  border-radius: 50%;
+  background: #fff4cf;
+  box-shadow: 0 0 70px 26px rgba(255, 232, 170, 0.65);
+  animation: riseUp 1.8s $ease backwards;
+
+  [data-sky='night'] & {
+    width: 52px;
+    height: 52px;
+    margin: -26px;
+    background: #eef0ff;
+    box-shadow: 0 0 46px 12px rgba(200, 208, 255, 0.34);
+  }
+}
+
+@keyframes riseUp {
+  from {
+    transform: translateY(240px);
+  }
+}
+
+.cloud {
+  position: absolute;
+  left: 0;
+  width: 170px;
+  height: 40px;
+  border-radius: 40px;
+  background: rgba(255, 255, 255, 0.55);
+  animation: drift 70s linear infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 38px;
+    top: -26px;
+    width: 76px;
+    height: 60px;
+    border-radius: 50%;
+    background: inherit;
+    clip-path: inset(0 0 34px 0);
+  }
+
+  [data-sky='night'] & {
+    opacity: 0.12;
+  }
+
+  [data-sky='dusk'] & {
+    opacity: 0.35;
+  }
+}
+
+.cloudOne {
+  top: 236px;
+  animation-delay: -22s;
+}
+
+.cloudTwo {
+  top: 34px;
+  scale: 0.5;
+  animation-duration: 96s;
+  animation-delay: -64s;
+}
+
+@keyframes drift {
+  from {
+    transform: translateX(-220px);
+  }
+
+  to {
+    transform: translateX(max(100vw, 1000px));
+  }
+}
+
+.stars {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: 300px;
+  fill: #fff;
+  opacity: 0;
+
+  [data-sky='night'] & {
+    opacity: 1;
+  }
+
+  circle[data-n='0'] {
+    animation: twinkle 3.6s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes twinkle {
+  to {
+    opacity: 0.25;
+  }
+}
+
+.city {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 300px;
+}
+
+.backRow {
+  fill: var(--back);
+  animation: grow 1.3s $ease backwards;
+}
+
+.frontRow {
+  fill: var(--front);
+  animation: grow 1.3s $ease 0.2s backwards;
+}
+
+@keyframes grow {
+  from {
+    transform: translateY(300px);
+  }
+}
+
+// The windows go on in groups, one group after the other.
+.windows {
+  fill: #ffdb8c;
+  opacity: var(--lit);
+
+  @for $i from 0 through 5 {
+    [data-n='#{$i}'] {
+      animation: switchOn 0.4s ease #{1.3 + $i * 0.28}s backwards;
+    }
+  }
+}
+
+@keyframes switchOn {
+  from {
+    opacity: 0;
+  }
+}
+
+.road {
+  fill: var(--road);
+}
+
+// Lights of the cars. They repeat every 320 px, the distance they drive, so there is no jump.
+.cars {
+  position: absolute;
+  left: -320px;
+  right: 0;
+  bottom: 9px;
+  height: 3px;
+  background: linear-gradient(90deg, #ffe3a0 14px, transparent 14px 190px, #ffe3a0 190px 204px, transparent 204px) 0 0 / 320px 100%;
+  animation: drive 5s linear infinite;
+}
+
+@keyframes drive {
+  to {
+    transform: translateX(320px);
+  }
+}
+
+.sign {
+  position: relative;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 44px 22px 0;
+
+  h1 {
+    margin: 4px 0 0;
+    font: 700 clamp(32px, 8.4cqi, 60px) / 1.04 'Playfair Display', Georgia, serif;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+    animation: signUp 0.9s $ease 0.35s backwards;
+  }
+
+  h1 svg {
+    width: 0.62em;
+    height: 0.62em;
+    vertical-align: -0.04em;
+  }
+}
+
+.greeting {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  animation: signUp 0.9s $ease 0.2s backwards;
+}
+
+.meta {
+  margin: 10px 0 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  animation: signUp 0.9s $ease 0.55s backwards;
+}
+
+@keyframes signUp {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  color: #1c1730;
+  font-size: 13px;
+  font-weight: 600;
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8b8798;
+  }
+
+  &[data-open] i {
+    position: relative;
+    background: #16a34a;
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: inherit;
+      animation: pulse 2.2s ease-out infinite;
+    }
+  }
+}
+
+@keyframes pulse {
+  from {
+    opacity: 0.6;
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3);
+  }
+}
+
+.rest {
+  position: relative;
+}
+
+// Sections rise as they come into view, where the browser can tie that to scrolling.
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .page:not(.still) .rest > main > section {
+      animation: signUp linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+  }
+}
+
+.still *,
+.still *::after {
+  animation: none !important;
+}
+
+:global([data-live]) .still {
+  .cars {
+    animation: drive 5s linear infinite !important;
+  }
+
+  .cloud {
+    animation: drift 40s linear -16s infinite !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::after {
+    animation: none !important;
+  }
+}

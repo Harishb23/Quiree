@@ -6,7 +6,8 @@ import { getErrorMessage } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 import { useAsync } from '../../hooks/useAsync'
 import { Button } from '../../components/ui/Button'
-import { Alert, Badge, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { Alert, Badge, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard, Toggle } from '../../components/ui/Surface'
 import { useToast } from '../../components/ui/Toast'
 import { PasswordField, validatePassword } from '../auth/PasswordField'
@@ -28,7 +29,7 @@ export default function SettingsPage() {
   const [pwMessage, setPwMessage] = useState<{ tone: 'success' | 'error'; text: string } | null>(null)
   const [savingPw, setSavingPw] = useState(false)
 
-  if (settings.loading && !settings.data) return <PageLoader />
+  if (settings.loading && !settings.data) return <PageSkeleton shape="form" />
   if (settings.error || !settings.data || !user) return <ErrorState message={settings.error ?? 'Unknown error'} onRetry={settings.reload} />
   const s = settings.data
 

@@ -1,0 +1,61 @@
+@use '../../styles/tokens' as *;
+
+.pill {
+  position: fixed;
+  // Above the bar with the quick actions that most designs have on phones.
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  left: calc(14px + env(safe-area-inset-left));
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 46px;
+  min-height: 46px;
+  padding: 0 16px 0 13px;
+  border: 1.5px solid $gold-primary;
+  border-radius: $radius-pill;
+  background: $bg-primary;
+  color: $purple-royal;
+  font-size: $fs-sm;
+  font-weight: $fw-semibold;
+  cursor: pointer;
+  box-shadow: 0 12px 26px -10px rgba($purple-deep, 0.55);
+  animation: homePillIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) 1.2s both;
+
+  svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  &:hover {
+    background: $purple-light;
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  @include up($bp-md) {
+    bottom: 24px;
+    left: 24px;
+  }
+
+  @media print {
+    display: none;
+  }
+}
+
+.small {
+  padding: 0 13px;
+
+  span {
+    display: none;
+  }
+}
+
+@keyframes homePillIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}

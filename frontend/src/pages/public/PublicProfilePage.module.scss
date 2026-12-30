@@ -13,6 +13,7 @@
 
 .unavailable {
   @include card;
+  position: relative;
   max-width: 420px;
   width: 100%;
   padding: 36px 28px;
@@ -125,22 +126,6 @@
     height: 15px;
     color: $purple-primary;
     pointer-events: none;
-  }
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  min-width: 0;
-  overflow-x: auto;
-  padding: 4px;
-  border-radius: $radius-pill;
-  background: $bg-primary;
-  border: 1px solid $border;
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
   }
 }
 
@@ -303,6 +288,21 @@
   color: $purple-primary;
 }
 
+// The parts of a profile fade in, and once more when the visitor picks another mode. Without specificity,
+// so that the entrance of a template itself comes first.
+:where(.stage, .viewer, .fullPage) > :where(*) {
+  animation: global(q-fade-in) 0.45s ease-out;
+}
+
+// Opened by the growing circle: nothing has to fade in as well.
+@supports (view-transition-name: none) {
+  @media (prefers-reduced-motion: no-preference) {
+    :where(.stage, .fullPage)[data-opened] > * {
+      animation: none;
+    }
+  }
+}
+
 // ---------- Card stage (scan flow) ----------
 
 .stage {
@@ -324,23 +324,6 @@
     width: 100%;
     margin-top: 24px;
   }
-
-  .tabs {
-    width: 100%;
-    max-width: 460px;
-    margin: 0 auto;
-    padding: 8px 10px;
-    border-radius: 0;
-    border-width: 0 0 1px;
-    background: rgba($bg-primary, 0.94);
-
-    @include up(500px) {
-      margin-bottom: 12px;
-      border-width: 1px;
-      border-radius: $radius-pill;
-      box-shadow: $shadow-sm;
-    }
-  }
 }
 
 // Dark variant follows the viewer's dark card theme.
@@ -348,26 +331,6 @@
   background:
     radial-gradient(520px 380px at 0% 0%, rgba($purple-primary, 0.4), transparent 70%),
     $text-primary;
-
-  .tabs {
-    background: rgba($bg-primary, 0.08);
-    border-color: rgba($bg-primary, 0.12);
-  }
-
-  .tab {
-    color: rgba($text-white, 0.72);
-
-    &:hover {
-      color: $text-white;
-      background: rgba($bg-primary, 0.1);
-    }
-  }
-
-  .tabActive,
-  .tabActive:hover {
-    color: $text-white;
-    background: $purple-primary;
-  }
 
   .footer {
     color: rgba($text-white, 0.7);
@@ -409,23 +372,157 @@
 
 // ---- Full-page templates
 .fullPage {
+  // Height of the bar on top, for designs that fill the screen.
+  --viewer-bar: calc(47px + max(6px, env(safe-area-inset-top)));
   position: relative;
   min-height: 100vh;
 }
 
-.modeBar {
+// ---- Introduction, the first screen after a scan
+.introPage {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(160deg, $bg-primary, $purple-light);
+}
+
+.powered {
+  margin: 0;
+  padding: 0 16px calc(18px + env(safe-area-inset-bottom));
+  text-align: center;
+  font-size: $fs-sm;
+  color: $text-secondary;
+
+  a {
+    color: $purple-primary;
+    font-weight: $fw-semibold;
+  }
+}
+
+// Way back and the chosen modes, above the full profile.
+.fullBar {
   position: sticky;
   top: 0;
   z-index: 40;
   display: flex;
-  justify-content: center;
-  gap: 4px;
-  overflow-x: auto;
-  padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(10px);
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: calc(47px + max(6px, env(safe-area-inset-top)));
+  padding: max(6px, env(safe-area-inset-top)) 10px 6px;
+  background: rgba($bg-primary, 0.94);
   border-bottom: 1px solid $border;
+
+  .stage & {
+    @include up(500px) {
+      max-width: 460px;
+      margin-bottom: 12px;
+      border: 1px solid $border;
+      border-radius: $radius-pill;
+      box-shadow: $shadow-sm;
+    }
+  }
+}
+
+// Above a dark design.
+.fullBarDark {
+  background: rgba(16, 12, 24, 0.9);
+  border-color: rgba($bg-primary, 0.14);
+
+  .introBtn {
+    background: rgba($bg-primary, 0.12);
+    color: $text-white;
+
+    &:hover {
+      background: rgba($bg-primary, 0.2);
+    }
+  }
+
+  .tab:not(.tabActive) {
+    color: rgba($text-white, 0.8);
+
+    &:hover {
+      color: $text-white;
+      background: rgba($bg-primary, 0.12);
+    }
+  }
+}
+
+.introBtn {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: $radius-pill;
+  background: $purple-light;
+  color: $purple-royal;
+  font-size: $fs-sm;
+  font-weight: $fw-semibold;
+
+  &:hover {
+    background: $purple-light-hover;
+  }
+
+  svg {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.fullTabs {
+  @include sliding-pill($purple-primary, $radius-pill);
+  display: flex;
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
   scrollbar-width: none;
+}
+
+// Introduction ⇄ full profile: a circle that grows from the pressed button and closes into it again.
+:global(html[data-profile-turn]) {
+  &::view-transition-old(root),
+  &::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+}
+
+:global(html[data-profile-turn='open']) {
+  &::view-transition-old(root) {
+    animation: turnBack 0.8s cubic-bezier(0.6, 0, 0.25, 1) both;
+  }
+
+  &::view-transition-new(root) {
+    animation: turnOpen 0.8s cubic-bezier(0.6, 0, 0.25, 1) both;
+  }
+}
+
+:global(html[data-profile-turn='close']) {
+  &::view-transition-old(root) {
+    z-index: 1;
+    animation: turnOpen 0.6s cubic-bezier(0.6, 0, 0.25, 1) reverse both;
+  }
+}
+
+@keyframes turnOpen {
+  from {
+    clip-path: circle(0 at var(--turn-x, 50%) var(--turn-y, 70%));
+  }
+
+  to {
+    clip-path: circle(var(--turn-reach, 150vmax) at var(--turn-x, 50%) var(--turn-y, 70%));
+  }
+}
+
+@keyframes turnBack {
+  to {
+    transform: scale(0.94);
+    opacity: 0.5;
+  }
 }
 
 .footerLight {

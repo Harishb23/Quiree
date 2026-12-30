@@ -6,7 +6,9 @@ import { getErrorMessage, getFieldErrors } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import { assetUrl } from '../../lib/url'
 import { Button } from '../../components/ui/Button'
-import { Alert, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { FadeImg } from '../../components/ui/FadeImg'
+import { Alert, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { CardHeader, GlassCard } from '../../components/ui/Surface'
 import { ConfirmDialog, ImageUploader } from '../../components/ui/Widgets'
 import { useToast } from '../../components/ui/Toast'
@@ -50,7 +52,7 @@ export default function ProductEditorPage() {
     if (product.data) setForm(toProductForm(product.data))
   }, [product.data])
 
-  if (product.loading && productId && !product.data) return <PageLoader label="Loading product…" />
+  if (product.loading && productId && !product.data) return <PageSkeleton shape="form" label="Loading product…" />
   if (product.error) return <ErrorState message={product.error} onRetry={product.reload} />
 
   const listUrl = `/dashboard/business/${business.id}/products`
@@ -140,7 +142,7 @@ export default function ProductEditorPage() {
         <div className={styles.imageGrid}>
           {current.images.map((img, i) => (
             <div key={img.id} className={styles.imageTile}>
-              <img src={assetUrl(img.url)} alt={`${current.name} photo ${i + 1}`} />
+              <FadeImg src={assetUrl(img.url)} alt={`${current.name} photo ${i + 1}`} />
               {i === 0 && <span className={styles.coverTag}>Cover</span>}
               <div className={styles.tileActions}>
                 <button type="button" aria-label="Move photo left" disabled={i === 0} onClick={() => moveImage(i, -1)}>

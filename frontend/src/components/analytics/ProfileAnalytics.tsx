@@ -3,8 +3,10 @@ import { useState } from 'react'
 import { BarChart3, Contact, Eye, Lock, QrCode, Share2 } from 'lucide-react'
 import { analyticsApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
+import { useSlidingPill } from '../../hooks/useSlidingPill'
 import { TrendChart } from '../business/insights/TrendChart'
 import { Button } from '../ui/Button'
+import { CountUp } from '../ui/CountUp'
 import { ErrorState, Skeleton } from '../ui/Feedback'
 import { CardHeader, GlassCard } from '../ui/Surface'
 import styles from './ProfileAnalytics.module.scss'
@@ -17,6 +19,7 @@ const CHANNEL: Record<string, string> = { phone: 'Calls', whatsapp: 'WhatsApp', 
  */
 export function ProfileAnalytics() {
   const [days, setDays] = useState(30)
+  const rangeRef = useSlidingPill<HTMLDivElement>()
   const { data, error, reload } = useAsync(() => analyticsApi.profile(days), [days])
 
   return (
@@ -25,7 +28,7 @@ export function ProfileAnalytics() {
         title="Profile analytics"
         subtitle={`Last ${days} days · counted from real visits (bots and your own visits excluded)`}
         action={
-          <div className={styles.range} role="group" aria-label="Date range">
+          <div ref={rangeRef} className={styles.range} role="group" aria-label="Date range">
             {[7, 30, 90].map((d) => (
               <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>
                 {d}d
@@ -37,11 +40,16 @@ export function ProfileAnalytics() {
       {error ? (
         <ErrorState message={error} onRetry={reload} />
       ) : !data ? (
-        <div className={styles.kpis}>
-          {[0, 1, 2, 3].map((i) => (
-            <Skeleton key={i} height={84} radius={14} />
-          ))}
-        </div>
+        <>
+          <div className={styles.kpis}>
+            {[0, 1, 2, 3, 4].map((i) => (
+              <Skeleton key={i} height={108} radius={14} />
+            ))}
+          </div>
+          <div className={styles.detail}>
+            <Skeleton height={300} radius={14} />
+          </div>
+        </>
       ) : (
         <>
           <div className={styles.kpis}>
@@ -94,7 +102,9 @@ function Kpi({ icon, label, value, hint }: { icon: ReactNode; label: string; val
   return (
     <div className={styles.kpi} title={hint}>
       <span className={styles.kpiIcon}>{icon}</span>
-      <strong>{value.toLocaleString('en-IN')}</strong>
+      <strong>
+        <CountUp value={value} />
+      </strong>
       <span>{label}</span>
     </div>
   )

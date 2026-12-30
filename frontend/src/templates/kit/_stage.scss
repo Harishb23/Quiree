@@ -1,0 +1,51 @@
+@use './kit' as *;
+// What the picture-like premium designs share: one column on a phone, picture and text side by side on a computer.
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+@mixin stage($columns: 1fr 1fr, $max: 1080px, $pad: 48px 32px) {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template-columns: $columns;
+    gap: 56px;
+    align-items: center;
+    max-width: $max;
+    padding: $pad;
+  }
+}
+
+// As large as `$big`, smaller when the longest word would not fit. `$letter`: width of a letter of this font.
+@mixin fit-name($big, $letter: 0.56, $room: 88cqi) {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(17px, calc(min(#{$room}, 430px) / (var(--n) * #{$letter})), #{$big});
+
+  @container (min-width: 860px) {
+    font-size: clamp(26px, calc(38cqi / (var(--n) * #{$letter})), #{$big});
+  }
+}
+
+@mixin quick {
+  display: flex;
+  justify-content: center;
+  gap: clamp(7px, 3.6cqi, 16px);
+}
+
+@mixin quick-item($w: 56px, $h: 56px, $focus: currentColor) {
+  @include focus($focus);
+  box-sizing: border-box;
+  flex: 0 1 $w;
+  min-width: 0;
+  height: $h;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  transition: transform 0.3s $ease;
+
+  &:hover {
+    transform: translateY(-3px);
+  }
+}

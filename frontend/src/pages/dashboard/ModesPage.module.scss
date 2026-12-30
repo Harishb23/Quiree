@@ -1,6 +1,8 @@
 @use '../../styles/tokens' as *;
 
 .grid {
+  animation: none; // the cards appear by themselves
+  @include enter-children;
   display: grid;
   gap: 18px;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));

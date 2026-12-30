@@ -6,6 +6,7 @@ import { businessApi } from '../../api/businessApi'
 import { getErrorMessage } from '../../api/client'
 import { useAsync } from '../../hooks/useAsync'
 import { useAuth } from '../../context/AuthContext'
+import { celebrate } from '../../lib/celebrate'
 import { copyToClipboard } from '../../lib/share'
 import { ROLE_LABELS } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
@@ -56,6 +57,7 @@ function VisibilityCard() {
       const updated = published ? await businessApi.unpublish(business.id) : await businessApi.publish(business.id)
       setBusiness(updated)
       toast.success(published ? 'Your storefront is now hidden.' : 'Your storefront is live!')
+      if (!published) celebrate()
     } catch (e) {
       setError(getErrorMessage(e))
     } finally {

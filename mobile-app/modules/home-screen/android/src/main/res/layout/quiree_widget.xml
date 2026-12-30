@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- White rounded tile with the code. The id "background" lets Android 12 and newer animate it into the app. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/quiree_widget_background"
+    android:clipToOutline="true"
+    android:padding="6dp">
+
+    <ImageView
+        android:id="@+id/quiree_widget_code"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/quiree_widget_name"
+        android:scaleType="fitCenter" />
+
+    <!-- Nobody is signed in, or the code hasn't been put here yet. -->
+    <LinearLayout
+        android:id="@+id/quiree_widget_empty"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="4dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:contentDescription="@null"
+            android:src="@drawable/quiree_widget_logo" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/quiree_widget_empty"
+            android:textColor="#4B2A7B"
+            android:textSize="13sp" />
+    </LinearLayout>
+</FrameLayout>

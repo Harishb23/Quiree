@@ -1,0 +1,15 @@
+@use '../../styles/tokens' as *;
+
+.img {
+  // `transform` is for the card around the picture, which lets it come a little closer on hover.
+  transition:
+    opacity 0.5s $ease,
+    scale 0.8s $ease,
+    transform 0.5s $ease;
+
+  &[data-loading] {
+    opacity: 0;
+    scale: 1.04;
+    transition-duration: 0.15s;
+  }
+}

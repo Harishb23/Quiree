@@ -1,13 +1,17 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Store } from 'lucide-react'
 import { publicBusinessApi } from '../../api/businessApi'
 import { useAsync } from '../../hooks/useAsync'
+import { hideScanScene, isScanSceneOn, openScanScene } from '../../lib/scanScene'
+import { assetUrl } from '../../lib/url'
 import { config } from '../../config'
 import { StorefrontRenderer } from '../../components/business/storefront/StorefrontRenderer'
+import { AddToHome } from '../../components/pwa/AddToHome'
 import { Button } from '../../components/ui/Button'
 import { ErrorState, Skeleton } from '../../components/ui/Feedback'
 import { LogoMark } from '../../components/ui/Logo'
+import { PhotoWall } from '../../components/ui/PhotoWall'
 import styles from './PublicBusinessPage.module.scss'
 
 function setMeta(name: string, content: string) {
@@ -30,6 +34,25 @@ export default function PublicBusinessPage() {
   const state = useAsync(() => publicBusinessApi.get(slug), [slug])
   const tracked = useRef<string | null>(null)
   const business = state.data
+  // The design waits for the opening scene, or its own entrance would play unseen behind it.
+  const [opening, setOpening] = useState(isScanSceneOn)
+
+  useEffect(() => {
+    if (!opening || (state.loading && !business)) return
+    if (!business) {
+      hideScanScene()
+      return setOpening(false)
+    }
+    let cancelled = false
+    const owner = { name: business.name, line: business.categoryName, photoUrl: assetUrl(business.logoUrl ?? business.coverUrl) }
+    void openScanScene(owner, () => !cancelled).then(() => !cancelled && setOpening(false))
+    return () => {
+      cancelled = true
+    }
+  }, [opening, business, state.loading])
+
+  // Leaving the page while the scene still plays.
+  useEffect(() => hideScanScene, [])
 
   // One profile view per page load (the server also de-duplicates repeat visits).
   useEffect(() => {
@@ -53,7 +76,7 @@ export default function PublicBusinessPage() {
     }
   }, [business])
 
-  if (state.loading && !business) {
+  if (opening || (state.loading && !business)) {
     return (
       <div className={styles.loading} aria-busy="true" aria-label="Loading business">
         <Skeleton height={220} radius={0} />
@@ -75,6 +98,7 @@ export default function PublicBusinessPage() {
   if (state.error || !business) {
     return (
       <div className={styles.center}>
+        {notFound && <PhotoWall variant="message" />}
         {notFound ? (
           <div className={styles.missing}>
             <Store aria-hidden />
@@ -94,6 +118,7 @@ export default function PublicBusinessPage() {
   return (
     <div className={`${styles.page} app-bg`}>
       <StorefrontRenderer business={business} />
+      <AddToHome name={business.name} path={`/business/${encodeURIComponent(business.slug)}`} />
       <footer className={styles.footer}>
         <Link to="/">
           <LogoMark size={20} /> Powered by {config.appName}

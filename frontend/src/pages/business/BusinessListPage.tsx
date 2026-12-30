@@ -4,7 +4,9 @@ import { useAsync } from '../../hooks/useAsync'
 import { assetUrl } from '../../lib/url'
 import { ROLE_LABELS } from '../../lib/business'
 import { Button } from '../../components/ui/Button'
-import { Badge, EmptyState, ErrorState, PageLoader } from '../../components/ui/Feedback'
+import { FadeImg } from '../../components/ui/FadeImg'
+import { Badge, EmptyState, ErrorState } from '../../components/ui/Feedback'
+import { PageSkeleton } from '../../components/ui/PageSkeleton'
 import { GlassCard } from '../../components/ui/Surface'
 import { CategoryIcon } from '../../components/business/CategoryIcon'
 import type { BusinessSummary } from '../../types/business'
@@ -15,7 +17,7 @@ import styles from '../../components/business/profile/Profile.module.scss'
 export default function BusinessListPage() {
   const list = useAsync(() => businessApi.mine())
 
-  if (list.loading && !list.data) return <PageLoader label="Loading your businesses…" />
+  if (list.loading && !list.data) return <PageSkeleton shape="cards" label="Loading your businesses…" />
   if (list.error || !list.data) return <ErrorState message={list.error ?? 'Unknown error'} onRetry={list.reload} />
 
   const businesses = list.data
@@ -59,6 +61,7 @@ export default function BusinessListPage() {
             </div>
           </div>
           <EmptyState
+            first
             icon={<Store />}
             title="Create your first business profile"
             description="Set up in a few minutes. It stays a private draft until you publish it."
@@ -87,7 +90,7 @@ function BusinessCard({ business: b }: { business: BusinessSummary }) {
     <GlassCard className={styles.businessCard}>
       <div className={styles.businessTop}>
         {logo ? (
-          <img src={logo} alt="" className={styles.businessLogo} />
+          <FadeImg src={logo} alt="" className={styles.businessLogo} />
         ) : (
           <span className={styles.businessIcon}>
             <CategoryIcon name={b.categoryIcon} size={22} />

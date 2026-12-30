@@ -2,6 +2,9 @@ import { CreditCard, Eye, IndianRupee, QrCode, TriangleAlert, Users } from 'luci
 import { adminApi } from '../../api/endpoints'
 import { useAsync } from '../../hooks/useAsync'
 import { formatMoney } from '../../lib/format'
+import { stagger } from '../../lib/motion'
+import { whenSeen } from '../../lib/whenSeen'
+import { CountUp } from '../../components/ui/CountUp'
 import { ErrorState, Skeleton } from '../../components/ui/Feedback'
 import { PremiumBadge } from '../../components/templates/PremiumBadge'
 import { TrendChart } from '../../components/business/insights/TrendChart'
@@ -14,29 +17,29 @@ export default function AdminOverview() {
     return (
       <div className={styles.kpis}>
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} height={96} radius={16} />
+          <Skeleton key={i} height={190} radius={16} />
         ))}
       </div>
     )
   const kpis = [
-    { icon: Users, label: 'Total users', value: a.totalUsers.toLocaleString('en-IN'), hint: `${a.personalUsers} personal · ${a.businessUsers} business` },
+    { icon: Users, label: 'Total users', value: a.totalUsers, hint: `${a.personalUsers} personal · ${a.businessUsers} business` },
     { icon: CreditCard, label: 'Active subscriptions', value: a.activeSubscriptions, hint: `${a.premiumUsers} premium · ${a.freeUsers} free users` },
-    { icon: IndianRupee, label: 'Revenue (30 days)', value: formatMoney(a.revenueLast30DaysInPaise), hint: `${formatMoney(a.revenueInPaise)} all time` },
+    { icon: IndianRupee, label: 'Revenue (30 days)', value: a.revenueLast30DaysInPaise, money: true, hint: `${formatMoney(a.revenueInPaise)} all time` },
     { icon: TriangleAlert, label: 'Failed payments (30 days)', value: a.failedPaymentsLast30Days, hint: 'Closed or declined checkouts' },
-    { icon: Eye, label: 'Profile views', value: a.profileViews.toLocaleString('en-IN'), hint: `${a.profileDirectOpens} direct opens (QR / typed)` },
-    { icon: QrCode, label: 'Business QR scans', value: a.businessQrScans.toLocaleString('en-IN'), hint: `${a.totalBusinesses} businesses · ${a.totalProfiles} profile modes` },
+    { icon: Eye, label: 'Profile views', value: a.profileViews, hint: `${a.profileDirectOpens} direct opens (QR / typed)` },
+    { icon: QrCode, label: 'Business QR scans', value: a.businessQrScans, hint: `${a.totalBusinesses} businesses · ${a.totalProfiles} profile modes` },
   ]
   const max = Math.max(1, ...a.popularTemplates.map((t) => t.count))
   return (
     <div className={styles.stack}>
       <div className={styles.kpis}>
-        {kpis.map(({ icon: Icon, label, value, hint }) => (
+        {kpis.map(({ icon: Icon, label, value, money, hint }) => (
           <div key={label} className={styles.kpi}>
             <span className={styles.kpiIcon}>
               <Icon aria-hidden />
             </span>
             <span className={styles.kpiLabel}>{label}</span>
-            <strong>{value}</strong>
+            <strong>{money ? <CountUp value={value} format={formatMoney} step={100} /> : <CountUp value={value} />}</strong>
             <small>{hint}</small>
           </div>
         ))}
@@ -57,9 +60,9 @@ export default function AdminOverview() {
         <section className={styles.panel}>
           <h2>Active subscriptions by plan</h2>
           {a.subscriptionsByPlan.length ? (
-            <ul className={styles.bars}>
-              {a.subscriptionsByPlan.map((p) => (
-                <li key={p.name}>
+            <ul ref={whenSeen} className={styles.bars}>
+              {a.subscriptionsByPlan.map((p, i) => (
+                <li key={p.name} style={stagger(i)}>
                   <span>{p.name}</span>
                   <span className={styles.bar}>
                     <i style={{ width: `${(p.count / Math.max(1, a.activeSubscriptions)) * 100}%` }} />
@@ -75,9 +78,9 @@ export default function AdminOverview() {
       </div>
       <section className={styles.panel}>
         <h2>Template usage</h2>
-        <ul className={styles.bars}>
-          {a.popularTemplates.map((t) => (
-            <li key={t.key}>
+        <ul ref={whenSeen} className={styles.bars}>
+          {a.popularTemplates.map((t, i) => (
+            <li key={t.key} style={stagger(Math.min(i, 8))}>
               <span>
                 {t.name} <PremiumBadge tier={t.requiredTier} size="sm" />
               </span>

@@ -78,6 +78,8 @@
 // Statistic cards
 // ---------------------------------------------------------------------------
 .stats {
+  animation: none; // the cards appear by themselves
+  @include enter-children;
   display: grid;
   gap: 16px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
@@ -254,20 +256,6 @@
   }
 }
 
-.progressTrack {
-  height: 10px;
-  border-radius: $radius-pill;
-  background: $purple-light;
-  overflow: hidden;
-}
-
-.progressBar {
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, $purple-primary, $purple-hover);
-  transition: width 0.6s $ease;
-}
-
 .progressValue {
   font-size: $fs-xl;
   font-weight: $fw-bold;
@@ -349,6 +337,8 @@
 }
 
 .quickActions {
+  animation: none; // the buttons appear by themselves
+  @include enter-children(0.03s, 6);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
@@ -369,18 +359,26 @@
     text-decoration: none;
     cursor: pointer;
     transition:
-      border-color $dur-fast $ease,
-      transform $dur-fast $ease,
-      box-shadow $dur-fast $ease;
+      border-color $dur $ease,
+      transform $dur $ease,
+      box-shadow $dur $ease,
+      scale $dur-fast $ease;
+    @include press;
     svg {
       width: 18px;
       height: 18px;
       color: $purple-primary;
+      transition: transform $dur $ease;
     }
-    &:hover {
-      border-color: $border-strong;
-      transform: translateY(-2px);
-      box-shadow: $shadow-sm;
+    @media (hover: hover) {
+      &:hover {
+        border-color: $border-strong;
+        transform: translateY(-2px);
+        box-shadow: $shadow-sm;
+      }
+      &:hover svg {
+        transform: scale(1.12);
+      }
     }
   }
 }

@@ -1,0 +1,41 @@
+@use '../../styles/tokens' as *;
+
+// Only the opacity: a page can have parts that stay fixed on the screen, and moving the page would drag them along.
+// `:where()`: the layout's own class decides if it wants another entrance.
+:where(.page) {
+  animation: global(q-fade-in) 0.4s ease-out;
+  transition: opacity 0.14s ease-in;
+}
+
+.page[data-leaving] {
+  opacity: 0;
+  animation: none;
+}
+
+// Thin line at the top when the next page takes a moment to arrive.
+.waiting {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 120;
+  height: 3px;
+  overflow: hidden;
+  animation: global(q-fade-in) 0.2s ease 0.15s backwards;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, $purple-primary 40%, $gold-primary 70%, transparent);
+    animation: run 1.1s ease-in-out infinite;
+  }
+}
+
+@keyframes run {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}

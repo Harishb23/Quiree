@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { NavLink, Outlet, useLocation, useMatch, useNavigate } from 'react-router-dom'
+import { NavLink, Outlet, useLocation, useMatch, useNavigate, useNavigationType } from 'react-router-dom'
 import {
   BarChart3,
   ChevronsLeft,
@@ -31,10 +31,15 @@ import {
 import { useAuth } from '../context/AuthContext'
 import { Logo } from '../components/ui/Logo'
 import { Avatar } from '../components/ui/Avatar'
+import { entryOf, usePlace } from '../hooks/usePlace'
+import { usePreload } from '../hooks/usePreload'
+import { useSlidingPill } from '../hooks/useSlidingPill'
+import { fromAdmin, fromBusiness, fromPersonal } from '../pages/nextPages'
 import { businessApi } from '../api/businessApi'
 import { hasRole } from '../lib/business'
 import { homeOf } from '../lib/accounts'
 import type { BusinessRole, BusinessSummary } from '../types/business'
+import { PhotoWall } from '../components/ui/PhotoWall'
 import styles from './DashboardLayout.module.scss'
 
 interface NavItem {
@@ -112,12 +117,15 @@ export default function DashboardLayout() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
   const [collapsed, setCollapsed] = useState(readCollapsed)
+  const navRef = useSlidingPill<HTMLElement>()
+  usePlace(entryOf(location, useNavigationType()))
 
   const businessMatch = useMatch('/dashboard/business/:businessId/*')
   const businessId = businessMatch?.params.businessId && businessMatch.params.businessId !== 'new' ? businessMatch.params.businessId : null
   const isAdmin = user?.role === 'Admin'
   // Business accounts only ever see the business area; personal accounts only the personal one. Admins see neither.
   const inBusinessArea = !isAdmin && user?.accountType === 'Business'
+  usePreload(isAdmin ? fromAdmin : inBusinessArea ? fromBusiness : fromPersonal)
 
   // The business list powers the switcher and tells us the user's role for nav filtering.
   const [businesses, setBusinesses] = useState<BusinessSummary[] | null>(null)
@@ -212,7 +220,7 @@ export default function DashboardLayout() {
           </div>
         )}
 
-        <nav className={styles.nav} aria-label={isAdmin ? 'Admin' : businessId ? 'Business' : 'Dashboard'}>
+        <nav ref={navRef} className={styles.nav} aria-label={isAdmin ? 'Admin' : businessId ? 'Business' : 'Dashboard'}>
           {inBusinessArea && !businessId && (
             <NavLink to="/dashboard/business" end className={linkClass} title={collapsed ? 'My businesses' : undefined}>
               <Store />
@@ -266,9 +274,10 @@ export default function DashboardLayout() {
           </button>
         </div>
       </aside>
-      {open && <div className={styles.scrim} onClick={() => setOpen(false)} aria-hidden />}
+      <div className={[styles.scrim, open && styles.scrimOpen].filter(Boolean).join(' ')} onClick={() => setOpen(false)} aria-hidden />
 
       <div className={styles.main}>
+        <PhotoWall variant="floor" />
         <header className={styles.topbar}>
           <button
             type="button"

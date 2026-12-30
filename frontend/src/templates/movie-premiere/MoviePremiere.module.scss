@@ -1,0 +1,307 @@
+@use '../kit/kit' as *;
+@use '../kit/stage' as *;
+$night: #070a0e;
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #ff7a2b);
+  --second: var(--tp-secondary, #2f8fae);
+  --k-card: rgba(255, 243, 223, 0.05);
+  --k-line: rgba(255, 243, 223, 0.15);
+  --k-muted: #c9bfae;
+  --k-accent: color-mix(in srgb, var(--main) 78%, #fff);
+  --k-head: var(--tp-font, 'Anton', 'Impact', sans-serif);
+  --k-weight: 400;
+  --k-radius: var(--tp-radius, 6px);
+  background: $night;
+  color: #f6ead6;
+  font-family: var(--tp-font, 'Barlow Condensed', 'Inter', sans-serif);
+  font-size: 18px;
+}
+
+.top {
+  position: relative;
+  overflow: hidden;
+
+  @container (min-width: 860px) {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+  }
+}
+
+.poster {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(420px, 140cqi, 620px);
+  background: $night;
+  animation: filmLight 1.6s ease-out backwards;
+
+  @container (min-width: 860px) {
+    position: relative;
+    height: 100%;
+    min-height: 640px;
+  }
+}
+
+.poster::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -1px;
+  background: linear-gradient(transparent 62%, $night 97%);
+}
+
+@keyframes filmLight {
+  0% {
+    opacity: 0;
+  }
+
+  18% {
+    opacity: 0.5;
+  }
+
+  26% {
+    opacity: 0.12;
+  }
+
+  40% {
+    opacity: 0.7;
+  }
+
+  48% {
+    opacity: 0.4;
+  }
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 12%;
+  filter: grayscale(1) brightness(1.35) contrast(1.08);
+  @include portrait-fallback(linear-gradient(160deg, #fff, #8d8d8d), #5a5a5a);
+
+  &[data-initials] {
+    font: 400 clamp(150px, 48cqi, 260px) / 1 'Anton', sans-serif;
+    align-content: start;
+    padding-top: 70px;
+    box-sizing: border-box;
+  }
+}
+
+.tint {
+  position: absolute;
+  inset: 0 0 -1px;
+  background: linear-gradient(transparent 36%, $night 96%), linear-gradient(115deg, color-mix(in srgb, var(--main) 70%, #ffc27a) 5%, var(--main) 40%, var(--second) 82%);
+  mix-blend-mode: multiply;
+
+  @container (min-width: 860px) {
+    background: linear-gradient(90deg, transparent 55%, $night 99%), linear-gradient(transparent 60%, $night 100%), linear-gradient(115deg, color-mix(in srgb, var(--main) 70%, #ffc27a) 5%, var(--main) 40%, var(--second) 82%);
+  }
+}
+// The light of the projector.
+.beam {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 45% at 0 0, rgba(255, 190, 110, 0.55), transparent);
+  animation: filmBeam 5s ease-in-out infinite alternate;
+}
+
+@keyframes filmBeam {
+  from {
+    opacity: 0.55;
+  }
+}
+
+.title {
+  position: relative;
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 24px 22px 22px;
+  text-align: center;
+
+  h1 {
+    @include fit-name(104px, 0.47);
+    margin-top: clamp(196px, 66cqi, 330px);
+    font-family: var(--tp-font, 'Anton', 'Impact', sans-serif);
+    font-weight: 400;
+    line-height: 1.02;
+    text-transform: uppercase;
+    color: #fff3df;
+    animation: filmTitle 1.5s $ease 0.6s backwards;
+
+    @container (min-width: 860px) {
+      margin-top: 26px;
+    }
+  }
+}
+
+@keyframes filmTitle {
+  from {
+    opacity: 0;
+    transform: scale(1.09);
+  }
+}
+
+.awards {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  min-height: 40px;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    max-width: 160px;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.1;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.55);
+    animation: filmFade 0.9s ease-out calc(1.3s + var(--i) * 0.2s) backwards;
+  }
+
+  span {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  svg {
+    flex: none;
+
+    &:last-child {
+      transform: scaleX(-1);
+    }
+  }
+}
+
+@keyframes filmFade {
+  from {
+    opacity: 0;
+  }
+}
+
+.tagline {
+  margin: 12px 0 0;
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.25;
+  color: color-mix(in srgb, var(--main) 62%, #fff);
+}
+
+.credits {
+  margin: 10px 0 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: #c9bfae;
+
+  b {
+    font-size: 20px;
+    font-weight: 600;
+    color: #fff3df;
+  }
+
+  span {
+    display: block;
+  }
+}
+
+.quick {
+  @include quick;
+  margin: 20px 0 14px;
+}
+
+.action {
+  @include quick-item(62px, 50px, #fff);
+  border: 1.5px solid rgba(255, 243, 223, 0.36);
+  color: #fff3df;
+}
+
+.actions {
+  @include viewer-buttons(var(--main), #1a0b02, var(--tp-radius, 0));
+
+  // The main button is a cinema ticket.
+  > *:first-child:nth-child(n) {
+    font-size: 21px;
+    mask:
+      radial-gradient(circle 9px at 0 50%, transparent 97%, #000) 0 0 / 51% 100% no-repeat,
+      radial-gradient(circle 9px at 100% 50%, transparent 97%, #000) 100% 0 / 51% 100% no-repeat;
+
+    &:focus-visible {
+      outline-offset: -5px;
+    }
+  }
+}
+
+.reel {
+  $hole: repeating-linear-gradient(90deg, transparent 0 7px, #d9cbb3 7px 17px, transparent 17px 24px);
+  position: relative;
+  padding: 18px 0;
+  background: $hole 0 6px / 100% 7px repeat-x, $hole 0 calc(100% - 6px) / 100% 7px repeat-x, #17120d;
+
+  @container (min-width: 860px) {
+    grid-column: 1 / -1;
+  }
+
+  ul {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    width: max-content;
+    margin: 0 auto;
+    padding: 0 12px;
+    animation: filmRun 26s ease-in-out 2s infinite alternate;
+  }
+
+  li {
+    box-sizing: border-box;
+    width: 168px;
+    min-height: 70px;
+    padding: 9px 12px;
+    border-radius: 4px;
+    background: color-mix(in srgb, var(--main) 62%, #3a0d00);
+    color: #fff;
+    font-size: 15px;
+    line-height: 1.15;
+
+    &:nth-child(4n + 2) {
+      background: color-mix(in srgb, var(--second) 58%, #04141a);
+    }
+
+    &:nth-child(4n + 3) {
+      background: #7d5a12;
+    }
+
+    &:nth-child(4n) {
+      background: #5b2436;
+    }
+  }
+
+  b {
+    display: block;
+    font-size: 18px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+// Only as far as there is film left to show.
+@keyframes filmRun {
+  to {
+    transform: translateX(min(0px, 100cqi - 100%));
+  }
+}
+
+.rest {
+  padding-top: 44px;
+}
+@include calm;

@@ -1,8 +1,10 @@
 @use '../kit/kit' as *;
 
-$ink: #0f172a;
-$muted: #5b6678;
-$line: #e5e9f0;
+$ink: var(--b-ink, #0f172a);
+$muted: var(--b-muted, #5b6678);
+$line: var(--b-line, #e5e9f0);
+$card: var(--b-card, #fff);
+$radius: var(--b-radius, 16px);
 
 .page {
   @include page-base;
@@ -114,7 +116,7 @@ $line: #e5e9f0;
     align-items: center;
     gap: 6px;
     padding: 12px 6px;
-    background: #fff;
+    background: $card;
     border: 1px solid $line;
     border-radius: 14px;
     color: $ink;
@@ -154,16 +156,17 @@ $line: #e5e9f0;
   align-items: center;
   gap: 8px;
   font-size: 20px;
+  font-family: var(--b-head, inherit);
   margin: 0 0 14px;
   svg {
-    color: var(--brand);
+    color: var(--b-form, var(--brand));
     width: 20px;
   }
 }
 .prose {
   margin: 0;
   line-height: 1.7;
-  color: #334155;
+  color: var(--b-text, #334155);
   white-space: pre-line;
 }
 .services {
@@ -177,9 +180,9 @@ $line: #e5e9f0;
   }
 }
 .service {
-  background: #fff;
+  background: $card;
   border: 1px solid $line;
-  border-radius: 16px;
+  border-radius: $radius;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -244,8 +247,8 @@ $line: #e5e9f0;
 }
 .product {
   border: 1px solid $line;
-  background: #fff;
-  border-radius: 16px;
+  background: $card;
+  border-radius: $radius;
   padding: 10px;
   display: flex;
   flex-direction: column;
@@ -298,6 +301,12 @@ $line: #e5e9f0;
 }
 .location,
 .enquiry {
+  // Always a light card: the form on it is made for one.
+  --b-ink: #0f172a;
+  --b-muted: #5b6678;
+  --b-line: #e5e9f0;
+  --b-text: #334155;
+  color: $ink;
   background: #fff;
   border: 1px solid $line;
   border-radius: 18px;
@@ -315,7 +324,7 @@ $line: #e5e9f0;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: var(--brand);
+  background: var(--b-form, var(--brand));
   color: #fff;
   text-decoration: none;
   font-weight: 700;

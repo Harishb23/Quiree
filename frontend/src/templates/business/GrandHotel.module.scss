@@ -1,0 +1,235 @@
+@use '../kit/kit' as *;
+@use '../kit/stage' as *;
+$gold: #e3bb66;
+$deco: 'Limelight', 'Playfair Display', Georgia, serif;
+
+.page {
+  @include page-base;
+  --b-ink: #f4e3bd;
+  --b-muted: #d3c6a4;
+  --b-text: #eadfc4;
+  --b-line: rgba(227, 187, 102, 0.36);
+  --b-card: rgba(255, 255, 255, 0.05);
+  --b-head: #{$deco};
+  --b-radius: 6px;
+  --b-on-brand: #1c1303;
+  --b-form: #7c1f2e;
+  background: radial-gradient(max(460px, 62cqi) 520px at 50% 320px, #15295a, #0c1a3a 75%) #0c1a3a;
+  color: #f4e3bd;
+  font-family: 'Jost', 'Inter', sans-serif;
+  padding-bottom: 40px;
+}
+
+.top {
+  @include stage(1fr 1fr, 1060px, 32px);
+}
+
+.lift {
+  position: relative;
+  width: min(100%, 450px);
+  aspect-ratio: 390 / 496;
+  margin: 0 auto;
+
+  > svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    font-family: $deco;
+    pointer-events: none;
+  }
+}
+
+.doorway {
+  position: absolute;
+  left: 17%;
+  top: 36.6%;
+  width: 66%;
+  height: 60.4%;
+  overflow: hidden;
+  background: #060d1e;
+}
+
+.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  color: #1c1303;
+}
+
+.door {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -25%;
+  width: 50%;
+  background: linear-gradient(90deg, #8f6420, #f3d58d 45%, #b98a35);
+  box-shadow: 0 0 18px rgba(0, 0, 0, 0.6);
+  animation: hotelLeft 1.8s cubic-bezier(0.6, 0, 0.2, 1) 1.2s backwards;
+
+  & + & {
+    left: auto;
+    right: -25%;
+    animation-name: hotelRight;
+  }
+
+  svg {
+    width: 100%;
+    height: 100%;
+  }
+}
+
+@keyframes hotelLeft {
+  from {
+    transform: translateX(50%);
+  }
+}
+
+@keyframes hotelRight {
+  from {
+    transform: translateX(-50%);
+  }
+}
+
+.ray {
+  animation: hotelRay 0.8s ease-out calc(0.2s + var(--i) * 0.07s) backwards;
+}
+
+@keyframes hotelRay {
+  from {
+    opacity: 0;
+  }
+}
+
+.needle {
+  transform-origin: 195px 170px;
+  transform: rotate(var(--to));
+  animation: hotelNeedle 1.5s $ease 0.2s backwards;
+}
+
+@keyframes hotelNeedle {
+  from {
+    transform: rotate(-84deg);
+  }
+}
+
+.info {
+  padding: 20px 18px 8px;
+  text-align: center;
+
+  h1 {
+    @include fit-name(60px, 0.68);
+    font-family: $deco;
+    font-weight: 400;
+    line-height: 1.04;
+  }
+}
+
+.place {
+  margin: 9px 0 0;
+  font-size: 17px;
+  color: #d3c6a4;
+}
+
+.state {
+  justify-content: center;
+  margin-top: 8px !important;
+}
+
+.keys {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 11px;
+  margin: 24px 0 0;
+  padding: 0;
+
+  li {
+    flex: 0 1 132px;
+    min-width: 0;
+    display: grid;
+    transform-origin: 50% 14px;
+    animation: hotelKey 1.3s ease-in-out calc(1.4s + var(--i) * 0.14s) backwards;
+  }
+
+  button {
+    @include focus($gold);
+    position: relative;
+    min-height: 124px;
+    padding: 32px 9px 18px;
+    border: 1.5px solid $gold;
+    border-radius: 12px 12px 40px 40px;
+    background: #7c1f2e;
+    box-shadow: 0 8px 14px rgba(0, 0, 0, 0.36);
+    color: #fff2d6;
+    font: 500 15.5px/1.2 'Jost', sans-serif;
+    text-align: center;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 10px;
+      width: 11px;
+      height: 11px;
+      margin-left: -5.5px;
+      border-radius: 50%;
+      background: #0c1a3a;
+      box-shadow: 0 0 0 2.5px $gold;
+    }
+  }
+
+  b {
+    display: block;
+    margin-top: 6px;
+    font: 400 18px/1.2 $deco;
+    color: #f3d58d;
+  }
+}
+
+@keyframes hotelKey {
+  0% {
+    opacity: 0;
+    transform: rotate(16deg);
+  }
+
+  40% {
+    opacity: 1;
+    transform: rotate(-8deg);
+  }
+
+  70% {
+    transform: rotate(3deg);
+  }
+}
+
+.cta {
+  @include focus(#fff);
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 58px;
+  margin-top: 26px;
+  border: 0;
+  background: linear-gradient(100deg, #c99a42, #f6dc9a 50%, #c99a42);
+  color: #1c1303;
+  font: 500 19px/1.2 'Jost', sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.quick {
+  @include quick;
+  margin-top: 12px;
+}
+
+.action {
+  @include quick-item(90px, 54px, $gold);
+  flex: 1 1 0;
+  border: 1.5px solid $gold;
+  color: $gold;
+}
+
+@include calm;

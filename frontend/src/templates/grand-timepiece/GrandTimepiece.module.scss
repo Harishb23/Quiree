@@ -1,0 +1,247 @@
+@use '../kit/kit' as *;
+@use '../kit/stage' as *;
+$didone: 'Bodoni Moda', 'Playfair Display', Georgia, serif;
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #0a4a39);
+  --hand: var(--tp-secondary, #ff6b3d);
+  --k-card: rgba(255, 255, 255, 0.045);
+  --k-line: rgba(217, 181, 107, 0.28);
+  --k-muted: #b9c4bf;
+  --k-accent: #d9b56b;
+  --k-head: var(--tp-font, #{$didone});
+  --k-weight: 400;
+  --k-radius: var(--tp-radius, 16px);
+  background: linear-gradient(90deg, #0c0d0f, #1d2023 50%, #0c0d0f);
+  color: #eef2ef;
+  font-family: var(--tp-font, 'Jost', 'Inter', sans-serif);
+}
+
+.top {
+  @include stage(1fr 1fr, 1040px, 0 32px);
+}
+
+.watch {
+  position: relative;
+  width: min(100%, 430px);
+  margin: 0 auto;
+  aspect-ratio: 390 / 432;
+
+  @container (min-width: 860px) {
+    margin: 56px auto;
+  }
+}
+
+.strap {
+  position: absolute;
+  inset: 0 23.6%;
+  background: linear-gradient(90deg, #3b2013, #7a4528 18%, #8a5030 50%, #7a4528 82%, #3b2013);
+  mask: linear-gradient(#000 92%, transparent);
+
+  @container (min-width: 860px) {
+    inset: -80px 23.6%;
+    mask: linear-gradient(transparent, #000 12% 88%, transparent);
+  }
+
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 14px;
+    border-left: 2.5px dashed #d9a877;
+    opacity: 0.8;
+  }
+
+  &::after {
+    left: auto;
+    right: 14px;
+  }
+}
+
+.steel,
+.dial,
+.glass {
+  position: absolute;
+  left: 50%;
+  top: 52.3%;
+  width: 90.2%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.steel {
+  background: conic-gradient(#f7f9fb, #7d858c, #e8ecef, #5f666c, #fff, #8a9299, #dfe4e8, #646b71, #f7f9fb);
+  box-shadow: 0 26px 50px rgba(0, 0, 0, 0.8), inset 0 0 0 2px rgba(255, 255, 255, 0.5);
+}
+
+.crown {
+  position: absolute;
+  right: 1%;
+  top: 48.5%;
+  width: 5.6%;
+  height: 7.8%;
+  border-radius: 5px;
+  background: repeating-linear-gradient(#f1f4f6 0 3px, #7d858c 3px 6px);
+}
+
+.dial {
+  width: 80.5%;
+  font-family: var(--tp-font, 'Jost', sans-serif);
+}
+
+.maker {
+  font-family: $didone;
+}
+
+.photo {
+  position: absolute;
+  left: 50%;
+  top: 71.5%;
+  width: 23%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 50% 15%;
+  box-shadow: 0 0 0 3px #d9b56b, 0 0 0 6px color-mix(in srgb, var(--main) 45%, #000);
+  @include portrait-fallback(radial-gradient(#1a2825, #050b09), #f4e2ba);
+
+  &[data-initials] {
+    font: 400 clamp(24px, 8cqi, 34px) / 1 $didone;
+  }
+}
+// The hands run on their own from the time at which the page was opened.
+.hour {
+  transform: rotate(var(--h));
+  animation: watchHour 43200s linear infinite;
+}
+
+.minute {
+  transform: rotate(var(--m));
+  animation: watchMinute 3600s linear infinite;
+}
+
+.second {
+  transform: rotate(var(--s));
+  animation: watchSecond 60s linear infinite;
+}
+
+@keyframes watchHour {
+  to {
+    transform: rotate(calc(var(--h) + 360deg));
+  }
+}
+
+@keyframes watchMinute {
+  to {
+    transform: rotate(calc(var(--m) + 360deg));
+  }
+}
+
+@keyframes watchSecond {
+  to {
+    transform: rotate(calc(var(--s) + 360deg));
+  }
+}
+
+.glass {
+  width: 80.5%;
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.2), transparent 34%);
+  pointer-events: none;
+}
+
+.info {
+  padding: 0 22px 24px;
+  text-align: center;
+
+  h1 {
+    @include fit-name(56px, 0.58);
+    font-family: var(--tp-font, #{$didone});
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.01em;
+  }
+}
+
+.role {
+  margin: 8px 0 0;
+  font-size: 17px;
+  color: #d9b56b;
+}
+
+.dials {
+  list-style: none;
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  margin: 22px 0 0;
+  padding: 0;
+
+  li {
+    position: relative;
+    flex: 0 1 112px;
+    font-size: 14.5px;
+    line-height: 1.25;
+    color: #b9c4bf;
+  }
+
+  svg {
+    display: block;
+    width: 92px;
+    max-width: 100%;
+    margin: 0 auto 8px;
+  }
+
+  b {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 46px;
+    transform: translateY(-50%);
+    font: 400 22px/1 $didone;
+    color: #fff;
+  }
+
+  span {
+    display: block;
+  }
+}
+
+.needle {
+  transform: rotate(var(--to));
+  animation: watchCount 1.5s $ease calc(0.4s + var(--i) * 0.2s) backwards;
+}
+
+@keyframes watchCount {
+  from {
+    transform: rotate(0);
+  }
+}
+
+.quick {
+  @include quick;
+  margin: 24px 0 20px;
+}
+
+.action {
+  @include quick-item(56px, 56px, #f6e3b0);
+  aspect-ratio: 1;
+  height: auto;
+  border: 1.5px solid #d9b56b;
+  border-radius: 50%;
+  background: radial-gradient(var(--main), color-mix(in srgb, var(--main) 55%, #000));
+  color: #f4e2ba;
+}
+
+.actions {
+  @include viewer-buttons(linear-gradient(100deg, #c79c4b, #f6e3b0 48%, #c1923e), #2a1d05, var(--tp-radius, 99px));
+}
+
+.rest {
+  padding-top: 40px;
+}
+@include calm;

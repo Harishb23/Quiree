@@ -1,6 +1,9 @@
-import { useEffect, useRef, type HTMLAttributes, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState, type HTMLAttributes, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { AnimatePresence } from 'motion/react'
+import { useLeaving } from '../../hooks/useLeaving'
+import { holdPage } from '../../lib/holdPage'
 import styles from './Surface.module.scss'
 
 export function GlassCard({
@@ -28,41 +31,64 @@ export function CardHeader({ title, subtitle, action }: { title: ReactNode; subt
   )
 }
 
-export function Modal({
-  open,
-  title,
-  onClose,
-  children,
-  footer,
-  size = 'md',
-}: {
-  open: boolean
+interface DialogProps {
   title: ReactNode
   onClose: () => void
   children: ReactNode
   footer?: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'xl'
-}) {
-  const dialogRef = useRef<HTMLDivElement>(null)
+}
 
+/**
+ * Opens and closes smoothly. A component that contains an open `Modal` and is itself only there for a while
+ * goes into `<WhileOpen>` where it is used; otherwise the dialog would vanish together with it.
+ */
+export function Modal({ open, ...dialog }: DialogProps & { open: boolean }) {
+  return createPortal(<WhileOpen>{open && <Dialog {...dialog} />}</WhileOpen>, document.body)
+}
+
+/**
+ * Keeps a dialog until it has faded out. The next one is always a new one, also when the last is not quite gone
+ * yet: what was typed into one dialog must never turn up in another.
+ */
+export function WhileOpen({ children }: { children: ReactNode }) {
+  const open = !!children
+  const [last, setLast] = useState({ open, change: 0 })
+  if (last.open !== open) setLast({ open, change: last.change + 1 })
+  return <AnimatePresence propagate>{open && <Fragment key={last.change}>{children}</Fragment>}</AnimatePresence>
+}
+
+function Dialog({ title, onClose, children, footer, size = 'md' }: DialogProps) {
+  const { ref, leaving } = useLeaving<HTMLDivElement>()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const close = useRef(onClose)
   useEffect(() => {
-    if (!open) return
+    close.current = onClose
+  })
+
+  // The page is usable again as soon as the dialog starts to close.
+  useEffect(() => {
+    if (leaving) return
     const previouslyFocused = document.activeElement as HTMLElement | null
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && close.current()
     document.addEventListener('keydown', onKey)
-    const { overflow } = document.body.style
-    document.body.style.overflow = 'hidden'
+    const letGo = holdPage()
     dialogRef.current?.focus()
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = overflow
+      letGo()
       previouslyFocused?.focus?.()
     }
-  }, [open, onClose])
+  }, [leaving])
 
-  if (!open) return null
-  return createPortal(
-    <div className={styles.backdrop} onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+  return (
+    <div
+      ref={ref}
+      className={styles.backdrop}
+      data-leaving={leaving || undefined}
+      inert={leaving}
+      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+    >
       <div
         ref={dialogRef}
         className={[styles.modal, styles[size]].join(' ')}
@@ -80,8 +106,7 @@ export function Modal({
         <div className={styles.modalBody}>{children}</div>
         {footer && <div className={styles.modalFooter}>{footer}</div>}
       </div>
-    </div>,
-    document.body,
+    </div>
   )
 }
 

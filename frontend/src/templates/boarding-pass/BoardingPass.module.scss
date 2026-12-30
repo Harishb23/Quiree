@@ -1,0 +1,321 @@
+@use '../kit/kit' as *;
+
+$ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+.page {
+  @include page-base;
+  --main: var(--tp-primary, #0d7a5f);
+  --k-card: #fff;
+  --k-line: rgba(16, 48, 42, 0.12);
+  --k-muted: #456159;
+  --k-accent: var(--main);
+  --k-head: var(--tp-font, 'Space Grotesk', 'Inter', sans-serif);
+  --k-radius: var(--tp-radius, 14px);
+  background: color-mix(in srgb, var(--main) 14%, #f4f8f6) var(--tp-bg-image, none) center / cover;
+  color: #10302a;
+  font-family: var(--tp-font, 'Inter', system-ui, sans-serif);
+}
+
+.top {
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 36px 18px 40px;
+}
+
+.ticket {
+  filter: drop-shadow(0 22px 26px rgba(16, 48, 42, 0.18));
+  animation: feed 1.2s $ease backwards;
+}
+
+// Comes out like from a printer.
+@keyframes feed {
+  from {
+    clip-path: inset(0 -40px 100% -40px);
+    transform: translateY(-50px);
+  }
+
+  to {
+    clip-path: inset(0 -40px -60px -40px);
+  }
+}
+
+.pass,
+.stub {
+  background: #fff;
+  border-radius: 22px;
+}
+
+// Half-round notches where the stub is torn off.
+.pass {
+  overflow: hidden;
+  padding-bottom: 24px;
+  mask:
+    radial-gradient(circle 11px at 0 100%, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 100%, transparent 98%, #000) right / 51% 100% no-repeat;
+}
+
+.stub {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding: 24px 22px 22px;
+  transform-origin: 0 0;
+  transition: transform 0.9s cubic-bezier(0.3, 0.7, 0.2, 1);
+  mask:
+    radial-gradient(circle 11px at 0 0, transparent 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 11px at 100% 0, transparent 98%, #000) right / 51% 100% no-repeat;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    border-top: 2px dashed color-mix(in srgb, var(--main) 40%, #fff);
+  }
+
+  img {
+    width: 96px;
+    height: 96px;
+    border-radius: 8px;
+  }
+
+  p {
+    margin: 3px 0 10px;
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  &[data-torn] {
+    transform: translate(6px, 16px) rotate(2.4deg);
+  }
+}
+
+.stubText {
+  min-width: 0;
+
+  &:first-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.bars {
+  display: block;
+  height: 26px;
+  background: repeating-linear-gradient(90deg, #10302a 0 2px, transparent 2px 5px, #10302a 5px 6px, transparent 6px 10px, #10302a 10px 13px, transparent 13px 15px);
+}
+
+.actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.band {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  background: var(--main);
+  color: #fff;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.route {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 22px 6px;
+
+  strong {
+    font: 600 34px/1 'JetBrains Mono', ui-monospace, monospace;
+    letter-spacing: -0.03em;
+  }
+}
+
+.line {
+  position: relative;
+  flex: 1;
+  height: 24px;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 11px 0 auto;
+    border-top: 2px dotted color-mix(in srgb, var(--main) 55%, #fff);
+  }
+
+  // As wide as the route, so that moving it by its own width takes the plane across.
+  i {
+    position: absolute;
+    inset: 0;
+    color: var(--main);
+    animation: fly 5.5s cubic-bezier(0.45, 0.05, 0.45, 0.95) 1.2s infinite both;
+  }
+
+  svg {
+    display: block;
+    rotate: 45deg;
+    background: #fff;
+  }
+}
+
+@keyframes fly {
+  0% {
+    transform: translateX(-28px);
+  }
+
+  72%,
+  100% {
+    transform: translateX(calc(100% + 4px));
+  }
+}
+
+.label,
+.facts dt {
+  display: block;
+  font-size: 12px;
+  color: #557068;
+}
+
+.who {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 22px 18px;
+
+  h1 {
+    margin: 6px 0 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font: 600 clamp(20px, 6.4cqi, 28px) / 1 'JetBrains Mono', ui-monospace, monospace;
+  }
+}
+
+.word {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+
+  // One flap of the departure board.
+  b {
+    display: inline-block;
+    min-width: 0.86em;
+    padding: 5px 0;
+    border-radius: 5px;
+    text-align: center;
+    font-weight: 600;
+    color: #fff;
+    background: linear-gradient(#17443b 49%, #0b2620 49% 52%, #10302a 52%);
+    animation: flap 0.5s ease-out calc(0.55s + var(--i) * 0.055s) backwards;
+  }
+}
+
+@keyframes flap {
+  0% {
+    transform: perspective(200px) rotateX(90deg);
+  }
+
+  60% {
+    transform: perspective(200px) rotateX(-22deg);
+  }
+}
+
+.portrait {
+  flex: none;
+  width: 68px;
+  height: 80px;
+  border-radius: 12px;
+  object-fit: cover;
+  @include portrait-fallback(color-mix(in srgb, var(--main) 16%, #fff), var(--main));
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 18px;
+  margin: 0;
+  padding: 0 22px;
+
+  dd {
+    margin: 3px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 46px;
+}
+
+.action {
+  @include focus(var(--main));
+  flex: 1 1 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 13px 4px;
+  border-radius: var(--k-radius);
+  background: #fff;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.3s $ease;
+
+  @container (min-width: 440px) {
+    flex-basis: 64px;
+  }
+
+  svg {
+    color: var(--main);
+  }
+
+  &:hover {
+    transform: translateY(-4px);
+  }
+}
+
+.still {
+  .ticket,
+  .word b,
+  .line i {
+    animation: none;
+  }
+
+  .line i {
+    transform: translateX(calc(50% - 12px));
+  }
+}
+
+:global([data-live]) .still .line i {
+  animation: fly 4s cubic-bezier(0.45, 0.05, 0.45, 0.95) infinite both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation: none !important;
+  }
+
+  .line i {
+    transform: translateX(calc(50% - 12px));
+  }
+
+  .stub,
+  .action {
+    transition: none;
+  }
+}
