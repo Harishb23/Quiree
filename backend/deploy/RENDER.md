@@ -42,9 +42,22 @@ Only when used:
 | `Razorpay__KeyId`, `Razorpay__KeySecret`, `Razorpay__WebhookSecret` | Payments |
 | `Smtp__Host`, `Smtp__Port`, `Smtp__UserName`, `Smtp__Password`, `Smtp__FromEmail` | E-mail |
 
+## Images in Cloudflare R2
+
+Render deletes uploaded files at every deploy. With these settings the API keeps images in an R2 bucket instead; their
+addresses (`/uploads/...`) stay the same. Set the first four, or none.
+
+| Key | Value |
+|---|---|
+| `Storage__R2__AccountId` | The Cloudflare account ID |
+| `Storage__R2__BucketName` | The bucket's name, for example `quiree-uploads`. It can stay private |
+| `Storage__R2__AccessKeyId` | From an R2 API token with *Object Read & Write* for this bucket only |
+| `Storage__R2__SecretAccessKey` | From the same token. Secret, shown only once |
+| `Storage__R2__ImportFrom` | Optional, normally left out. With `https://quiree.runasp.net`, an image that is not in the bucket yet is copied from there the first time somebody opens it |
+
 ## Before going live
 
-1. **Photos.** Render's file system is temporary: uploaded photos disappear at each deploy or restart. Add a persistent
+1. **Photos.** Render's file system is temporary: uploaded photos disappear at each deploy or restart. Use R2 (above), or add a persistent
    disk (paid plans) with mount path `/app/wwwroot/uploads`, and copy the existing `uploads` folder from MonsterASP to it.
 2. **E-mail.** Render's free plan blocks the SMTP ports 25, 465 and 587, so password-reset e-mails are not sent there.
 3. **Sleep.** Free services stop after 15 minutes without visitors; the next visit then waits about a minute.

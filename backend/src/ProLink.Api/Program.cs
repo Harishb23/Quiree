@@ -446,6 +446,19 @@ app.UseAuthorization();
 // =====================================================
 
 app.MapControllers();
+
+// Images in Cloudflare R2 (Storage:R2). Files in the uploads folder are answered by the static files above.
+if (app.Services.GetService<IServiceProviderIsService>()?.IsService(typeof(R2FileStorage)) == true)
+{
+    app.MapMethods("/uploads/{folder}/{file}", ["GET", "HEAD"], async (
+        string folder, string file, R2FileStorage storage, HttpContext context, CancellationToken ct) =>
+    {
+        if (await storage.OpenAsync($"/uploads/{folder}/{file}", ct) is not { } image) return Results.NotFound();
+        context.Response.Headers.CacheControl = "public,max-age=604800";
+        return Results.Stream(image.Content, image.ContentType);
+    }).ExcludeFromDescription();
+}
+
 app.MapFallbackToFile("index.html");
 // =====================================================
 // 25. ROOT ENDPOINT

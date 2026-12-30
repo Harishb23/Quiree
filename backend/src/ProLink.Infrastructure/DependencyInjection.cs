@@ -46,7 +46,19 @@ public static class DependencyInjection
         services.AddSingleton<IGoogleTokenValidator, GoogleTokenValidator>();
         services.AddSingleton<IEmailSender, SmtpEmailSender>();
         services.AddSingleton<IQrCodeGenerator, QrCodeGeneratorService>();
-        services.AddSingleton<IFileStorage, LocalFileStorage>();
+        var r2 = configuration.GetSection(R2Options.SectionName).Get<R2Options>() ?? new R2Options();
+        if (r2.IsEnabled())
+        {
+            services.Configure<R2Options>(configuration.GetSection(R2Options.SectionName));
+            services.AddSingleton(R2FileStorage.CreateClient(r2));
+            services.AddHttpClient<R2FileStorage>(c => c.Timeout = TimeSpan.FromSeconds(15))
+                .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+            services.AddTransient<IFileStorage>(sp => sp.GetRequiredService<R2FileStorage>());
+        }
+        else
+        {
+            services.AddSingleton<IFileStorage, LocalFileStorage>();
+        }
         services.AddHttpClient<IRazorpayClient, RazorpayClient>(c =>
         {
             c.BaseAddress = new Uri("https://api.razorpay.com/v1/");
