@@ -3,6 +3,9 @@ const VERSION = 'v3'
 const STATIC_CACHE = `prolink-static-${VERSION}`
 const RUNTIME_CACHE = `prolink-runtime-${VERSION}`
 
+// Address of the API when it is not this website's own (see serviceWorkerUrl in src/lib/pwa.ts).
+const API_ORIGIN = new URL(self.location.href).searchParams.get('api')
+
 // Fetched again whenever this file changes, so new icons replace the saved ones. Don't raise VERSION for
 // that: it also deletes the page files and profiles that visitors saved for offline use.
 // Icons last changed: 2026-12-28.
@@ -54,6 +57,15 @@ self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return
   const url = new URL(request.url)
+  if (API_ORIGIN && url.origin === API_ORIGIN) {
+    if (url.pathname.startsWith('/api/public/') && !url.pathname.endsWith('/vcard')) {
+      event.respondWith(networkFirst(request))
+    } else if (url.pathname.startsWith('/uploads/')) {
+      // Asked for with CORS, otherwise the answer can't be checked and saved. Without it: the plain request.
+      event.respondWith(cacheFirst(new Request(request.url, { mode: 'cors', credentials: 'omit', cache: 'reload' })).catch(() => fetch(request)))
+    }
+    return
+  }
   if (url.origin !== self.location.origin) return
 
   // Public profile and "My QR" pages: always try fresh content first, fall back to the last copy offline.

@@ -395,7 +395,14 @@ app.Use(async (context, next) =>
 Directory.CreateDirectory(uploadPath);
 
 // =====================================================
-// 19. STATIC FILES
+// 19. CORS
+// =====================================================
+
+// Before the static files, so that a website on another address can read the uploaded photos too.
+app.UseCors("ProductionCors");
+
+// =====================================================
+// 20. STATIC FILES
 // =====================================================
 app.UseDefaultFiles();
 
@@ -415,12 +422,6 @@ app.UseStaticFiles(new StaticFileOptions
             "public,max-age=604800";
     }
 });
-
-// =====================================================
-// 20. CORS
-// =====================================================
-
-app.UseCors("ProductionCors");
 
 // =====================================================
 // 21. RATE LIMITING

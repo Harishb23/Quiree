@@ -1,3 +1,5 @@
+import { config } from '../config'
+
 /** Returns the URL only when it is an absolute http(s) URL, preventing javascript:/data: injection. */
 export function safeUrl(value: string | null | undefined): string | undefined {
   if (!value) return undefined
@@ -42,7 +44,7 @@ export function normalizeWhatsApp(value: string): string {
 /** Resolves uploaded asset paths (/uploads/...) and absolute URLs for <img src>. */
 export function assetUrl(path: string | null | undefined): string | undefined {
   if (!path) return undefined
-  if (path.startsWith('/uploads/')) return path
+  if (path.startsWith('/uploads/')) return config.apiOrigin + path
   return safeUrl(path)
 }
 

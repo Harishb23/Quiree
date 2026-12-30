@@ -110,7 +110,8 @@ function useDataUrl(src: string | undefined): string | null {
     setData(null)
     if (!src) return
     let cancelled = false
-    fetch(src)
+    // Photos on another address: the copy an <img> left in the browser cache can't be read here, so load it again.
+    fetch(src, src.startsWith('http') ? { cache: 'reload' } : undefined)
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
       .then(
         (blob) =>

@@ -91,8 +91,9 @@ URL and reference stay byte-identical across every kind of owner change.
    `dotnet ef migrations script --idempotent -p src/ProLink.Infrastructure -s src/ProLink.Api -o deploy/migrations.sql`
 2. **API**: `dotnet publish src/ProLink.Api -c Release`. Persist `wwwroot/uploads` (profile photos) on durable storage.
 3. **Frontend**: `npm run build` → static files in `frontend/dist`. Serve with SPA fallback to `index.html`.
-4. **Same origin + HTTPS (required for PWA)**: serve the SPA and route `/api/*` and `/uploads/*` to the API on the same
-   domain (Nginx/IIS/Azure Front Door). The per-profile web manifest, service worker and vCard downloads rely on this.
+4. **Same origin**: serve the SPA and route `/api/*` and `/uploads/*` to the API on the same domain; leave `VITE_API_URL` empty.
+   **Or separate addresses** (Vercel + Render): build the SPA with `VITE_API_URL=https://<api>` (without `/api`) and list the
+   website's addresses in `Cors:AllowedOrigins`. `frontend/vercel.json` opens `index.html` for the pages of the SPA.
    Service workers and install prompts only work over HTTPS.
 
 ## Behaviour notes

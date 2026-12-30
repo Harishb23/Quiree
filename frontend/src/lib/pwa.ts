@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { config } from '../config'
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>
@@ -74,11 +75,49 @@ export function useInstallPrompt() {
   return { support, promptInstall }
 }
 
+/** The service worker is a plain file, so it is told here where the API is when that is another address. */
+export const serviceWorkerUrl = (apiOrigin: string) => (apiOrigin ? `/sw.js?api=${encodeURIComponent(apiOrigin)}` : '/sw.js')
+
+/** Fills in the website's address: in a manifest from another address, "/p/name" would mean a page over there. */
+export function manifestForSite(manifest: Record<string, unknown>): string {
+  const at = (url: unknown) => (typeof url === 'string' ? new URL(url, window.location.origin).href : url)
+  const icons = Array.isArray(manifest.icons) ? manifest.icons.map((i: { src: string }) => ({ ...i, src: at(i.src) })) : undefined
+  return JSON.stringify({ ...manifest, id: at(manifest.id), start_url: at(manifest.start_url), scope: at(manifest.scope), icons })
+}
+
+/** The manifest link to use. One on the API's own address is loaded and adjusted first (null until then). */
+function useManifestHref(link: string | null): string | null {
+  const external = !!link && !!config.apiOrigin && link.startsWith(config.apiOrigin)
+  const [adjusted, setAdjusted] = useState<string | null>(null)
+  useEffect(() => {
+    if (!external || !URL.createObjectURL) return
+    let gone = false
+    let url: string | undefined
+    fetch(link)
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+      .then((manifest) => {
+        if (gone) return
+        url = URL.createObjectURL(new Blob([manifestForSite(manifest)], { type: 'application/manifest+json' }))
+        setAdjusted(url)
+      })
+      .catch(() => {
+        /* installing is optional - the page works without a manifest */
+      })
+    return () => {
+      gone = true
+      if (url) URL.revokeObjectURL(url)
+      setAdjusted(null)
+    }
+  }, [external, link])
+  return external ? adjusted : link
+}
+
 /**
  * Points the document at the per-profile manifest (start_url = the permanent profile URL)
  * and registers the service worker. Cleans up when leaving the public profile.
  */
-export function usePublicProfilePwa(manifestHref: string | null, appTitle: string) {
+export function usePublicProfilePwa(manifestLink: string | null, appTitle: string) {
+  const manifestHref = useManifestHref(manifestLink)
   useEffect(() => {
     if (!manifestHref) return
     const created: HTMLElement[] = []
@@ -95,7 +134,7 @@ export function usePublicProfilePwa(manifestHref: string | null, appTitle: strin
     )
 
     if ('serviceWorker' in navigator && window.isSecureContext) {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {
+      navigator.serviceWorker.register(serviceWorkerUrl(config.apiOrigin), { scope: '/' }).catch(() => {
         /* PWA features are progressive - the profile works without them */
       })
     }

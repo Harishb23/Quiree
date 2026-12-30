@@ -27,8 +27,8 @@ Required:
 |---|---|
 | `ConnectionStrings__DefaultConnection` | The MonsterASP connection string for **remote** access (host `….public.databaseasp.net`, SQL login) |
 | `Jwt__SigningKey` | At least 32 random bytes. Not the key from `appsettings.Development.json`, that one is public. Use the live site's key only if sign-ins must work on both servers |
-| `Cors__AllowedOrigins__0` | The Vercel address, for example `https://your-site.vercel.app`, without a `/` at the end. More addresses: `__1`, `__2` |
-| `App__FrontendBaseUrl` | The website's address, used in e-mail links |
+| `Cors__AllowedOrigins__2` | Only for a further website address, without a `/` at the end. `https://quiree.in` and `https://www.quiree.in` are already in `appsettings.json`; `__0` or `__1` would replace one of them |
+| `App__FrontendBaseUrl` | `https://www.quiree.in`, used in e-mail links |
 | `App__PublicBaseUrl` | The address in **new** QR codes and profile links. It is stored for good at sign-up. Keep `https://quiree.runasp.net` until the final address is decided |
 | `Proxy__ClientIpHeader` | `CF-Connecting-IP` |
 | `Database__MigrateOnStartup` | `false` |
@@ -49,9 +49,9 @@ Only when used:
 2. **E-mail.** Render's free plan blocks the SMTP ports 25, 465 and 587, so password-reset e-mails are not sent there.
 3. **Sleep.** Free services stop after 15 minutes without visitors; the next visit then waits about a minute.
 4. **Visitor address.** After the first deploy, check that `Proxy__ClientIpHeader` works: 11 wrong sign-ins within a minute
-   from one connection must be refused (429) while a phone on mobile data can still sign in. Requests that Vercel
-   forwards (rewrites) carry Vercel's address, so the limits are then shared by its visitors.
-5. **Website.** The website loads `/api` and `/uploads` from its own address. Vercel must forward both to Render.
+   from one connection must be refused (429) while a phone on mobile data can still sign in.
+5. **Website.** Vercel needs `VITE_API_URL=https://api.quiree.in` (without `/api`) and Root Directory `frontend`.
+   The address is built into the website, so deploy again after changing it.
 6. **Old address.** Existing QR codes and the mobile app use `https://quiree.runasp.net`. Keep that site running.
 
 ## Test the image (needs Docker)
