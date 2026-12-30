@@ -4001,6 +4001,24 @@ namespace ProLink.Infrastructure.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ProLink.Domain.Entities.StoredImage", b =>
+                {
+                    b.Property<string>("Path")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("varbinary(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Path");
+
+                    b.ToTable("StoredImages", (string)null);
+                });
+
             modelBuilder.Entity("ProLink.Domain.Entities.Subscription", b =>
                 {
                     b.Property<Guid>("Id")

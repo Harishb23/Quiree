@@ -351,3 +351,14 @@ public sealed class ProfileAnalyticsEventConfiguration : IEntityTypeConfiguratio
         b.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Cascade);
     }
 }
+
+public sealed class StoredImageConfiguration : IEntityTypeConfiguration<StoredImage>
+{
+    public void Configure(EntityTypeBuilder<StoredImage> b)
+    {
+        b.ToTable("StoredImages");
+        b.HasKey(x => x.Path);
+        b.Property(x => x.Path).HasMaxLength(100);
+        b.Property(x => x.Content).IsRequired();
+    }
+}

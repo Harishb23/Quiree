@@ -54,6 +54,14 @@ public static class DependencyInjection
             services.AddHttpClient<R2FileStorage>(c => c.Timeout = TimeSpan.FromSeconds(15))
                 .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
             services.AddTransient<IFileStorage>(sp => sp.GetRequiredService<R2FileStorage>());
+            services.AddTransient<IUploadedImages>(sp => sp.GetRequiredService<R2FileStorage>());
+        }
+        else if (configuration.GetValue<bool>("Storage:UseDatabase"))
+        {
+            services.AddSingleton<LocalFileStorage>();
+            services.AddSingleton<DatabaseFileStorage>();
+            services.AddSingleton<IFileStorage>(sp => sp.GetRequiredService<DatabaseFileStorage>());
+            services.AddSingleton<IUploadedImages>(sp => sp.GetRequiredService<DatabaseFileStorage>());
         }
         else
         {

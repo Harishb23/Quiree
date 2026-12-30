@@ -29,6 +29,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
     public DbSet<PaymentWebhookEvent> PaymentWebhookEvents => Set<PaymentWebhookEvent>();
     public DbSet<AdminAuditLog> AdminAuditLogs => Set<AdminAuditLog>();
     public DbSet<ProfileAnalyticsEvent> ProfileAnalyticsEvents => Set<ProfileAnalyticsEvent>();
+    public DbSet<StoredImage> StoredImages => Set<StoredImage>();
 
     // Business profiles
     public DbSet<BusinessCategory> BusinessCategories => Set<BusinessCategory>();

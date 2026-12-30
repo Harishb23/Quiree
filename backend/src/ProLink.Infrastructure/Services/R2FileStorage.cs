@@ -1,5 +1,4 @@
 using System.Net;
-using System.Text.RegularExpressions;
 using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
@@ -47,31 +46,21 @@ public sealed class R2Options
 /// Keeps uploaded images in Cloudflare R2. Their addresses stay "/uploads/{folder}/{file}", so nothing changes for the
 /// database, the website and the app: the API reads the image from the bucket and passes it on.
 /// </summary>
-public sealed partial class R2FileStorage(IAmazonS3 s3, HttpClient http, IOptions<R2Options> options,
-    ILogger<R2FileStorage> logger) : IFileStorage
+public sealed class R2FileStorage(IAmazonS3 s3, HttpClient http, IOptions<R2Options> options,
+    ILogger<R2FileStorage> logger) : IFileStorage, IUploadedImages
 {
     private const long MaxImportBytes = 5 * 1024 * 1024;
 
-    private static readonly Dictionary<string, string> ContentTypes = new()
-    {
-        [".jpg"] = "image/jpeg", [".png"] = "image/png", [".webp"] = "image/webp"
-    };
-
-    // Only names that SaveAsync makes, so an address can never lead to another file or site.
-    [GeneratedRegex(@"\A/uploads/[A-Za-z0-9]{1,40}/[0-9a-f]{32}(\.jpg|\.png|\.webp)\z")]
-    private static partial Regex UploadPath();
-
     public async Task<string> SaveAsync(Stream content, string folder, string extension, CancellationToken ct = default)
     {
-        var path = $"/uploads/{folder}/{Guid.NewGuid():N}{extension}";
-        if (!UploadPath().IsMatch(path)) throw new BusinessValidationException("Unsupported file type.");
+        var path = UploadPath.Create(folder, extension);
         await PutAsync(path, content, ct);
         return path;
     }
 
     public async Task DeleteAsync(string publicUrl, CancellationToken ct = default)
     {
-        if (!UploadPath().IsMatch(publicUrl)) return;
+        if (!UploadPath.IsValid(publicUrl)) return;
         try
         {
             await s3.DeleteObjectAsync(options.Value.BucketName, Key(publicUrl), ct);
@@ -83,12 +72,11 @@ public sealed partial class R2FileStorage(IAmazonS3 s3, HttpClient http, IOption
         }
     }
 
-    /// <summary>The image with its content type, or null when there is none.</summary>
     public async Task<(Stream Content, string ContentType)?> OpenAsync(string path, CancellationToken ct = default)
     {
-        var match = UploadPath().Match(path);
-        if (!match.Success) return null;
-        var contentType = ContentTypes[match.Groups[1].Value];
+        if (!UploadPath.IsValid(path)) return null;
+        var extension = Path.GetExtension(path);
+        var contentType = UploadPath.ContentTypes[extension];
         try
         {
             var response = await s3.GetObjectAsync(options.Value.BucketName, Key(path), ct);
@@ -96,7 +84,7 @@ public sealed partial class R2FileStorage(IAmazonS3 s3, HttpClient http, IOption
         }
         catch (AmazonS3Exception ex) when (ex.StatusCode == HttpStatusCode.NotFound && ex.ErrorCode != "NoSuchBucket")
         {
-            var imported = await ImportAsync(path, match.Groups[1].Value, ct);
+            var imported = await ImportAsync(path, extension, ct);
             return imported is null ? null : (imported, contentType);
         }
     }
@@ -131,7 +119,7 @@ public sealed partial class R2FileStorage(IAmazonS3 s3, HttpClient http, IOption
             Key = Key(path),
             InputStream = content,
             AutoCloseStream = false,
-            ContentType = ContentTypes[Path.GetExtension(path)],
+            ContentType = UploadPath.ContentTypes[Path.GetExtension(path)],
             // R2 does not support the signing of streamed uploads that the SDK uses otherwise. HTTPS protects the content.
             UseChunkEncoding = false,
             DisablePayloadSigning = s3.Config.ServiceURL.StartsWith("https://", StringComparison.OrdinalIgnoreCase),

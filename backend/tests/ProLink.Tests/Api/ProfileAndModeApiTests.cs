@@ -77,6 +77,15 @@ public sealed class ProfileAndModeApiTests(TestApp app) : IClassFixture<TestApp>
         Assert.StartsWith("/uploads/profiles/", dto!.PhotoUrl);
         Assert.EndsWith(".png", dto.PhotoUrl);
 
+        // Kept in the database and handed out at its address; a new photo replaces it.
+        var image = await app.CreateClient().GetAsync(dto.PhotoUrl);
+        Assert.Equal("image/png", image.Content.Headers.ContentType!.MediaType);
+        Assert.Equal(png, await image.Content.ReadAsByteArrayAsync());
+        Assert.Equal(1, app.Db(db => db.StoredImages.Count(i => i.Path == dto.PhotoUrl)));
+        using var second = new MultipartFormDataContent { { new ByteArrayContent(png), "file", "me2.png" } };
+        (await client.PostAsync("/api/profile/photo", second)).EnsureSuccessStatusCode();
+        Assert.Equal(HttpStatusCode.NotFound, (await app.CreateClient().GetAsync(dto.PhotoUrl)).StatusCode);
+
         using var fake = new MultipartFormDataContent { { new ByteArrayContent("<?php echo 1; ?>"u8.ToArray()), "file", "evil.png" } };
         Assert.Equal(HttpStatusCode.BadRequest, (await client.PostAsync("/api/profile/photo", fake)).StatusCode);
     }
